@@ -71,6 +71,7 @@ export default function ProductsPage() {
     minPrice: "",
     maxPrice: "",
     minRating: "",
+    inStockOnly: false,
   });
   const [page, setPage] = useState(1);
   const [flashSaleProducts, setFlashSaleProducts] = useState<ActiveFlashSaleProduct[]>([]);
@@ -105,6 +106,7 @@ export default function ProductsPage() {
     ...(filters.minPrice && { minPrice: parseInt(filters.minPrice) }),
     ...(filters.maxPrice && { maxPrice: parseInt(filters.maxPrice) }),
     ...(filters.minRating && { minRating: parseInt(filters.minRating) }),
+    ...(filters.inStockOnly && { stockStatus: "in_stock" }),
     ...(sortBy && { sortBy }),
   });
 
@@ -154,7 +156,8 @@ export default function ProductsPage() {
     filters.brandId ||
     filters.minPrice ||
     filters.maxPrice ||
-    filters.minRating
+    filters.minRating ||
+    filters.inStockOnly
   );
 
   const clearFilters = () => {
@@ -165,6 +168,7 @@ export default function ProductsPage() {
       minPrice: "",
       maxPrice: "",
       minRating: "",
+      inStockOnly: false,
     });
   };
 
