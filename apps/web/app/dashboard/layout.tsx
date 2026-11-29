@@ -51,7 +51,7 @@ export default function DashboardLayout({
 
   if (isPOSMode) {
     return (
-      <div className="flex h-screen bg-slate-50 overflow-hidden">
+      <div className="flex h-screen bg-zinc-100 overflow-hidden">
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <Header onToggleSidebar={toggleSidebar} />
           <main className="flex-1 overflow-hidden">
@@ -65,7 +65,7 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden relative">
+    <div className="flex h-screen bg-zinc-100 overflow-hidden relative">
       {isOpen && (
         <div
           className="lg:hidden fixed inset-0 bg-slate-900/60 z-40 backdrop-blur-sm animate-in fade-in duration-300"
@@ -75,7 +75,7 @@ export default function DashboardLayout({
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 lg:relative lg:block shrink-0 h-full overflow-hidden transition-all duration-300 ease-in-out border-r border-zinc-300 shadow-2xl lg:shadow-none",
+          "fixed inset-y-0 left-0 z-50 lg:relative lg:block shrink-0 h-full overflow-hidden transition-all duration-300 ease-in-out border-r border-zinc-800 shadow-2xl lg:shadow-none",
           isOpen
             ? "translate-x-0 opacity-100"
             : "-translate-x-full lg:translate-x-0 opacity-0 lg:opacity-0"
@@ -93,7 +93,7 @@ export default function DashboardLayout({
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <Header onToggleSidebar={toggleSidebar} />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 scrollbar-hide">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 scrollbar-hide">
           <PermissionGuard>
             <div className="space-y-6">{children}</div>
           </PermissionGuard>

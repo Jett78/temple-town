@@ -5,14 +5,14 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-primarymain: #4f46e5;
+  --color-primarymain: #18181b;
   --color-secondarymain: #10b981;
   --color-textforeground: #0f172a;
 }
 
 @layer base {
   :root {
-    --primarymain: #4f46e5;
+    --primarymain: #18181b;
     --secondarymain: #10b981;
     --background: 210 20% 98%;
     --foreground: 222.2 84% 4.9%;

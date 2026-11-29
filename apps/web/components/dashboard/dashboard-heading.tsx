@@ -40,7 +40,7 @@ const DashboardHeading = ({
 
         {/* Title & Description */}
         <div className="space-y-0.5 mt-4">
-          <h2 className="text-lg font-black text-primarymain capitalize">
+          <h2 className="text-xl font-bold tracking-tight text-zinc-900 capitalize">
             {title}
           </h2>
           {description && (

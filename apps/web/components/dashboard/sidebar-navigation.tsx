@@ -357,14 +357,22 @@ export function Sidebar() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50  text-slate-800 relative group/sidebar">
-      <div className="p-4.5 overflow-hidden border-b border-zinc-300">
+    <div className="flex flex-col h-full bg-zinc-950 text-zinc-300 relative group/sidebar">
+      <div className="p-4.5 overflow-hidden border-b border-white/10">
         <Link
           href="/dashboard"
-          className="flex items-center gap-2  px-2 font-bold text-lg text-zinc-800 whitespace-nowrap"
+          className="flex items-center gap-3 px-1 whitespace-nowrap"
         >
-          <span className="  ">
-           Admin Dashboard
+          <span className="flex size-9 shrink-0 items-center justify-center bg-white text-[13px] font-black tracking-tight text-zinc-950">
+            TT
+          </span>
+          <span className="leading-tight">
+            <span className="block text-[15px] font-bold text-white">
+              Temple Town
+            </span>
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+              Admin Dashboard
+            </span>
           </span>
         </Link>
       </div>
@@ -386,16 +394,16 @@ export function Sidebar() {
                   className={cn(
                     "flex w-full items-center gap-3 p-3 text-xs font-medium rounded-lg transition-colors",
                     isChildActive
-                      ? "bg-primarymain text-white"
-                      : "hover:bg-primarymain hover:text-white",
+                      ? "bg-white text-zinc-950"
+                      : "text-zinc-400 hover:bg-white/5 hover:text-white",
                   )}
                 >
                   <item.icon
                     className={cn(
                       "size-5 shrink-0",
                       isChildActive
-                        ? "text-white"
-                        : "text-slate-600 group-hover:text-white",
+                        ? "text-zinc-950"
+                        : "text-zinc-500",
                     )}
                   />
                   <span className="truncate opacity-100 transition-opacity duration-100">
@@ -422,8 +430,8 @@ export function Sidebar() {
                           className={cn(
                             "flex items-center gap-3 px-3 py-2.5 text-xs font-medium rounded-lg transition-colors",
                             isChildItemActive
-                              ? "bg-primarymain/90 text-white"
-                              : "text-slate-600 hover:bg-primarymain hover:text-white",
+                              ? "bg-white/10 text-white"
+                              : "text-zinc-400 hover:bg-white/5 hover:text-white",
                           )}
                         >
                           <child.icon className="size-4 shrink-0" />
@@ -444,8 +452,8 @@ export function Sidebar() {
               className={cn(
                 "flex items-center justify-between p-3 text-xs font-medium rounded-lg transition-colors group",
                 isActive
-                  ? "bg-primarymain text-white"
-                  : "hover:bg-primarymain hover:text-white",
+                  ? "bg-white text-zinc-950"
+                  : "text-zinc-300 hover:bg-white/5 hover:text-white",
               )}
             >
               <div className="flex items-center gap-3 overflow-hidden">
@@ -453,8 +461,8 @@ export function Sidebar() {
                   className={cn(
                     "size-5 shrink-0",
                     isActive
-                      ? "text-white"
-                      : "text-slate-600 group-hover:text-white",
+                      ? "text-zinc-950"
+                      : "text-zinc-500 group-hover:text-white",
                   )}
                 />
                 <span className="truncate opacity-100 transition-opacity duration-100">
@@ -467,10 +475,10 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="p-4 border-t border-zinc-200 space-y-2">
+      <div className="p-4 border-t border-white/10 space-y-2">
         <Link
           href="/"
-          className="flex items-center gap-3 px-3 py-2 w-full text-xs font-medium rounded-lg text-slate-600 hover:bg-primarymain hover:text-white transition-colors overflow-hidden"
+          className="flex items-center gap-3 px-3 py-2 w-full text-xs font-medium rounded-lg text-zinc-400 hover:bg-white/5 hover:text-white transition-colors overflow-hidden"
         >
           <ExternalLink className="size-5 shrink-0" />
           <span className="truncate opacity-100  transition-opacity duration-100">
@@ -480,7 +488,7 @@ export function Sidebar() {
         <AlertDialog>
           <AlertDialogTrigger
             render={
-              <button className="flex items-center gap-3 px-3 py-2 w-full text-sm font-medium rounded-lg bg-red-500 text-white hover:bg-red-600  transition-colors overflow-hidden" />
+              <button className="flex items-center gap-3 px-3 py-2 w-full text-sm font-medium rounded-lg text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors overflow-hidden" />
             }
           >
             <LogOut className="size-5 shrink-0" />

@@ -54,7 +54,7 @@ export default function DataTable<T>({
       )}
     >
       <Table>
-        <TableHeader className="bg-slate-100/50">
+        <TableHeader className="bg-zinc-50">
           <TableRow className="hover:bg-transparent border-b border-slate-100">
             {columns.map((col, index) => (
               <TableHead

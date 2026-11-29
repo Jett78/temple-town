@@ -43,7 +43,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
   const initials = getInitials(profileData?.name);
 
   return (
-    <header className="h-16 border-b border-slate-200 bg-white flex items-center justify-between px-6 sticky top-0 z-10">
+    <header className="h-16 border-b border-zinc-200 bg-white flex items-center justify-between px-6 sticky top-0 z-10">
       <button
         onClick={onToggleSidebar}
         className="p-2 -ml-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors active:scale-95"
@@ -75,7 +75,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
           aria-label="Notifications"
         >
           <Bell className="size-5" />
-          <span className="absolute top-2 right-2 size-2 bg-secondary rounded-full border-2 border-white" />
+          <span className="absolute top-2 right-2 size-2 bg-red-500 rounded-full border-2 border-white" />
         </button>
 
         <div className="h-8 w-px bg-slate-200 mx-1" />
@@ -99,7 +99,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
               className="size-9 rounded-full object-cover border border-slate-300"
             />
           ) : (
-            <div className="size-9 bg-slate-200 rounded-full flex items-center justify-center text-slate-600 font-bold border border-slate-300">
+            <div className="size-9 bg-zinc-900 rounded-full flex items-center justify-center text-white font-bold border border-zinc-900">
               {initials}
             </div>
           )}
