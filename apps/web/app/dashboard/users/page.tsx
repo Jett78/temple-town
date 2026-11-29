@@ -196,7 +196,7 @@ export default function UsersPage() {
               <button
                 key={role}
                 onClick={() => handleRoleChange(role)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-full capitalize transition-colors ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg capitalize transition-colors ${
                   roleFilter === role
                     ? "bg-primary text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"

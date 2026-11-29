@@ -49,7 +49,7 @@ export default function DashboardPage() {
   const stats = data as DashboardStats | undefined;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-4 animate-in fade-in duration-500">
       <div className="relative overflow-hidden rounded-xl bg-zinc-950 px-6 py-6 sm:px-8">
         <div className="pointer-events-none absolute -top-24 right-16 size-64 rounded-full bg-indigo-600/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-28 right-72 size-56 rounded-full bg-amber-500/20 blur-3xl" />
@@ -72,7 +72,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard
           label="Total Revenue"
           value={`Rs. ${(stats?.totalRevenue ?? 0).toLocaleString()}`}
@@ -103,7 +103,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard
           label="Active Products"
           value={stats?.activeProducts ?? 0}
@@ -199,16 +199,16 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-8">
+      <div className="grid grid-cols-1 gap-4">
         <AnalyticsChart />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <PageViewsChart />
         <SalesChannelChart />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <PaymentMethodsChart />
         <TopProducts />
       </div>
