@@ -87,7 +87,7 @@ export function SearchPanel({
                 className="w-full bg-transparent text-base text-gray-900 placeholder-gray-400 focus:outline-none md:text-lg"
               />
               {isSearching ? (
-                <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-gray-300 border-t-primarymain" />
+                <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-gray-300 border-t-gray-900" />
               ) : (
                 query.trim() && (
                   <button

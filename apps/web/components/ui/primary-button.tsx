@@ -24,10 +24,10 @@ const PrimaryButton: React.FC<Props> = ({
   variant = "primary",
 }) => {
   const baseClasses = cn(
-    "relative text-sm font-bold tracking-wide px-6 py-3 text-white transition-colors",
+    "relative px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors",
     variant === "secondary"
-      ? "bg-secondarymain hover:bg-secondarymain/90"
-      : "bg-primarymain hover:bg-primarymain/90",
+      ? "bg-white text-gray-900 ring-1 ring-inset ring-gray-900 hover:bg-gray-900 hover:text-white"
+      : "bg-black text-white hover:bg-gray-800",
     disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : "",
     className
   );

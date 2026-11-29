@@ -65,7 +65,7 @@ const TestimonialSlider = ({
       <div className="absolute top-1/2 left-0 z-10 -translate-y-1/2">
         <button
           onClick={handlePrev}
-          className="bg-primarymain/60 hover:bg-primarymain/80 cursor-pointer rounded-full border border-white/20 p-3 text-white shadow-sm transition-all duration-300 ease-in-out hover:scale-110"
+          className="bg-black/60 hover:bg-black/80 cursor-pointer rounded-full border border-white/20 p-3 text-white shadow-sm transition-all duration-300 ease-in-out hover:scale-110"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -87,7 +87,7 @@ const TestimonialSlider = ({
       <div className="absolute top-1/2 right-0 z-10 -translate-y-1/2">
         <button
           onClick={handleNext}
-          className="bg-primarymain/60 hover:bg-primarymain/80 cursor-pointer rounded-full border border-white/20 p-3 text-white shadow-sm transition-all duration-300 ease-in-out hover:scale-110"
+          className="bg-black/60 hover:bg-black/80 cursor-pointer rounded-full border border-white/20 p-3 text-white shadow-sm transition-all duration-300 ease-in-out hover:scale-110"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

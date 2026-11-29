@@ -95,7 +95,7 @@ export function HeaderBar({
             >
               <Heart className="h-5 w-5" strokeWidth={1.5} />
               {wishlistCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-primarymain text-[9px] font-bold text-white">
+                <span className="absolute -top-0.5 -right-0.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-black text-[9px] font-bold text-white">
                   {wishlistCount > 99 ? "99+" : wishlistCount}
                 </span>
               )}

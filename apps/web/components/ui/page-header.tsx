@@ -17,7 +17,7 @@ const PageHeader = ({ title, subtitle, desc, className }: titleprops) => {
       <h2
         className={cn(
           className,
-          "text-xl md:text-2xl font-bold tracking-tight text-gray-900 text-center"
+          "font-display text-[38px] leading-tight font-normal md:text-[44px] text-gray-900 text-center"
         )}
       >
         {title}

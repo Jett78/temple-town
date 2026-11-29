@@ -24,22 +24,17 @@ export default async function BlogPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero */}
-      <section className="bg-gray-900 pt-20 pb-14 sm:pt-28 sm:pb-20">
+      <section className="border-b border-gray-100 bg-white pt-16 pb-12 sm:pt-20 sm:pb-14">
         <div className="relative mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 bg-gray-800 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-gray-400">
+            <span className="inline-flex items-center gap-1.5 bg-gray-100 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-gray-500">
               <BookOpen className="h-3 w-3" />
               Blog
             </span>
 
-            <h1 className="mt-5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Ideas, insights,
-              <span className="block text-gray-500">and inspiration.</span>
-            </h1>
+            <h1 className="font-display mt-4 text-[52px] leading-none font-normal text-gray-900 sm:text-[64px]">Our Journal</h1>
 
-            <p className="mt-4 text-base leading-7 text-gray-500">
-              Thoughts on development, design, and building products that matter.
-            </p>
+            <p className="mt-4 text-base leading-7 text-gray-500">Stories, styling notes and care guides — from the studio, for your everyday rotation.</p>
           </div>
         </div>
       </section>

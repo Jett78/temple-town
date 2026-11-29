@@ -59,13 +59,13 @@ const HeroBannerSlider = ({ banners }: { banners: Banner[] }) => {
         onClick={() => sliderRef.current?.slickPrev()}
         className="absolute left-4 top-1/2 z-10 -translate-y-1/2 bg-white/90 border border-white/20 p-2.5 transition-colors hover:bg-white"
       >
-        <ChevronLeft className="h-5 w-5 text-primarymain" />
+        <ChevronLeft className="h-5 w-5 text-gray-900" />
       </button>
       <button
         onClick={() => sliderRef.current?.slickNext()}
         className="absolute right-4 top-1/2 z-10 -translate-y-1/2 bg-white/90 border border-white/20 p-2.5 transition-colors hover:bg-white"
       >
-        <ChevronRight className="h-5 w-5 text-primarymain" />
+        <ChevronRight className="h-5 w-5 text-gray-900" />
       </button>
     </div>
   );

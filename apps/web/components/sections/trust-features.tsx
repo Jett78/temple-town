@@ -33,7 +33,7 @@ export default function TrustFeatures() {
               key={feature.title}
               className="group flex flex-col items-center text-center gap-4 p-6 sm:p-8 border border-gray-100 hover:border-primarymain/30 transition-colors"
             >
-              <div className="w-14 h-14 flex items-center justify-center bg-primarymain/5 border border-primarymain/10 text-primarymain group-hover:bg-primarymain group-hover:text-white transition-all duration-300">
+              <div className="w-14 h-14 flex items-center justify-center bg-gray-100 border border-gray-200 text-gray-900 group-hover:bg-black group-hover:text-white transition-all duration-300">
                 <feature.icon className="h-6 w-6" strokeWidth={1.5} />
               </div>
               <div>
