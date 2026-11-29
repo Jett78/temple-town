@@ -9,7 +9,7 @@ export default async function FeaturedProducts() {
   return (
     <ProductSlider
       products={products}
-      title="Featured Products"
+      title="Nothing Extra"
       subtitle="Our Picks"
     />
   );

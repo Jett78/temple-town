@@ -5,7 +5,7 @@ import ProductCard from "@/components/product-card";
 
 export default async function NewArrivals() {
   const [products, flashSaleProducts] = await Promise.all([
-    getNewArrivals(20),
+    getNewArrivals(4),
     getActiveFlashSaleProducts(),
   ]);
 
