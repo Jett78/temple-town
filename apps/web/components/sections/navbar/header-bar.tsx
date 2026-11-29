@@ -71,7 +71,7 @@ export function HeaderBar({
                 className="h-10 w-auto object-contain"
               />
             ) : (
-              <span className="font-serif text-2xl tracking-wide text-gray-900 md:text-[28px]">
+              <span className="font-serif text-[34px] leading-none text-gray-900 md:text-[42px]">
                 {company?.companyName || "Store"}
               </span>
             )}

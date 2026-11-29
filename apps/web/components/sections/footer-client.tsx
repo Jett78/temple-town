@@ -21,7 +21,7 @@ interface FooterClientProps {
 
 const LINK_CLASS =
   "text-[15px] text-gray-500 transition-colors hover:text-gray-900";
-const HEADING_CLASS = "font-serif text-[22px] text-gray-900";
+const HEADING_CLASS = "font-serif text-[27px] leading-tight text-gray-900";
 
 function ColumnHeading({ children }: { children: React.ReactNode }) {
   return <h3 className={HEADING_CLASS}>{children}</h3>;
@@ -206,7 +206,7 @@ export function FooterClient({
                   className="h-12 w-auto object-contain"
                 />
               ) : (
-                <span className="font-serif text-5xl tracking-wide text-gray-900">
+                <span className="font-serif text-6xl leading-none text-gray-900 md:text-7xl">
                   {companyName}
                 </span>
               )}
