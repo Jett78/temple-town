@@ -395,7 +395,7 @@ export function ProductForm({ product }: ProductFormProps) {
             </p>
             <div className="grid gap-4 sm:grid-cols-3">
               <FormField
-                label="Price*"
+                label="Price (Rs)*"
                 name="defaultPrice"
                 type="number"
                 value={variants[0]?.price || ""}
@@ -410,8 +410,8 @@ export function ProductForm({ product }: ProductFormProps) {
                     return prev.map((v, i) => (i === 0 ? { ...v, price: val } : v));
                   });
                 }}
-                placeholder="99999"
-                hint="e.g. 99999 = 999.99"
+                placeholder="2999"
+                hint="Enter the price in rupees, e.g. 2999"
               />
               <FormField
                 label="Compare At Price"
@@ -429,7 +429,7 @@ export function ProductForm({ product }: ProductFormProps) {
                     return prev.map((v, i) => (i === 0 ? { ...v, compareAtPrice: val } : v));
                   });
                 }}
-                placeholder="109999"
+                placeholder="3499"
               />
               <FormField
                 label="Cost Price"
@@ -447,7 +447,7 @@ export function ProductForm({ product }: ProductFormProps) {
                     return prev.map((v, i) => (i === 0 ? { ...v, costPrice: val } : v));
                   });
                 }}
-                placeholder="50000"
+                placeholder="1500"
               />
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
@@ -532,12 +532,12 @@ export function ProductForm({ product }: ProductFormProps) {
                 placeholder="PROD-001-BLU"
               />
               <FormField
-                label="Price (paisa) *"
+                label="Price (Rs) *"
                 name={`variant-price-${vi}`}
                 type="number"
                 value={variant.price}
                 onChange={(e) => updateVariant(vi, "price", e.target.value)}
-                placeholder="99999"
+                placeholder="2999"
               />
             </div>
 
@@ -548,7 +548,7 @@ export function ProductForm({ product }: ProductFormProps) {
                 type="number"
                 value={variant.compareAtPrice}
                 onChange={(e) => updateVariant(vi, "compareAtPrice", e.target.value)}
-                placeholder="109999"
+                placeholder="3499"
               />
               <FormField
                 label="Cost Price"
@@ -556,7 +556,7 @@ export function ProductForm({ product }: ProductFormProps) {
                 type="number"
                 value={variant.costPrice}
                 onChange={(e) => updateVariant(vi, "costPrice", e.target.value)}
-                placeholder="50000"
+                placeholder="1500"
               />
               <FormField
                 label="Stock Quantity"
