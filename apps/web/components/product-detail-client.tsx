@@ -10,15 +10,14 @@ import ProductInfo from "@/components/product-info";
 import RatingSummary from "@/components/rating-summary";
 import ReviewList from "@/components/review-list";
 import ReviewForm from "@/components/review-form";
-import RelatedProducts from "@/components/product/related-products";
-
 interface ProductDetailClientProps {
   product: Product;
-  relatedProducts?: Product[];
+  /** Server-rendered related-products section, streamed in behind Suspense. */
+  relatedSlot?: React.ReactNode;
   flashSale?: ActiveFlashSaleProduct | null;
 }
 
-export default function ProductDetailClient({ product, relatedProducts = [], flashSale }: ProductDetailClientProps) {
+export default function ProductDetailClient({ product, relatedSlot, flashSale }: ProductDetailClientProps) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
     product.variants?.[0] ?? null
   );
@@ -99,7 +98,7 @@ export default function ProductDetailClient({ product, relatedProducts = [], fla
           </div>
         </div>
 
-        <RelatedProducts products={relatedProducts} />
+        {relatedSlot}
       </div>
     </div>
   );

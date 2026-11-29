@@ -49,7 +49,7 @@ export default function ProductImages({ images, productName, isInStock }: Produc
       {/* Main Image Slider */}
       <div className="relative aspect-square bg-gray-50 border border-gray-200 overflow-hidden group">
         <Slider ref={mainSliderRef} {...mainSettings}>
-          {images.map((img) => (
+          {images.map((img, index) => (
             <div key={img.id} className="aspect-square">
               <div className="relative w-full h-full">
                 <Image
@@ -58,6 +58,8 @@ export default function ProductImages({ images, productName, isInStock }: Produc
                   fill
                   className="object-contain p-8"
                   sizes="(max-width: 768px) 100vw, 50vw"
+                  priority={index === 0}
+                  loading={index === 0 ? undefined : "lazy"}
                 />
               </div>
             </div>
@@ -116,6 +118,7 @@ export default function ProductImages({ images, productName, isInStock }: Produc
                 alt={`${productName} ${index + 1}`}
                 width={100}
                 height={100}
+                loading="lazy"
                 className="w-full h-full object-contain p-0.5"
               />
             </button>

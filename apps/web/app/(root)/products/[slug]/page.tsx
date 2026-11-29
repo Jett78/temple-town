@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ProductDetailClient from "@/components/product-detail-client";
-import { getProductBySlug, getAllActiveProductSlugs, getRelatedProducts } from "@/actions/product-action";
+import { Suspense } from "react";
+import { getProductBySlug, getAllActiveProductSlugs } from "@/actions/product-action";
+import RelatedProductsSection from "@/components/product/related-products-section";
 import { getActiveFlashSaleProducts } from "@/actions/flash-sale-action";
 
 export async function generateStaticParams() {
@@ -26,14 +28,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductDetailPage({ params }: PageProps) {
   const { slug } = await params;
+
+  // Flash sales do not depend on the product, so start that fetch NOW and
+  // let it run in parallel with the product fetch instead of after it.
+  const flashSalePromise = getActiveFlashSaleProducts();
+
   const product = await getProductBySlug(slug);
 
   if (!product) notFound();
 
-  const [relatedProducts, flashSaleProducts] = await Promise.all([
-    getRelatedProducts(product.id, 8),
-    getActiveFlashSaleProducts(),
-  ]);
+  const flashSaleProducts = await flashSalePromise;
 
   const productVariantIds = product.variants?.map((v) => v.id) || [];
   const flashSale = flashSaleProducts.find((fp) =>
@@ -43,8 +47,14 @@ export default async function ProductDetailPage({ params }: PageProps) {
   return (
     <ProductDetailClient
       product={product}
-      relatedProducts={relatedProducts}
       flashSale={flashSale}
+      relatedSlot={
+        // Related products are below the fold: they no longer block the
+        // page — the product renders first and this streams in when ready.
+        <Suspense fallback={null}>
+          <RelatedProductsSection productId={product.id} />
+        </Suspense>
+      }
     />
   );
 }
