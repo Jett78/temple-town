@@ -23,6 +23,14 @@ interface FilterState {
 interface ProductFilterProps {
   onFilterChange: (filters: FilterState) => void;
   initialFilters?: Partial<FilterState>;
+  /**
+   * "sidebar" (default) renders the full widget: active-filter chips,
+   * a mobile toggle button with its own slide-over, and the filter
+   * groups for a desktop sidebar. "drawer" renders only the filter
+   * groups, for embedding inside a page-owned drawer (the products
+   * page's FILTER drawer) — same filters, same behaviour.
+   */
+  presentation?: "sidebar" | "drawer";
 }
 
 const DEFAULT_FILTERS: FilterState = {
@@ -43,7 +51,7 @@ const FILTER_LABELS: Record<string, string> = {
   minRating: "Rating",
 };
 
-export default function ProductFilter({ onFilterChange, initialFilters = {} }: ProductFilterProps) {
+export default function ProductFilter({ onFilterChange, initialFilters = {}, presentation = "sidebar" }: ProductFilterProps) {
   const [filters, setFilters] = useState<FilterState>({
     categoryId: initialFilters.categoryId || "",
     subcategoryId: initialFilters.subcategoryId || "",
@@ -149,11 +157,14 @@ export default function ProductFilter({ onFilterChange, initialFilters = {} }: P
 
   const handleCloseMobile = () => setMobileFilterOpen(false);
 
-  const filterContent = (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-bold text-gray-900">Filters</h2>
-      </div>
+  const filterHeading = (
+    <div className="flex items-center justify-between">
+      <h2 className="text-base font-bold text-gray-900">Filters</h2>
+    </div>
+  );
+
+  const filterGroups = (
+    <>
 
       {/* Category Filter */}
       <div className="border-t border-gray-100 pt-5">
@@ -303,8 +314,33 @@ export default function ProductFilter({ onFilterChange, initialFilters = {} }: P
           </button>
         </div>
       )}
+    </>
+  );
+
+  const filterContent = (
+    <div className="space-y-6">
+      {filterHeading}
+      {filterGroups}
     </div>
   );
+
+  if (presentation === "drawer") {
+    return (
+      <div className="space-y-6">
+        {filterGroups}
+        {hasActiveFilters && (
+          <div className="hidden border-t border-gray-100 pt-5 md:block">
+            <button
+              onClick={clearFilters}
+              className="text-sm font-medium text-gray-500 transition-colors hover:text-black"
+            >
+              Clear all filters
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <>

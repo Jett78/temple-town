@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import { useCrud } from "@/hooks/useCRUD";
 import { API_ROUTES } from "@/config/api-routes";
 import type { Product } from "@/types/product";
@@ -10,7 +11,8 @@ import ProductCard from "@/components/product-card";
 import ProductFilter from "@/components/product-filter";
 import NoData from "@/components/no-data";
 import { getActiveFlashSaleProducts } from "@/actions/flash-sale-action";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, X, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
@@ -21,6 +23,38 @@ const SORT_OPTIONS = [
   { value: "oldest", label: "Oldest" },
   { value: "popularity", label: "Popularity" },
 ];
+
+type GridCols = 2 | 3 | 4;
+
+/** Small grid-layout icons for the toolbar view switcher. */
+function GridIcon({ cols, className }: { cols: GridCols; className?: string }) {
+  if (cols === 2) {
+    return (
+      <svg viewBox="0 0 18 18" className={className} fill="currentColor" aria-hidden="true">
+        <rect x="1" y="1" width="7" height="7" />
+        <rect x="10" y="1" width="7" height="7" />
+        <rect x="1" y="10" width="7" height="7" />
+        <rect x="10" y="10" width="7" height="7" />
+      </svg>
+    );
+  }
+  if (cols === 3) {
+    return (
+      <svg viewBox="0 0 18 18" className={className} fill="currentColor" aria-hidden="true">
+        {[1, 7, 13].map((y) =>
+          [1, 7, 13].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="4" height="4" />)
+        )}
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 18 18" className={className} fill="currentColor" aria-hidden="true">
+      {[0.5, 5, 9.5, 14].map((x) => (
+        <rect key={x} x={x} y="1" width="3" height="16" />
+      ))}
+    </svg>
+  );
+}
 
 export default function ProductsPage() {
   const searchParams = useSearchParams();
@@ -40,6 +74,9 @@ export default function ProductsPage() {
   });
   const [page, setPage] = useState(1);
   const [flashSaleProducts, setFlashSaleProducts] = useState<ActiveFlashSaleProduct[]>([]);
+  const [gridCols, setGridCols] = useState<GridCols>(4);
+  const [sortOpen, setSortOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
   const take = 20;
 
   // Sync filters with URL params when they change
@@ -79,12 +116,28 @@ export default function ProductsPage() {
     getActiveFlashSaleProducts().then(setFlashSaleProducts);
   }, []);
 
+  // Lock body scroll + close on Escape while the filter drawer is open
+  useEffect(() => {
+    if (!filterOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFilterOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [filterOpen]);
+
   const handleFilterChange = useCallback((newFilters: typeof filters) => {
     setFilters(newFilters);
     setPage(1);
   }, []);
 
   const handleSortChange = (value: string) => {
+    setSortOpen(false);
     const params = new URLSearchParams(searchParams.toString());
     if (value === "newest") {
       params.delete("sortBy");
@@ -115,145 +168,253 @@ export default function ProductsPage() {
     });
   };
 
+  const pageTitle = searchQuery ? searchQuery : "Shop All";
+
+  const gridClass =
+    gridCols === 2
+      ? "grid-cols-2"
+      : gridCols === 3
+        ? "grid-cols-2 lg:grid-cols-3"
+        : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
+
   return (
     <div className="min-h-screen bg-white">
-      <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12 my-20">
-        <div className="flex gap-8">
-          {/* Desktop: Sticky Filter Sidebar */}
-          <div className="hidden md:block w-64 flex-shrink-0">
-            <div className="sticky top-24">
-              <ProductFilter onFilterChange={handleFilterChange} initialFilters={filters} />
+      <div className="mx-auto max-w-[1320px] px-4 pt-8 pb-24 sm:px-6 lg:px-10">
+        {/* Breadcrumb */}
+        <nav className="text-[11px] uppercase tracking-[0.15em] text-gray-500">
+          <Link href="/" className="transition-colors hover:text-black">
+            Home
+          </Link>
+          <span className="mx-2 text-gray-300">/</span>
+          <Link href="/products" className="transition-colors hover:text-black">
+            Shop
+          </Link>
+          <span className="mx-2 text-gray-300">/</span>
+          <span className="text-gray-900">{pageTitle}</span>
+        </nav>
+
+        {/* Title */}
+        <h1 className="mt-10 text-center text-[28px] font-normal uppercase tracking-[0.2em] text-gray-900 md:text-[32px]">
+          {pageTitle}
+        </h1>
+
+        {/* Toolbar */}
+        <div className="mt-12 flex h-14 items-center justify-between border-y border-gray-200">
+          {/* Grid view switcher (desktop) */}
+          <div className="hidden items-center gap-5 lg:flex">
+            {([2, 3, 4] as GridCols[]).map((cols) => (
+              <button
+                key={cols}
+                onClick={() => setGridCols(cols)}
+                aria-label={`${cols} columns`}
+                className={cn(
+                  "transition-colors",
+                  gridCols === cols ? "text-black" : "text-gray-300 hover:text-gray-500"
+                )}
+              >
+                <GridIcon cols={cols} className="h-[18px] w-[18px]" />
+              </button>
+            ))}
+          </div>
+          <div className="lg:hidden" />
+
+          {/* Sort + Filter */}
+          <div className="flex items-center gap-6 sm:gap-10">
+            {hasActiveFilters && (
+              <button
+                onClick={clearFilters}
+                className="text-xs uppercase tracking-[0.15em] text-gray-400 transition-colors hover:text-black"
+              >
+                Clear
+              </button>
+            )}
+
+            <div className="relative">
+              <button
+                onClick={() => setSortOpen((o) => !o)}
+                className="flex items-center gap-1.5 text-xs uppercase tracking-[0.15em] text-gray-900"
+              >
+                Sort by
+                <ChevronDown
+                  size={14}
+                  className={cn("transition-transform", sortOpen && "rotate-180")}
+                />
+              </button>
+              {sortOpen && (
+                <>
+                  <div className="fixed inset-0 z-20" onClick={() => setSortOpen(false)} />
+                  <div className="absolute right-0 top-full z-30 mt-3 w-60 border border-gray-200 bg-white py-2 shadow-lg">
+                    {SORT_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        onClick={() => handleSortChange(opt.value)}
+                        className={cn(
+                          "flex w-full items-center justify-between px-4 py-2.5 text-left text-[13px] transition-colors hover:bg-gray-50",
+                          sortBy === opt.value
+                            ? "font-semibold text-gray-900"
+                            : "text-gray-600"
+                        )}
+                      >
+                        {opt.label}
+                        {sortBy === opt.value && <Check size={14} />}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
+
+            <button
+              onClick={() => setFilterOpen(true)}
+              className="flex items-center gap-2 text-xs uppercase tracking-[0.15em] text-gray-900"
+            >
+              Filter
+              {hasActiveFilters && <span className="h-1.5 w-1.5 rounded-full bg-black" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Grid / states */}
+        <div className="mt-10">
+          {isLoading ? (
+            <div className={cn("grid gap-x-5 gap-y-12", gridClass)}>
+              {[...Array(8)].map((_, i) => (
+                <div key={i} className="animate-pulse">
+                  <div className="aspect-[6/5] bg-gray-100" />
+                  <div className="mx-auto mt-3 h-3 w-3/4 bg-gray-100" />
+                  <div className="mx-auto mt-2 h-3 w-1/2 bg-gray-100" />
+                </div>
+              ))}
+            </div>
+          ) : products.length === 0 ? (
+            <NoData title="products" />
+          ) : (
+            <>
+              <div className={cn("grid gap-x-5 gap-y-12", gridClass)}>
+                {products.map((product, index) => {
+                  const productVariantIds = product.variants?.map((v: { id: string }) => v.id) || [];
+                  const flashSale = flashSaleProducts.find((fp) =>
+                    productVariantIds.includes(fp.variantId)
+                  ) || null;
+                  return (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      index={index}
+                      flashSalePrice={flashSale?.salePrice}
+                      flashSaleOriginalPrice={flashSale?.originalPrice}
+                      flashSaleName={flashSale?.flashSaleName}
+                    />
+                  );
+                })}
+              </div>
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="mt-16 flex items-center justify-center gap-1">
+                  <button
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={page === 1}
+                    aria-label="Previous page"
+                    className="flex h-10 w-10 items-center justify-center text-gray-500 transition-colors hover:text-black disabled:opacity-30 disabled:hover:text-gray-500"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .filter((p) => {
+                      if (totalPages <= 7) return true;
+                      if (p === 1 || p === totalPages) return true;
+                      if (Math.abs(p - page) <= 1) return true;
+                      return false;
+                    })
+                    .reduce<(number | string)[]>((acc, p, i, arr) => {
+                      if (i > 0 && p - (arr[i - 1] as number) > 1) {
+                        acc.push("...");
+                      }
+                      acc.push(p);
+                      return acc;
+                    }, [])
+                    .map((p, i) =>
+                      typeof p === "string" ? (
+                        <span key={`dots-${i}`} className="flex h-10 w-10 items-center justify-center text-sm text-gray-300">
+                          ...
+                        </span>
+                      ) : (
+                        <button
+                          key={p}
+                          onClick={() => setPage(p)}
+                          className={cn(
+                            "flex h-10 w-10 items-center justify-center text-sm transition-colors",
+                            page === p
+                              ? "border border-black font-semibold text-black"
+                              : "text-gray-500 hover:text-black"
+                          )}
+                        >
+                          {p}
+                        </button>
+                      )
+                    )}
+
+                  <button
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={page === totalPages}
+                    aria-label="Next page"
+                    className="flex h-10 w-10 items-center justify-center text-gray-500 transition-colors hover:text-black disabled:opacity-30 disabled:hover:text-gray-500"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Filter drawer */}
+      <div
+        className={cn(
+          "fixed inset-0 z-50 transition-opacity duration-300",
+          filterOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        )}
+      >
+        <div className="absolute inset-0 bg-black/30" onClick={() => setFilterOpen(false)} />
+        <div
+          className={cn(
+            "fixed inset-y-0 right-0 flex w-[min(92vw,400px)] flex-col bg-white shadow-xl transition-transform duration-300 ease-out",
+            filterOpen ? "translate-x-0" : "translate-x-full"
+          )}
+        >
+          <div className="flex items-center justify-between border-b border-gray-200 px-6 py-5">
+            <span className="text-sm font-semibold uppercase tracking-[0.15em] text-gray-900">
+              Filter
+            </span>
+            <button
+              onClick={() => setFilterOpen(false)}
+              aria-label="Close filters"
+              className="flex items-center gap-1.5 text-xs uppercase tracking-[0.15em] text-gray-500 transition-colors hover:text-black"
+            >
+              <X size={16} />
+              Close
+            </button>
           </div>
 
-          {/* Products Grid */}
-          <main className="flex-1 min-w-0">
-            {/* Mobile: Filter toggle button (renders inline above sort dropdown) */}
-            <div className="md:hidden mb-4">
-              <ProductFilter onFilterChange={handleFilterChange} initialFilters={filters} />
-            </div>
+          <div className="flex-1 overflow-y-auto px-6 py-6">
+            <ProductFilter
+              onFilterChange={handleFilterChange}
+              initialFilters={filters}
+              presentation="drawer"
+            />
+          </div>
 
-            {/* Sort Dropdown */}
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div className="hidden md:block">
-                {hasActiveFilters && (
-                  <button
-                    onClick={clearFilters}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-200 bg-red-50 rounded-lg text-sm font-medium text-red-600 hover:bg-red-100 transition-colors"
-                  >
-                    <X size={14} />
-                    Clear filter
-                  </button>
-                )}
-              </div>
-              <div className="relative ml-auto">
-                <label htmlFor="sort-select" className="sr-only">Sort by</label>
-                <select
-                  id="sort-select"
-                  value={sortBy}
-                  onChange={(e) => handleSortChange(e.target.value)}
-                  className="appearance-none w-full sm:w-48 px-3 py-2 pr-8 border border-gray-200 bg-white rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primarymain/20 focus:border-primarymain cursor-pointer"
-                >
-                  {SORT_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
-                </div>
-              </div>
-            </div>
-
-            {isLoading ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                {[...Array(8)].map((_, i) => (
-                  <div key={i} className="animate-pulse">
-                    <div className="aspect-square bg-gray-100 mb-3" />
-                    <div className="h-3 bg-gray-100 mb-2 w-3/4" />
-                    <div className="h-3 bg-gray-100 w-1/2" />
-                  </div>
-                ))}
-              </div>
-            ) : products.length === 0 ? (
-              <NoData title="products" />
-            ) : (
-              <>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                  {products.map((product, index) => {
-                    const productVariantIds = product.variants?.map((v: { id: string }) => v.id) || [];
-                    const flashSale = flashSaleProducts.find((fp) =>
-                      productVariantIds.includes(fp.variantId)
-                    ) || null;
-                    return (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        index={index}
-                        flashSalePrice={flashSale?.salePrice}
-                        flashSaleOriginalPrice={flashSale?.originalPrice}
-                        flashSaleName={flashSale?.flashSaleName}
-                      />
-                    );
-                  })}
-                </div>
-
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="mt-10 flex items-center justify-center gap-2">
-                    <button
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page === 1}
-                      className="w-10 h-10 flex items-center justify-center border border-gray-200 text-gray-500 hover:border-primarymain hover:text-primarymain disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                    >
-                      <ChevronLeft size={16} />
-                    </button>
-
-                    {Array.from({ length: totalPages }, (_, i) => i + 1)
-                      .filter((p) => {
-                        if (totalPages <= 7) return true;
-                        if (p === 1 || p === totalPages) return true;
-                        if (Math.abs(p - page) <= 1) return true;
-                        return false;
-                      })
-                      .reduce<(number | string)[]>((acc, p, i, arr) => {
-                        if (i > 0 && p - (arr[i - 1] as number) > 1) {
-                          acc.push("...");
-                        }
-                        acc.push(p);
-                        return acc;
-                      }, [])
-                      .map((p, i) =>
-                        typeof p === "string" ? (
-                          <span key={`dots-${i}`} className="w-10 h-10 flex items-center justify-center text-gray-300 text-sm">
-                            ...
-                          </span>
-                        ) : (
-                          <button
-                            key={p}
-                            onClick={() => setPage(p)}
-                            className={`w-10 h-10 flex items-center justify-center text-sm font-medium transition-colors ${
-                              page === p
-                                ? "bg-primarymain text-white"
-                                : "border border-gray-200 text-gray-600 hover:border-primarymain"
-                            }`}
-                          >
-                            {p}
-                          </button>
-                        )
-                      )}
-
-                    <button
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      disabled={page === totalPages}
-                      className="w-10 h-10 flex items-center justify-center border border-gray-200 text-gray-500 hover:border-primarymain hover:text-primarymain disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                    >
-                      <ChevronRight size={16} />
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-          </main>
+          <div className="border-t border-gray-200 p-4">
+            <button
+              onClick={() => setFilterOpen(false)}
+              className="w-full bg-black py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-gray-900"
+            >
+              View results
+            </button>
+          </div>
         </div>
       </div>
     </div>
