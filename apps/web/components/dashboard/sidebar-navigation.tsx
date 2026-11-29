@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import NextImage from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useMemo, useCallback } from "react";
 import {
@@ -51,6 +52,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 import { LucideIcon } from "lucide-react";
+import type { CompanyProfile } from "@/types/company-profile";
 
 interface NavItem {
   name: string;
@@ -265,6 +267,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [brandMarkError, setBrandMarkError] = useState(false);
 
   const { getAll: getProfile } = useCrud<{ role: string }>({
     endpoint: API_ROUTES.AUTH_PROFILE,
@@ -278,7 +281,23 @@ export function Sidebar() {
     isAuthenticated: true,
   });
 
+  const { getAll: getCompanyProfile } = useCrud<CompanyProfile>({
+    endpoint: API_ROUTES.COMPANY_PROFILE,
+    queryKey: "company-profile",
+    isAuthenticated: true,
+  });
+
   const { data: profile, isLoading: profileLoading } = getProfile();
+  const { data: company } = getCompanyProfile();
+
+  const companyName = company?.companyName?.trim() || "Temple Town";
+  const brandMark = company?.faviconKey || company?.logoKey;
+  const brandInitials = companyName
+    .split(/\s+/)
+    .map((word: string) => word[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
   const { data: permissions, isLoading: permissionsLoading } = getPermissions();
 
   const role = profile?.role ?? "";
@@ -363,12 +382,23 @@ export function Sidebar() {
           href="/dashboard"
           className="flex items-center gap-3 px-1 whitespace-nowrap"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center bg-white text-[13px] font-black tracking-tight text-zinc-950">
-            TT
+          <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden bg-white text-[13px] font-black tracking-tight text-zinc-950">
+            {brandMark && !brandMarkError ? (
+              <NextImage
+                src={brandMark}
+                alt={companyName}
+                fill
+                sizes="36px"
+                className="object-contain p-1"
+                onError={() => setBrandMarkError(true)}
+              />
+            ) : (
+              brandInitials
+            )}
           </span>
           <span className="leading-tight">
             <span className="block text-[15px] font-bold text-white">
-              Temple Town
+              {companyName}
             </span>
             <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
               Admin Dashboard

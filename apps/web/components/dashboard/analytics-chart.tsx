@@ -40,7 +40,7 @@ export function AnalyticsChart() {
   const totalCustomers = formattedData.reduce((sum, d) => sum + d.customers, 0);
 
   return (
-    <div className="bg-white p-6 rounded-md border border-slate-200 shadow-xs">
+    <div className="bg-white p-6 rounded-xl border border-zinc-200 shadow-xs">
       <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
         <div className="flex items-center gap-2">
           <TrendingUp className="size-5 text-primary" />

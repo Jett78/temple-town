@@ -1,13 +1,15 @@
 import { LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface StatsCardProps {
   label: string;
   value: string | number;
   icon: LucideIcon;
   isLoading?: boolean;
+  iconClassName?: string;
 }
 
-export function StatsCard({ label, value, icon: Icon, isLoading }: StatsCardProps) {
+export function StatsCard({ label, value, icon: Icon, isLoading, iconClassName }: StatsCardProps) {
   if (isLoading) {
     return (
       <div className="bg-white p-6 rounded-xl border border-zinc-200 shadow-xs animate-pulse">
@@ -25,8 +27,8 @@ export function StatsCard({ label, value, icon: Icon, isLoading }: StatsCardProp
   return (
     <div className="bg-white p-6 rounded-xl border border-zinc-200 shadow-xs hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between mb-4">
-        <div className="p-2 bg-zinc-900 rounded-lg">
-          <Icon className="size-6 text-white" />
+        <div className={cn("p-2 rounded-lg", iconClassName ?? "bg-zinc-900 text-white")}>
+          <Icon className="size-6" />
         </div>
       </div>
       <div>
