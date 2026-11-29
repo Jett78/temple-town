@@ -422,7 +422,7 @@ export function Sidebar() {
                           className={cn(
                             "flex items-center gap-3 px-3 py-2.5 text-xs font-medium rounded-lg transition-colors",
                             isChildItemActive
-                              ? "bg-primarymain/20 text-white"
+                              ? "bg-primarymain/90 text-white"
                               : "text-slate-600 hover:bg-primarymain hover:text-white",
                           )}
                         >

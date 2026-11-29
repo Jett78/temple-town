@@ -42,7 +42,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
           Back to shop
         </Link>
 
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-14">
+        <div className="grid lg:grid-cols-2 max-w-350 mx-auto gap-8 lg:gap-14">
           <div className="md:sticky md:top-6 md:self-start">
             <ProductImages
               images={displayImages}
@@ -60,7 +60,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
         </div>
 
         {/* Reviews Section */}
-        <div className="mt-16 pt-12 border-t border-gray-200">
+        <div className="mt-16 max-w-350 mx-auto pt-12 border-t border-gray-200">
           {/* Section Header */}
           <div className="mb-10">
             <p className="text-[11px] font-bold tracking-widest text-gray-400 uppercase mb-2">

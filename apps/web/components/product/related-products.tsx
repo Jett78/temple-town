@@ -12,7 +12,7 @@ export default function RelatedProducts({ products }: RelatedProductsProps) {
     <div className="mt-14  border-t border-gray-200">
       <ProductSlider
         products={products}
-        title="You May Also Like"
+        title="Related Products"
         subtitle="Similar Products"
       />
     </div>
