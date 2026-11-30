@@ -344,7 +344,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
     return (
       <div className="min-h-screen bg-white pt-24">
         <div className="mx-auto max-w-4xl px-4 py-8">
-          <div className="border border-gray-200 bg-white py-20 text-center">
+          <div className="border border-gray-300 bg-white py-20 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center bg-gray-50 mb-5">
               <Package className="h-8 w-8 text-gray-300" />
             </div>
@@ -352,7 +352,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
             <p className="mt-2 text-sm text-gray-400">Add some items to get started.</p>
             <Link
               href="/products"
-              className="mt-6 inline-flex items-center gap-2 bg-primarymain px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-primarymain/90"
+              className="mt-6 inline-flex h-[52px] items-center gap-2 bg-black px-8 text-[13px] font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-gray-900"
             >
               Browse Products
               <ChevronRight className="h-4 w-4" />
@@ -370,10 +370,13 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
         <div className="mb-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                Almost There
+              </p>
+              <h1 className="font-display mt-2 text-[36px] font-semibold leading-none text-gray-900 md:text-[44px]">
                 Checkout
               </h1>
-              <p className="mt-1.5 text-sm text-gray-400">
+              <p className="mt-3 text-sm text-gray-400">
                 Complete your order in just a few steps
               </p>
             </div>
@@ -389,7 +392,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
             {/* Left Column */}
             <div className="lg:col-span-3 space-y-5">
               {/* Contact Information */}
-              <div className="border border-gray-200 p-5">
+              <div className="border-t border-gray-200 pt-6">
                 <SectionHeader
                   title="Contact Information"
                   subtitle="How can we reach you?"
@@ -407,7 +410,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       onChange={handleFormChange}
                       required
                       placeholder="John Doe"
-                      className="block w-full border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-primarymain focus:outline-none"
+                      className="block w-full border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -421,7 +424,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       onChange={handleFormChange}
                       required
                       placeholder="you@example.com"
-                      className="block w-full border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-primarymain focus:outline-none"
+                      className="block w-full border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -435,7 +438,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       onChange={handleFormChange}
                       required
                       placeholder="+977 98XXXXXXXX"
-                      className="block w-full border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-primarymain focus:outline-none"
+                      className="block w-full border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -443,7 +446,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 
               {/* Delivery Address */}
               {isAuthenticated && (
-                <div className="border border-gray-200 p-5">
+                <div className="border-t border-gray-200 pt-6">
                   <SavedAddressSelector selectedId={selectedAddressId} onApply={applyAddress} />
                 </div>
               )}
@@ -462,7 +465,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       <button
                         type="button"
                         onClick={() => openLogin("/checkout")}
-                        className="mt-3 inline-flex items-center gap-1.5 bg-primarymain px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-primarymain/90"
+                        className="mt-3 inline-flex items-center gap-1.5 bg-black px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-gray-900"
                       >
                         Sign in
                         <ChevronRight className="h-3.5 w-3.5" />
@@ -473,7 +476,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
               )}
 
               {/* Order Notes */}
-              <div className="border border-gray-200 p-5">
+              <div className="border-t border-gray-200 pt-6">
                 <SectionHeader
                   title="Order Notes"
                   subtitle="Any special delivery instructions?"
@@ -485,12 +488,12 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                   onChange={handleFormChange}
                   rows={3}
                   placeholder="Apartment number, gate code, preferred delivery time..."
-                  className="block w-full border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-primarymain focus:outline-none resize-none"
+                  className="block w-full border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none resize-none"
                 />
               </div>
 
               {/* Payment Method */}
-              <div className="border border-gray-200 p-5">
+              <div className="border-t border-gray-200 pt-6">
                 <SectionHeader
                   title="Payment Method"
                   subtitle="How would you like to pay?"
@@ -502,7 +505,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       key={method.id}
                       className={`group flex cursor-pointer items-center gap-3 border p-3.5 transition-all ${
                         paymentMethod === method.id
-                          ? "border-primarymain bg-gray-50"
+                          ? "border-gray-900 bg-gray-50"
                           : "border-gray-200 hover:border-gray-300"
                       }`}
                     >
@@ -517,7 +520,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       <div
                         className={`flex h-10 w-10 flex-shrink-0 items-center justify-center transition-colors ${
                           paymentMethod === method.id
-                            ? "bg-primarymain text-white"
+                            ? "bg-gray-900 text-white"
                             : "bg-gray-100 text-gray-400"
                         }`}
                       >
@@ -530,7 +533,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       <div
                         className={`flex h-4 w-4 items-center justify-center border transition-all ${
                           paymentMethod === method.id
-                            ? "border-primarymain bg-primarymain"
+                            ? "border-gray-900 bg-gray-900"
                             : "border-gray-300"
                         }`}
                       >
@@ -547,11 +550,11 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
             {/* Right Column — Order Summary */}
             <div className="lg:col-span-2">
               <div className="sticky top-28">
-                <div className="border border-gray-200 p-5">
+                <div className="border-t border-gray-200 pt-6">
                   <div className="flex items-center gap-2.5 mb-4">
                     <Package className="h-4 w-4 text-gray-400" />
                     <div>
-                      <h2 className="text-sm font-bold text-gray-900">Order Summary</h2>
+                      <h2 className="text-[13px] font-bold uppercase tracking-[0.12em] text-gray-900">Order Summary</h2>
                       <p className="text-[11px] text-gray-400">{items.length} {items.length === 1 ? "item" : "items"}</p>
                     </div>
                   </div>
@@ -605,13 +608,13 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                           value={couponCode}
                           onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); setCouponError(""); }}
                           placeholder="Coupon code"
-                          className="flex-1 border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-primarymain focus:outline-none"
+                          className="flex-1 border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={handleApplyCoupon}
                           disabled={couponLoading || !couponCode.trim()}
-                          className="flex items-center gap-1.5 border border-gray-200 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 transition-all hover:border-primarymain hover:text-primarymain disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="flex items-center gap-1.5 border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 transition-all hover:border-gray-900 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           {couponLoading ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -697,7 +700,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                   <button
                     type="submit"
                     disabled={create.isPending}
-                    className="mt-4 flex w-full items-center justify-center gap-2 bg-primarymain px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-primarymain/90 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="mt-4 flex h-[52px] w-full items-center justify-center gap-2 bg-black px-6 text-[13px] font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {create.isPending ? (
                       <>
@@ -733,14 +736,14 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
         </form>
 
         {/* Bottom Trust Bar */}
-        <div className="mt-8 grid grid-cols-3 gap-4 border border-gray-200 p-4">
+        <div className="mt-10 grid grid-cols-3 gap-4 border-t border-gray-200 pt-6">
           {[
-            { icon: <Truck className="h-4 w-4" />, label: "Free Shipping", sub: "On all orders" },
+            { icon: <Truck className="h-4 w-4" />, label: "Free Shipping", sub: "On orders over Rs 5,000" },
             { icon: <RotateCcw className="h-4 w-4" />, label: "Easy Returns", sub: "Hassle free returns" },
             { icon: <ShieldCheck className="h-4 w-4" />, label: "100% Secure", sub: "Secure payments" },
           ].map((item, i) => (
             <div key={i} className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center bg-gray-100 text-gray-500">
+              <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center bg-gray-900 text-white">
                 {item.icon}
               </div>
               <div>
@@ -766,11 +769,11 @@ function SectionHeader({
 }) {
   return (
     <div className="mb-4 flex items-start gap-2.5">
-      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center bg-gray-100 text-gray-500">
+      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center bg-gray-900 text-white">
         {icon}
       </div>
       <div className="flex-1">
-        <h2 className="text-sm font-bold text-gray-900">{title}</h2>
+        <h2 className="text-[13px] font-bold uppercase tracking-[0.12em] text-gray-900">{title}</h2>
         <p className="text-[11px] text-gray-400 mt-0.5">{subtitle}</p>
       </div>
     </div>
