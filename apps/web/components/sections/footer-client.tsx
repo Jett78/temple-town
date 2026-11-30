@@ -135,7 +135,7 @@ export function FooterClient({
                 </li>
               )}
               <li>
-                <Link href="/contact" className={LINK_CLASS}>
+                <Link href="/faq" className={LINK_CLASS}>
                   Help Center
                 </Link>
               </li>

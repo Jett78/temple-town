@@ -14,17 +14,17 @@ interface FaqAccordionProps {
 
 export default function FaqAccordion({ faqs }: FaqAccordionProps) {
   return (
-    <Accordion type="single" collapsible className="w-full space-y-2">
+    <Accordion type="single" collapsible className="w-full border-t border-gray-200">
       {faqs.map((faq) => (
         <AccordionItem
           key={faq.id}
           value={faq.id}
-          className="border border-gray-200 bg-white"
+          className="border-b border-gray-200"
         >
-          <AccordionTrigger className="text-left text-sm font-semibold text-gray-900 hover:no-underline hover:text-gray-600 px-5 py-4">
+          <AccordionTrigger className="py-5 text-left text-[15px] font-medium text-gray-900 hover:text-gray-600 hover:no-underline">
             {faq.question}
           </AccordionTrigger>
-          <AccordionContent className="text-sm text-gray-600 leading-relaxed px-5 pb-4">
+          <AccordionContent className="pb-6 text-sm leading-relaxed text-gray-600">
             {faq.answer}
           </AccordionContent>
         </AccordionItem>
