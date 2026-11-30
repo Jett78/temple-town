@@ -14,7 +14,7 @@ import TrustFeatures from "@/components/sections/trust-features";
 import WhyChooseUs from "@/components/sections/why-choose-us";
 import FlashSaleSection from "@/components/sections/flash-sale-section";
 export default async function Home() {
-  const posts = await getBlogs({ take: 3, isActive: true });
+  // const posts = await getBlogs({ take: 3, isActive: true });
 
   return (
     <>
