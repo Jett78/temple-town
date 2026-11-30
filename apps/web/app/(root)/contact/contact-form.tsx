@@ -30,7 +30,7 @@ const ContactForm = () => {
         icon: "success",
         title: "Message Sent!",
         text: "Thank you! Your inquiry has been submitted successfully.",
-        confirmButtonColor: "#4f46e5",
+        confirmButtonColor: "#18181b",
         confirmButtonText: "OK",
       });
     } catch {
@@ -38,7 +38,7 @@ const ContactForm = () => {
         icon: "error",
         title: "Oops...",
         text: "Something went wrong. Please try again.",
-        confirmButtonColor: "#4f46e5",
+        confirmButtonColor: "#18181b",
         confirmButtonText: "OK",
       });
     } finally {
@@ -52,21 +52,21 @@ const ContactForm = () => {
 
       <div className="grid sm:grid-cols-2 gap-5">
         <div className="space-y-2">
-          <label className="text-sm font-semibold text-gray-700 block">
+          <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-gray-400">
             Full Name <span className="text-red-500">*</span>
           </label>
           <input
             name="name"
             value={formData.name}
             onChange={handleChange}
-            className="w-full outline-none px-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50/50 focus:bg-white focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/20 text-sm transition-all duration-200 placeholder:text-gray-400"
-            placeholder="John Doe"
+            className="w-full border border-gray-300 bg-white px-4 py-3.5 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-900"
+            placeholder="Your full name"
             required
             maxLength={30}
           />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-semibold text-gray-700 block">
+          <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-gray-400">
             Email Address <span className="text-red-500">*</span>
           </label>
           <input
@@ -74,8 +74,8 @@ const ContactForm = () => {
             name="email"
             value={formData.email}
             onChange={handleChange}
-            className="w-full outline-none px-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50/50 focus:bg-white focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/20 text-sm transition-all duration-200 placeholder:text-gray-400"
-            placeholder="john@example.com"
+            className="w-full border border-gray-300 bg-white px-4 py-3.5 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-900"
+            placeholder="you@example.com"
             required
             maxLength={50}
           />
@@ -83,22 +83,22 @@ const ContactForm = () => {
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-semibold text-gray-700 block">
+        <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-gray-400">
           Contact Number <span className="text-red-500">*</span>
         </label>
         <input
           name="phone"
           value={formData.phone}
           onChange={handleChange}
-          className="w-full outline-none px-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50/50 focus:bg-white focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/20 text-sm transition-all duration-200 placeholder:text-gray-400"
-          placeholder="9812345678"
+          className="w-full border border-gray-300 bg-white px-4 py-3.5 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-900"
+          placeholder="98XXXXXXXX"
           required
           maxLength={10}
         />
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-semibold text-gray-700 block">
+        <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-gray-400">
           Message <span className="text-red-500">*</span>
         </label>
         <textarea
@@ -106,8 +106,8 @@ const ContactForm = () => {
           value={formData.message}
           onChange={handleChange}
           rows={5}
-          placeholder="Tell us about your requirements or questions..."
-          className="w-full outline-none px-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50/50 focus:bg-white focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/20 text-sm transition-all duration-200 resize-none placeholder:text-gray-400"
+          placeholder="Tell us how we can help..."
+          className="w-full resize-none border border-gray-300 bg-white px-4 py-3.5 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-900"
           required
           maxLength={500}
         />

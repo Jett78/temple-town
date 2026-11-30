@@ -92,7 +92,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </span>
         </div>
 
-        <h1 className="mt-4 text-xl font-bold  text-gray-900 sm:text-2xl lg:text-3xl">
+        <h1 className="mt-4 text-3xl font-medium tracking-tight text-gray-900 sm:text-4xl">
           {blog.title}
         </h1>
       </div>
@@ -100,7 +100,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       {/* Image */}
       {imageUrl && (
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <figure className="overflow-hidden border border-gray-200">
+          <figure className="overflow-hidden">
             <Image
               src={imageUrl}
               alt={blog.title}
@@ -114,9 +114,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       )}
 
       {/* Content */}
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <div
-          className="prose prose-lg prose-gray prose-headings:font-bold prose-headings:tracking-tight prose-a:text-indigo-600 prose-a:no-underline hover:prose-a:underline"
+          className="prose prose-lg prose-gray prose-headings:font-bold prose-headings:tracking-tight prose-a:text-gray-900 prose-a:underline prose-a:underline-offset-4"
           dangerouslySetInnerHTML={{
             __html: blog.description || "<p>No content available.</p>",
           }}
@@ -124,7 +124,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       </div>
 
       {/* Footer */}
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pt-6">
           <div>
             <p className="text-[11px] font-bold tracking-widest text-gray-400 uppercase">

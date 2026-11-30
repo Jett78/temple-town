@@ -22,25 +22,25 @@ const ContactInfo = ({ companyInfo }: ContactInfoProps) => {
 
   const item = [
     {
-      icon: <Phone className="h-6 w-6" />,
+      icon: <Phone className="h-5 w-5" strokeWidth={1.5} />,
       title: "Call Us",
       desc: phoneNumber,
       href: `tel:${phoneNumber.replace(/[^0-9+]/g, "")}`,
     },
     {
-      icon: <Mail className="h-6 w-6" />,
+      icon: <Mail className="h-5 w-5" strokeWidth={1.5} />,
       title: "Email Us",
       desc: email,
       href: `mailto:${email}`,
     },
     {
-      icon: <MapPin className="h-6 w-6" />,
+      icon: <MapPin className="h-5 w-5" strokeWidth={1.5} />,
       title: "Visit Us",
       desc: address,
       href: null,
     },
     {
-      icon: <MessageCircle className="h-6 w-6" />,
+      icon: <MessageCircle className="h-5 w-5" strokeWidth={1.5} />,
       title: "WhatsApp",
       desc: whatsappNumber,
       href: `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}`,
@@ -49,24 +49,27 @@ const ContactInfo = ({ companyInfo }: ContactInfoProps) => {
 
   return (
     <div className="text-white">
-      <h4 className="font-bold text-xl mb-2">Contact Information</h4>
-      <p className="text-white/90 text-sm mb-8">
-        Get in touch with us through any of these channels
+      <h2 className="font-display text-[28px] font-semibold leading-none">
+        Contact Information
+      </h2>
+      <p className="mb-8 mt-3 text-sm leading-relaxed text-gray-400">
+        Reach us through any of these channels — whichever is easiest for
+        you.
       </p>
 
-      <div className="space-y-5 mb-10">
+      <div className="divide-y divide-white/15">
         {item.map((info, index) => {
           const content = (
-            <div className="flex gap-4 items-start group hover:translate-x-1 transition-transform duration-200">
-              <span className="flex justify-center items-center h-14 w-14 bg-white/20 backdrop-blur-sm rounded-xl text-white group-hover:bg-white/30 transition-colors duration-200 flex-shrink-0">
+            <div className="group flex items-start gap-4 py-5">
+              <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center bg-white/10 text-white transition-colors duration-200 group-hover:bg-white/20">
                 {info.icon}
               </span>
 
-              <div className="flex-1">
-                <h5 className="font-semibold text-base text-white mb-1">
+              <div className="flex-1 pt-0.5">
+                <h3 className="mb-1 text-[11px] font-bold uppercase tracking-widest text-gray-400">
                   {info.title}
-                </h5>
-                <p className="text-white/90 text-sm whitespace-pre-wrap leading-relaxed">
+                </h3>
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-white">
                   {info.desc}
                 </p>
               </div>
@@ -87,11 +90,7 @@ const ContactInfo = ({ companyInfo }: ContactInfoProps) => {
             );
           }
 
-          return (
-            <div key={index}>
-              {content}
-            </div>
-          );
+          return <div key={index}>{content}</div>;
         })}
       </div>
     </div>

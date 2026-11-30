@@ -25,39 +25,41 @@ function FeaturedCard({ blog }: { blog: Blog }) {
 
   return (
     <Link href={`/blog/${blog.slug}`} className="group block">
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-center border border-gray-200 bg-white overflow-hidden transition-all hover:border-gray-900">
-        <div className="relative overflow-hidden">
+      <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="relative aspect-[3/2] overflow-hidden bg-[#f6f6f6]">
           <Image
             src={imageUrl}
             alt={blog.title}
-            width={800}
-            height={500}
-            className="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-72 lg:h-full"
+            fill
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            sizes="(max-width: 1024px) 100vw, 50vw"
           />
         </div>
 
-        <div className="p-6 sm:p-8 lg:py-8 lg:px-8">
-          <div className="flex items-center gap-2 text-[11px] font-medium text-gray-400">
-            <time dateTime={new Date(blog.createdAt).toISOString()}>
+        <div>
+          <div className="flex items-center gap-3">
+            <time
+              dateTime={new Date(blog.createdAt).toISOString()}
+              className="text-[11px] font-bold uppercase tracking-widest text-gray-400"
+            >
               {formatDate(blog.createdAt)}
             </time>
-            <span className="h-0.5 w-0.5 rounded-full bg-gray-300" />
-            <span className="bg-gray-100 text-gray-600 px-2 py-0.5 uppercase tracking-wide font-bold">
+            <span className="bg-gray-900 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white">
               Featured
             </span>
           </div>
 
-          <h2 className="mt-3 text-xl font-bold tracking-tight text-gray-900 sm:text-2xl group-hover:text-gray-600 transition-colors">
+          <h2 className="mt-4 text-2xl font-medium leading-snug tracking-tight text-gray-900 decoration-gray-900 underline-offset-4 group-hover:underline sm:text-3xl">
             {blog.title}
           </h2>
 
           {blog.description && (
-            <p className="mt-3 text-sm leading-relaxed text-gray-500 line-clamp-3">
+            <p className="mt-4 text-[15px] leading-relaxed text-gray-500 line-clamp-3">
               {stripHtml(blog.description)}
             </p>
           )}
 
-          <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-gray-900 group-hover:text-gray-600 transition-colors">
+          <div className="mt-6 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-900">
             Read article
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </div>
@@ -71,42 +73,40 @@ function DefaultCard({ blog }: { blog: Blog }) {
   const imageUrl = getImageSrc(blog.imageKey || "/images/blog-placeholder.png");
 
   return (
-    <Link href={`/blog/${blog.slug}`} className="group block">
-      <div className="relative flex flex-col overflow-hidden border border-gray-200 bg-white transition-all hover:border-gray-900">
-        <div className="relative overflow-hidden">
-          <Image
-            src={imageUrl}
-            alt={blog.title}
-            width={600}
-            height={400}
-            className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        </div>
+    <Link href={`/blog/${blog.slug}`} className="group flex h-full flex-col">
+      <div className="relative aspect-[3/2] overflow-hidden bg-[#f6f6f6]">
+        <Image
+          src={imageUrl}
+          alt={blog.title}
+          fill
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
+      </div>
 
-        <div className="flex flex-1 flex-col p-5">
-          <time
-            dateTime={new Date(blog.createdAt).toISOString()}
-            className="text-[11px] font-medium text-gray-400"
-          >
-            {formatDate(blog.createdAt)}
-          </time>
+      <div className="flex flex-1 flex-col pt-5">
+        <time
+          dateTime={new Date(blog.createdAt).toISOString()}
+          className="text-[11px] font-bold uppercase tracking-widest text-gray-400"
+        >
+          {formatDate(blog.createdAt)}
+        </time>
 
-          <h3 className="mt-2 text-base font-bold leading-snug text-gray-900 group-hover:text-gray-600 transition-colors line-clamp-2">
-            {blog.title}
-          </h3>
+        <h3 className="mt-2.5 text-[17px] font-medium leading-snug text-gray-900 decoration-gray-900 underline-offset-4 line-clamp-2 group-hover:underline">
+          {blog.title}
+        </h3>
 
-          {blog.description && (
-            <p className="mt-2 text-sm leading-relaxed text-gray-500 line-clamp-2">
-              {stripHtml(blog.description)}
-            </p>
-          )}
+        {blog.description && (
+          <p className="mt-2.5 text-sm leading-relaxed text-gray-500 line-clamp-2">
+            {stripHtml(blog.description)}
+          </p>
+        )}
 
-          <div className="mt-auto pt-4">
-            <span className="inline-flex items-center gap-1 text-sm font-semibold text-gray-900 group-hover:text-gray-600 transition-colors">
-              Read more
-              <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-            </span>
-          </div>
+        <div className="mt-auto pt-5">
+          <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-900">
+            Read more
+            <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+          </span>
         </div>
       </div>
     </Link>

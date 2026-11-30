@@ -36,21 +36,36 @@ const ContactPage = async () => {
   }
 
   return (
-    <div className="bg-gray-50 pt-20">
-      <section className="mx-auto max-w-7xl px-4 py-14 md:py-20 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-5 gap-6">
+    <div className="bg-white">
+      {/* Header */}
+      <section className="mx-auto max-w-screen px-4 pt-16 sm:px-6 sm:pt-20 lg:px-12">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+          Contact
+        </p>
+        <h1 className="font-display mt-4 text-[36px] font-semibold leading-none text-gray-900 md:text-[44px]">
+          Get in Touch
+        </h1>
+        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-gray-500">
+          Questions about an order, a size, or a print? Send us a message —
+          we reply within a working day.
+        </p>
+      </section>
+
+      <section className="mx-auto max-w-screen px-4 py-12 sm:px-6 md:py-16 lg:px-12">
+        <div className="grid gap-10 lg:grid-cols-5 lg:gap-12">
           {/* Contact Form */}
           <div className="lg:col-span-3">
-            <div className="bg-white border border-gray-200 p-5 md:p-6">
-              <h3 className="text-lg font-bold text-gray-900 mb-6">
-                Send us a Message
-              </h3>
+            <h2 className="border-b border-gray-200 pb-4 text-sm font-bold uppercase tracking-[0.12em] text-gray-900">
+              Send us a Message
+            </h2>
+            <div className="pt-7">
               <ContactForm />
             </div>
           </div>
+
           {/* Contact Info Sidebar */}
-          <div className="lg:col-span-2 space-y-4">
-            <div className="bg-gray-900 p-5 text-white">
+          <div className="lg:col-span-2">
+            <div className="bg-black p-7 md:p-8">
               <ContactInfo companyInfo={companyInfo} />
             </div>
           </div>
@@ -67,7 +82,7 @@ const ContactPage = async () => {
                 : companyInfo.googleMap
             }
             loading="lazy"
-            className="w-full h-[400px] border-t border-gray-200"
+            className="h-[400px] w-full border-t border-gray-200 grayscale"
           ></iframe>
         </section>
       )}
