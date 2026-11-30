@@ -33,7 +33,7 @@ const ProductSlider = ({ products, title, subtitle }: ProductSliderProps) => {
   const settings = {
     dots: true,
     infinite: products.length > 4,
-    slidesToShow: 5,
+    slidesToShow: 4,
     slidesToScroll: 1,
     speed: 1000,
     autoplay: true,
@@ -43,11 +43,11 @@ const ProductSlider = ({ products, title, subtitle }: ProductSliderProps) => {
     responsive: [
       {
         breakpoint: 1280,
-        settings: { slidesToShow: 4 },
+        settings: { slidesToShow: 3 },
       },
       {
-        breakpoint: 1024,
-        settings: { slidesToShow: 3 },
+        breakpoint: 1023,
+        settings: { slidesToShow: 2 },
       },
       {
         breakpoint: 640,
@@ -106,7 +106,7 @@ const ProductSlider = ({ products, title, subtitle }: ProductSliderProps) => {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3  lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
             {products.map((product, index) => {
               const productVariantIds =
                 product.variants?.map((v) => v.id) || [];

@@ -28,10 +28,10 @@ export default async function Home() {
       {/* <WhyChooseUs /> */}
       {/* <BrandSection /> */}
       <FeaturedProducts />
-      <BlogSection posts={posts} />
+      {/* <BlogSection posts={posts} />
       <TrustFeatures />
       <Testimonials />
-      <FaqSection />
+      <FaqSection /> */}
     </>
   );
 }
