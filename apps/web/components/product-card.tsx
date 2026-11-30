@@ -5,10 +5,9 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import type { Product } from "@/types/product";
 import type { ActiveFlashSaleProduct } from "@/types/flash-sale";
+import * as React from "react";
 import WishlistButton from "@/components/wishlist/wishlist-button";
-import { useCartStore } from "@/stores/cart-store";
-import { dispatchOpenCart } from "@/components/cart/cart-icon";
-import { showSuccess, showError } from "@/lib/toast-helper";
+import QuickViewModal from "@/components/product/quick-view-modal";
 
 interface ProductCardProps {
   product?: Product;
@@ -101,6 +100,8 @@ export default function ProductCard({
   flashSaleOriginalPrice,
   activeFlashSaleProduct,
 }: ProductCardProps) {
+  const [quickViewOpen, setQuickViewOpen] = React.useState(false);
+
   if (!product && !activeFlashSaleProduct) return null;
 
   const primaryImage = activeFlashSaleProduct?.imageUrl
@@ -121,69 +122,16 @@ export default function ProductCard({
   const displayName = activeFlashSaleProduct?.productName ?? product?.name ?? "";
   const displaySlug = activeFlashSaleProduct?.productSlug ?? product?.slug ?? "";
 
-  // Quick-add: the "+" button adds the variant this card's price refers
-  // to — the flash-sale variant when there is one, otherwise the
-  // cheapest in-stock variant — exactly like the product page does
-  // (cart store + open the cart + toast), without leaving the page.
-  const handleQuickAdd = (e: React.MouseEvent) => {
+  // Quick view: the "+" button opens the product detail modal
+  // (Atelio pattern) instead of adding to the cart directly. The
+  // shopper picks a variant inside the modal, like the product page.
+  const handleQuickView = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!product) return;
-
-    let target = getCheapestVariant(product);
-    let price = target?.price ?? product.price ?? 0;
-
-    if (hasFlashSale) {
-      const flashVariant =
-        (activeFlashSaleProduct?.variantId &&
-          product.variants?.find(
-            (v) => v.id === activeFlashSaleProduct.variantId,
-          )) ||
-        product.variants?.find((v) => v.price === originalPrice);
-      if (flashVariant && flashVariant.stockQuantity > 0) {
-        target = flashVariant;
-        price = salePrice!;
-      } else if (target && target.price === originalPrice) {
-        price = salePrice!;
-      }
-    }
-
-    if (!target) {
-      showError("This product is not available for purchase");
-      return;
-    }
-
-    const alreadyInCart =
-      useCartStore
-        .getState()
-        .items.find((i) => i.variantId === target!.id)?.quantity ?? 0;
-    if (alreadyInCart >= target.stockQuantity) {
-      showError("No more stock available for this item");
-      return;
-    }
-
-    useCartStore.getState().addItem({
-      variantId: target.id,
-      priceAtAdd: price,
-      productName: product.name,
-      productSlug: product.slug,
-      variantSku: target.sku ?? null,
-      stockQuantity: target.stockQuantity,
-      allowBackorder: target.allowBackorder ?? product.allowBackorder ?? false,
-      imageUrl: primaryImage?.url,
-      productId: product.id,
-      categoryId: product.categoryId,
-      brandId: product.brandId,
-      attributes: target.attributes?.map((a) => ({
-        attributeName: a.attributeName,
-        attributeValue: a.attributeValue,
-      })),
-    });
-    dispatchOpenCart();
-    showSuccess("Added to cart");
+    setQuickViewOpen(true);
   };
 
-  const canQuickAdd =
+  const canQuickView =
     !!product && !outOfStock && (product.variants?.length ?? 0) > 0;
 
   return (
@@ -237,12 +185,12 @@ export default function ProductCard({
           </div>
         )}
 
-        {/* Quick-add "+" — bottom-right, appears on hover */}
-        {canQuickAdd && (
+        {/* Quick-view "+" — bottom-right, appears on hover */}
+        {canQuickView && (
           <button
             type="button"
-            onClick={handleQuickAdd}
-            aria-label={`Add ${displayName} to cart`}
+            onClick={handleQuickView}
+            aria-label={`Quick view ${displayName}`}
             className="absolute bottom-3 right-3 z-10 flex h-10 w-10 items-center justify-center bg-black text-white opacity-0 transition-opacity duration-200 hover:bg-gray-800 group-hover:opacity-100"
           >
             <Plus className="h-5 w-5" strokeWidth={1.5} />
@@ -275,6 +223,14 @@ export default function ProductCard({
           )}
         </div>
       </div>
+
+      {quickViewOpen && product && (
+        <QuickViewModal
+          product={product}
+          activeFlashSaleProduct={activeFlashSaleProduct}
+          onClose={() => setQuickViewOpen(false)}
+        />
+      )}
     </Link>
   );
 }

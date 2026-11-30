@@ -14,7 +14,7 @@ export async function Hero() {
   if (heroBanners.length === 1 && heroBanners[0]) {
     const banner = heroBanners[0];
     return (
-      <section className="  relative w-full h-screen md:h-[140vh]">
+      <section className="  relative w-full h-[340px] md:h-[140vh]">
         {banner.link ? (
           <Link href={banner.link} className="block h-full w-full">
             <Image
@@ -30,7 +30,7 @@ export async function Hero() {
             src={banner.imageUrl}
             alt={banner.title}
             fill
-            className=""
+            className="object-cover"
             priority
           />
         )}

@@ -15,6 +15,7 @@ interface ProductInfoProps {
   selectedVariant: ProductVariant | null;
   onSelectVariant: (variant: ProductVariant) => void;
   flashSale?: ActiveFlashSaleProduct | null;
+  onAddToCart?: () => void;
 }
 
 /** Atelio-style price: "Rs1,550.00" (same format as the product card). */
@@ -25,7 +26,7 @@ function formatDetailPrice(price: number): string {
   })}`;
 }
 
-export default function ProductInfo({ product, selectedVariant, onSelectVariant, flashSale }: ProductInfoProps) {
+export default function ProductInfo({ product, selectedVariant, onSelectVariant, flashSale, onAddToCart }: ProductInfoProps) {
   const hasVariants = product.variants && product.variants.length > 0;
   const [quantity, setQuantity] = React.useState(1);
   const [descOpen, setDescOpen] = React.useState(false);
@@ -91,6 +92,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
 
     dispatchOpenCart();
     showSuccess("Added to cart");
+    onAddToCart?.();
   };
 
   return (
