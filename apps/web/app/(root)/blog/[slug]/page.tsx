@@ -4,7 +4,6 @@ import { getBlogBySlug, getAllBlogSlugs, getBlogs } from "@/actions/blog-action"
 import { getCompanyProfile } from "@/actions/company-profile-action";
 import BackButton from "@/components/buttons/back-button";
 import SocialShare from "@/components/buttons/social-share-button";
-import { BlogCard } from "@/components/blog-card";
 import type { Metadata } from "next";
 import type { BlogPostPageProps } from "@/types/components";
 import Image from "next/image";
@@ -24,15 +23,9 @@ function readTime(html: string): string {
   return `${mins} min read`;
 }
 
-/** First ~190 characters of the article, used as the standfirst. */
-function lede(html: string): string {
-  const text = html
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (text.length <= 190) return text;
-  const cut = text.slice(0, 190);
-  return cut.slice(0, cut.lastIndexOf(" ")) + "…";
+function getImageSrc(path: string): string {
+  if (path.startsWith("/") || path.startsWith("http")) return path;
+  return `/${path}`;
 }
 
 export async function generateStaticParams() {
@@ -86,7 +79,6 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   const imageUrl = blog.imageKey || blog.seoMeta?.ogImageKey;
-  const standfirst = lede(blog.description || "");
 
   const [profile, latest] = await Promise.all([
     getCompanyProfile().catch(() => null),
@@ -97,67 +89,59 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   return (
     <article className="min-h-screen bg-white">
-      {/* Header — centred, editorial */}
-      <div className="mx-auto max-w-screen px-4 pt-12 sm:px-6 lg:px-12">
-        <BackButton />
+      <div className="mx-auto max-w-2xl px-4 sm:px-6">
+        {/* Header — minimal, left-aligned */}
+        <div className="pt-10 sm:pt-12">
+          <BackButton />
 
-        <div className="mx-auto max-w-3xl pt-10 text-center sm:pt-14">
-          <Link
-            href="/blog"
-            className="text-[11px] font-bold uppercase tracking-[0.25em] text-gray-400 transition-colors hover:text-gray-900"
-          >
-            Our Journal
-          </Link>
+          <div className="border-b border-gray-200 pb-8 pt-8">
+            <Link
+              href="/blog"
+              className="text-[11px] font-bold uppercase tracking-[0.25em] text-gray-400 transition-colors hover:text-gray-900"
+            >
+              Our Journal
+            </Link>
 
-          <h1 className="mt-5 text-4xl font-medium leading-[1.15] tracking-tight text-gray-900 sm:text-5xl">
-            {blog.title}
-          </h1>
+            <h1 className="mt-4 text-3xl font-medium leading-[1.2] tracking-tight text-gray-900 sm:text-4xl">
+              {blog.title}
+            </h1>
 
-          <div className="mt-6 flex items-center justify-center gap-3 text-[11px] font-bold uppercase tracking-widest text-gray-400">
-            <time dateTime={new Date(blog.createdAt).toISOString()}>
-              {formatDate(blog.createdAt)}
-            </time>
-            <span className="h-0.5 w-0.5 rounded-full bg-gray-300" />
-            <span>{readTime(blog.description || "")}</span>
+            <div className="mt-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest text-gray-400">
+              <time dateTime={new Date(blog.createdAt).toISOString()}>
+                {formatDate(blog.createdAt)}
+              </time>
+              <span className="h-0.5 w-0.5 rounded-full bg-gray-300" />
+              <span>{readTime(blog.description || "")}</span>
+            </div>
           </div>
-
-          {standfirst.length > 40 && (
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-gray-500">
-              {standfirst}
-            </p>
-          )}
         </div>
-      </div>
 
-      {/* Cover — wide, like a magazine */}
-      {imageUrl && (
-        <div className="mx-auto max-w-screen px-4 pt-10 sm:px-6 sm:pt-12 lg:px-12">
-          <figure className="relative aspect-[16/9] overflow-hidden bg-[#f6f6f6]">
+        {/* Cover — same narrow column, modest size */}
+        {imageUrl && (
+          <figure className="relative mt-8 aspect-[3/2] overflow-hidden bg-[#f6f6f6]">
             <Image
               src={imageUrl}
               alt={blog.title}
               fill
               className="object-cover"
-              sizes="100vw"
+              sizes="(max-width: 768px) 100vw, 672px"
               priority
             />
           </figure>
+        )}
+
+        {/* Content */}
+        <div className="py-10 sm:py-12">
+          <div
+            className="prose prose-gray max-w-none prose-headings:font-medium prose-headings:tracking-tight prose-a:text-gray-900 prose-a:underline prose-a:underline-offset-4 prose-blockquote:border-l-0 prose-blockquote:pl-0 prose-blockquote:text-center prose-blockquote:font-display prose-blockquote:text-3xl prose-blockquote:font-semibold prose-blockquote:not-italic prose-blockquote:text-gray-900 prose-img:w-full"
+            dangerouslySetInnerHTML={{
+              __html: blog.description || "<p>No content available.</p>",
+            }}
+          />
         </div>
-      )}
 
-      {/* Content */}
-      <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div
-          className="prose prose-lg prose-gray max-w-none prose-headings:font-medium prose-headings:tracking-tight prose-a:text-gray-900 prose-a:underline prose-a:underline-offset-4 prose-blockquote:border-l-0 prose-blockquote:pl-0 prose-blockquote:text-center prose-blockquote:font-display prose-blockquote:text-3xl prose-blockquote:font-semibold prose-blockquote:not-italic prose-blockquote:text-gray-900 prose-img:w-full"
-          dangerouslySetInnerHTML={{
-            __html: blog.description || "<p>No content available.</p>",
-          }}
-        />
-      </div>
-
-      {/* Footer */}
-      <div className="mx-auto max-w-2xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pt-6">
+        {/* Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pb-14 pt-6">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
               Written by
@@ -166,27 +150,44 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </div>
           <SocialShare slug={blog.slug} title={blog.title} />
         </div>
-      </div>
 
-      {/* More from the Journal */}
-      {related.length > 0 && (
-        <section className="border-t border-gray-200">
-          <div className="mx-auto max-w-screen px-4 py-16 sm:px-6 sm:py-20 lg:px-12">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
-              Keep Reading
-            </p>
-            <h2 className="font-display mt-4 text-[30px] font-semibold leading-none text-gray-900 md:text-[36px]">
+        {/* More from the Journal — slim list, same column */}
+        {related.length > 0 && (
+          <section className="border-t border-gray-200 pb-20 pt-10">
+            <h2 className="font-display text-[28px] font-semibold leading-none text-gray-900">
               More from the Journal
             </h2>
 
-            <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-4 divide-y divide-gray-200">
               {related.map((post) => (
-                <BlogCard key={post.id} blog={post} />
+                <Link
+                  key={post.id}
+                  href={`/blog/${post.slug}`}
+                  className="group flex items-center gap-4 py-4"
+                >
+                  <span className="relative size-16 shrink-0 overflow-hidden bg-[#f6f6f6]">
+                    <Image
+                      src={getImageSrc(post.imageKey || "/images/blog-placeholder.png")}
+                      alt={post.title}
+                      fill
+                      className="object-cover"
+                      sizes="64px"
+                    />
+                  </span>
+                  <span>
+                    <span className="block text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                      {formatDate(post.createdAt)}
+                    </span>
+                    <span className="mt-1 block text-[15px] font-medium leading-snug text-gray-900 decoration-gray-900 underline-offset-4 line-clamp-2 group-hover:underline">
+                      {post.title}
+                    </span>
+                  </span>
+                </Link>
               ))}
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
+      </div>
     </article>
   );
 }
