@@ -2,9 +2,6 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
 import type { ProductImage } from "@/types/product";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
@@ -16,22 +13,29 @@ interface ProductImagesProps {
 
 export default function ProductImages({ images, productName, isInStock }: ProductImagesProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const mainSliderRef = useRef<Slider | null>(null);
-  const mainSettings = {
-    dots: false,
-    infinite: images.length > 1,
-    speed: 400,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: false,
-    fade: false,
-    afterChange: (index: number) => {
-      setCurrentSlide(index);
-    },
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  // Mobile gallery is a CSS scroll-snap carousel, not react-slick: slick
+  // measures the container on mount, and this gallery is display:none on
+  // desktop (lg:hidden) — mounted hidden, it computed a ~33,000,000px track
+  // width, so shrinking the window made the images overflow the screen.
+  // Scroll-snap has no measured state, so it is correct at any size.
+  const scrollToSlide = (index: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const clamped = (index + images.length) % images.length;
+    track.scrollTo({ left: clamped * track.clientWidth, behavior: "smooth" });
+  };
+
+  const handleTrackScroll = () => {
+    const track = trackRef.current;
+    if (!track || track.clientWidth === 0) return;
+    const index = Math.round(track.scrollLeft / track.clientWidth);
+    setCurrentSlide(Math.min(Math.max(index, 0), images.length - 1));
   };
 
   const handleThumbClick = (index: number) => {
-    mainSliderRef.current?.slickGoTo(index);
+    scrollToSlide(index);
   };
 
   if (images.length === 0) {
@@ -75,39 +79,43 @@ export default function ProductImages({ images, productName, isInStock }: Produc
         ))}
       </div>
 
-      {/* Mobile / tablet: slider + thumbnails, as before */}
+      {/* Mobile / tablet: scroll-snap carousel + thumbnails */}
       <div className="space-y-3 lg:hidden">
-      {/* Main Image Slider */}
+      {/* Main Image Carousel */}
       <div className="relative aspect-square bg-gray-50 border border-gray-200 overflow-hidden group">
-        <Slider ref={mainSliderRef} {...mainSettings}>
+        <div
+          ref={trackRef}
+          onScroll={handleTrackScroll}
+          className="flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {images.map((img, index) => (
-            <div key={img.id} className="aspect-square">
-              <div className="relative w-full h-full">
-                <Image
-                  src={img.url}
-                  alt={img.altText || productName}
-                  fill
-                  className="object-contain p-8"
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  priority={index === 0}
-                  loading={index === 0 ? undefined : "lazy"}
-                />
-              </div>
+            <div key={img.id} className="relative aspect-square w-full shrink-0 snap-center">
+              <Image
+                src={img.url}
+                alt={img.altText || productName}
+                fill
+                className="object-contain p-8"
+                sizes="(max-width: 768px) 100vw, 50vw"
+                priority={index === 0}
+                loading={index === 0 ? undefined : "lazy"}
+              />
             </div>
           ))}
-        </Slider>
+        </div>
 
         {/* Navigation Arrows */}
         {images.length > 1 && (
           <>
             <button
-              onClick={() => mainSliderRef.current?.slickPrev()}
+              onClick={() => scrollToSlide(currentSlide - 1)}
+              aria-label="Previous image"
               className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 border border-gray-200 p-1.5 opacity-0 group-hover:opacity-100 transition-opacity z-10 hover:bg-white"
             >
               <ChevronLeft size={16} />
             </button>
             <button
-              onClick={() => mainSliderRef.current?.slickNext()}
+              onClick={() => scrollToSlide(currentSlide + 1)}
+              aria-label="Next image"
               className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/90 border border-gray-200 p-1.5 opacity-0 group-hover:opacity-100 transition-opacity z-10 hover:bg-white"
             >
               <ChevronRight size={16} />

@@ -43,7 +43,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
         </Link>
 
         <div className="grid lg:grid-cols-2 max-w-350 mx-auto gap-8 lg:gap-14">
-          <div>
+          <div className="min-w-0">
             <ProductImages
               images={displayImages}
               productName={product.name}
@@ -51,7 +51,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
             />
           </div>
 
-          <div className="lg:sticky lg:top-6 lg:self-start">
+          <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
             <ProductInfo
               product={product}
               selectedVariant={selectedVariant}
