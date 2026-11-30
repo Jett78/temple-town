@@ -106,17 +106,15 @@ export default function ReviewForm({ productId, onSuccess }: ReviewFormProps) {
   return (
     <>
       {create.isPending && <SubmittingLoader status="Submitting review" />}
-      <div className="border border-gray-200">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <p className="text-[11px] font-bold tracking-widest text-gray-400 uppercase mb-1">
-            Your Experience
-          </p>
-          <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
-            Write a Review
-          </h3>
-        </div>
+      <div className="border-t border-gray-200 pt-6">
+        <p className="text-[11px] font-bold tracking-widest text-gray-400 uppercase mb-1">
+          Your Experience
+        </p>
+        <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
+          Write a Review
+        </h3>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-5">
+        <form onSubmit={handleSubmit} className="pt-5 space-y-5">
           {/* Rating Selection */}
           <div>
             <label className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-3 block">
@@ -232,7 +230,7 @@ export default function ReviewForm({ productId, onSuccess }: ReviewFormProps) {
             <button
               type="submit"
               disabled={create.isPending || rating === 0 || uploading}
-              className="w-full py-3.5 bg-primarymain text-white text-sm font-bold tracking-wide hover:bg-primarymain/90 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
+              className="w-full h-[52px] bg-black text-white text-[13px] font-medium uppercase tracking-[0.2em] hover:bg-gray-900 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
             >
               {create.isPending ? "SUBMITTING..." : "SUBMIT REVIEW"}
             </button>

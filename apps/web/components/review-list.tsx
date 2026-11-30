@@ -140,7 +140,7 @@ function ReplyItem({
 }) {
   return (
     <div className={depth > 0 ? "ml-6 pl-4 border-l border-gray-200" : ""}>
-      <div className="bg-gray-50 border border-gray-100 p-3">
+      <div className="py-3">
         <div className="flex items-center gap-2 mb-1.5">
           <UserAvatar
             name={(reply as any)?.userName}
@@ -169,7 +169,7 @@ function ReplyItem({
             onClick={() => onToggleReply(reply.id)}
             className={`text-[11px] transition-colors flex items-center gap-1 ${
               replyingToId === reply.id
-                ? "text-primarymain font-medium"
+                ? "text-gray-900 font-medium"
                 : "text-gray-400 hover:text-gray-900"
             }`}
           >
@@ -224,14 +224,14 @@ function ReplyItem({
               }
             }}
             placeholder="Write a reply..."
-            className="flex-1 px-3 py-2 border border-gray-200 text-sm focus:outline-none focus:border-primarymain transition-colors bg-white"
+            className="flex-1 px-3 py-2 border border-gray-200 text-sm focus:outline-none focus:border-gray-900 transition-colors bg-white"
             disabled={isSubmitting}
             autoFocus
           />
           <button
             onClick={() => onSubmitReply(reviewId, reply.id)}
             disabled={isSubmitting || !replyTexts[`${reviewId}-${reply.id}`]?.trim()}
-            className="px-3 py-2 bg-primarymain text-white hover:bg-primarymain/90 disabled:bg-gray-100 disabled:text-gray-400 transition-colors"
+            className="px-3 py-2 bg-black text-white hover:bg-gray-900 disabled:bg-gray-100 disabled:text-gray-400 transition-colors"
           >
             <Send size={14} />
           </button>
@@ -335,9 +335,9 @@ export default function ReviewList({
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
+      <div>
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="animate-pulse border border-gray-200 p-5">
+          <div key={i} className="animate-pulse border-b border-gray-200 py-7">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-full bg-gray-100" />
               <div className="space-y-1.5">
@@ -372,7 +372,7 @@ export default function ReviewList({
             onClick={() => handleRatingFilter(null)}
             className={`px-3.5 py-1.5 text-[11px] font-bold tracking-widest uppercase transition-colors ${
               activeFilter === null
-                ? "bg-primarymain text-white"
+                ? "bg-black text-white"
                 : "border border-gray-200 text-gray-500 hover:border-gray-900 hover:text-gray-900"
             }`}
           >
@@ -384,7 +384,7 @@ export default function ReviewList({
               onClick={() => handleRatingFilter(rating)}
               className={`px-3.5 py-1.5 text-[11px] font-bold tracking-widest transition-colors ${
                 activeFilter === rating
-                  ? "bg-primarymain text-white"
+                  ? "bg-black text-white"
                   : "border border-gray-200 text-gray-500 hover:border-gray-900 hover:text-gray-900"
               }`}
             >
@@ -396,10 +396,8 @@ export default function ReviewList({
 
       {/* Reviews List */}
       {reviews.length === 0 ? (
-        <div className="border border-gray-200 py-16 px-6 text-center">
-          <div className="w-12 h-12 mx-auto border border-gray-200 flex items-center justify-center mb-4">
-            <MessageSquare size={20} className="text-gray-300" />
-          </div>
+        <div className="border-t border-gray-200 py-16 px-6 text-center">
+          <MessageSquare size={22} className="mx-auto text-gray-300 mb-4" />
           <p className="text-sm font-bold text-gray-900 uppercase tracking-wide">
             {activeFilter !== null
               ? `No ${activeFilter}★ reviews yet`
@@ -413,14 +411,14 @@ export default function ReviewList({
           {activeFilter !== null && (
             <button
               onClick={() => handleRatingFilter(null)}
-              className="mt-4 text-[11px] font-bold tracking-widest uppercase text-primarymain hover:text-primarymain/80 transition-colors"
+              className="mt-4 text-[11px] font-bold tracking-widest uppercase text-gray-900 underline underline-offset-4 hover:text-gray-500 transition-colors"
             >
               Show all reviews
             </button>
           )}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="divide-y divide-gray-200 border-t border-b border-gray-200">
           {reviews.map((review: Review) => {
             const isExpanded = expandedReviewId === review.id;
             const replyCount = isExpanded
@@ -428,11 +426,8 @@ export default function ReviewList({
               : (review.replyCount ?? 0);
 
             return (
-              <article
-                key={review.id}
-                className="border border-gray-200 hover:border-gray-300 transition-colors"
-              >
-                <div className="p-5">
+              <article key={review.id} className="py-7">
+                <div>
                   {/* Header */}
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
@@ -443,7 +438,7 @@ export default function ReviewList({
                             {review.userName || "Anonymous"}
                           </span>
                           {review.isVerifiedPurchase && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-green-700 bg-green-50 px-1.5 py-0.5 uppercase tracking-wide">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-gray-900 px-1.5 py-0.5 uppercase tracking-wide">
                               <Check size={10} />
                               Verified
                             </span>
@@ -497,7 +492,7 @@ export default function ReviewList({
                       onClick={() => toggleReplies(review.id)}
                       className={`flex items-center gap-1 text-xs transition-colors ${
                         isExpanded
-                          ? "text-primarymain font-medium"
+                          ? "text-gray-900 font-medium"
                           : "text-gray-400 hover:text-gray-900"
                       }`}
                     >
@@ -511,7 +506,7 @@ export default function ReviewList({
 
                 {/* Replies Section */}
                 {isExpanded && (
-                  <div className="border-t border-gray-100 p-5 bg-gray-50">
+                  <div className="border-t border-gray-100 mt-5 pt-5">
                     {replyTree.length > 0 && (
                       <div className="space-y-3 mb-4">
                         {replyTree.map((reply) => (
@@ -554,7 +549,7 @@ export default function ReviewList({
                           }
                         }}
                         placeholder="Write a reply..."
-                        className="flex-1 px-4 py-2.5 border border-gray-200 text-sm focus:outline-none focus:border-primarymain transition-colors bg-white"
+                        className="flex-1 px-4 py-2.5 border border-gray-200 text-sm focus:outline-none focus:border-gray-900 transition-colors bg-white"
                         disabled={createReply.isPending}
                       />
                       <button
@@ -562,7 +557,7 @@ export default function ReviewList({
                         disabled={
                           createReply.isPending || !replyTexts[review.id]?.trim()
                         }
-                        className="px-4 py-2.5 bg-primarymain text-white hover:bg-primarymain/90 disabled:bg-gray-200 disabled:text-gray-400 transition-colors"
+                        className="px-4 py-2.5 bg-black text-white hover:bg-gray-900 disabled:bg-gray-200 disabled:text-gray-400 transition-colors"
                       >
                         <Send size={14} />
                       </button>
@@ -581,7 +576,7 @@ export default function ReviewList({
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="w-10 h-10 flex items-center justify-center border border-gray-200 text-gray-500 hover:border-primarymain hover:text-primarymain disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="w-10 h-10 flex items-center justify-center border border-gray-200 text-gray-500 hover:border-gray-900 hover:text-gray-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronLeft size={16} />
           </button>
@@ -611,8 +606,8 @@ export default function ReviewList({
                   onClick={() => setPage(p)}
                   className={`w-10 h-10 flex items-center justify-center text-sm font-medium transition-colors ${
                     page === p
-                      ? "bg-primarymain text-white"
-                      : "border border-gray-200 text-gray-600 hover:border-primarymain"
+                      ? "bg-black text-white"
+                      : "border border-gray-200 text-gray-600 hover:border-gray-900"
                   }`}
                 >
                   {p}
@@ -623,7 +618,7 @@ export default function ReviewList({
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages}
-            className="w-10 h-10 flex items-center justify-center border border-gray-200 text-gray-500 hover:border-primarymain hover:text-primarymain disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="w-10 h-10 flex items-center justify-center border border-gray-200 text-gray-500 hover:border-gray-900 hover:text-gray-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronRight size={16} />
           </button>

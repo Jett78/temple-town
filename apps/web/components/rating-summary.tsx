@@ -41,7 +41,7 @@ export default function RatingSummary({
 
   if (isLoading) {
     return (
-      <div className="border border-gray-200 p-6 space-y-5 animate-pulse">
+      <div className="space-y-5 animate-pulse">
         <div className="flex items-center gap-5">
           <div className="h-12 w-16 bg-gray-100" />
           <div className="space-y-2">
@@ -49,7 +49,7 @@ export default function RatingSummary({
             <div className="h-3 w-20 bg-gray-100" />
           </div>
         </div>
-        <div className="space-y-3 pt-4 border-t border-gray-100">
+        <div className="space-y-3 pt-5 border-t border-gray-200">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="h-3 bg-gray-100" />
           ))}
@@ -65,10 +65,10 @@ export default function RatingSummary({
   const isFiltered = selectedRating !== null;
 
   return (
-    <div className="border border-gray-200">
+    <div>
       {/* Hero Average */}
-      <div className="flex items-center gap-5 p-6 pb-5">
-        <span className="text-5xl font-bold tracking-tight text-gray-900 leading-none">
+      <div className="flex items-center gap-5 pb-6">
+        <span className="text-6xl font-light tracking-tight text-gray-900 leading-none">
           {displayAverage}
         </span>
         <div>
@@ -80,7 +80,7 @@ export default function RatingSummary({
       </div>
 
       {/* Breakdown Bars — click a row to filter the list */}
-      <div className="px-6 pb-6 pt-4 border-t border-gray-100 space-y-1">
+      <div className="pt-5 border-t border-gray-200 space-y-1">
         {[5, 4, 3, 2, 1].map((star) => {
           const count = breakdown[star as keyof typeof breakdown];
           const percentage = totalReviews > 0 ? (count / totalReviews) * 100 : 0;
@@ -103,7 +103,7 @@ export default function RatingSummary({
               >
                 {star} ★
               </span>
-              <span className="flex-1 h-2 bg-gray-100 overflow-hidden">
+              <span className="flex-1 h-[3px] bg-gray-200 overflow-hidden">
                 <span
                   className={`block h-full transition-all duration-500 ${
                     isSelected || !isFiltered ? "bg-yellow-400" : "bg-yellow-400/40"
@@ -126,9 +126,9 @@ export default function RatingSummary({
           <button
             type="button"
             onClick={() => onSelectRating(null)}
-            className="mt-3 text-[11px] font-bold tracking-widest uppercase text-primarymain hover:text-primarymain/80 transition-colors"
+            className="mt-3 text-[11px] font-bold tracking-widest uppercase text-gray-900 underline underline-offset-4 hover:text-gray-500 transition-colors"
           >
-            Clear {selectedRating}★ filter ✕
+            Clear {selectedRating}★ filter
           </button>
         )}
       </div>
