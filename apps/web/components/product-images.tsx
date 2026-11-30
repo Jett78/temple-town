@@ -45,7 +45,38 @@ export default function ProductImages({ images, productName, isInStock }: Produc
   }
 
   return (
-    <div className="space-y-3">
+    <div>
+      {/* Desktop: images stacked vertically (Atelio product page) — the
+          tall gallery is what lets the buy column stick while scrolling */}
+      <div className="hidden lg:flex flex-col gap-3">
+        {images.map((img, index) => (
+          <div
+            key={img.id}
+            className="relative aspect-square bg-gray-50 border border-gray-200 overflow-hidden"
+          >
+            <Image
+              src={img.url}
+              alt={img.altText || productName}
+              fill
+              className="object-contain p-8"
+              sizes="50vw"
+              priority={index === 0}
+              loading={index === 0 ? undefined : "lazy"}
+            />
+            {!isInStock && index === 0 && (
+              <div className="absolute inset-0 bg-black/80 flex items-center justify-center z-20">
+                <div className="text-center">
+                  <X size={40} className="mx-auto mb-3 text-red-400" />
+                  <span className="text-white text-sm font-bold tracking-widest">OUT OF STOCK</span>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Mobile / tablet: slider + thumbnails, as before */}
+      <div className="space-y-3 lg:hidden">
       {/* Main Image Slider */}
       <div className="relative aspect-square bg-gray-50 border border-gray-200 overflow-hidden group">
         <Slider ref={mainSliderRef} {...mainSettings}>
@@ -125,6 +156,7 @@ export default function ProductImages({ images, productName, isInStock }: Produc
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

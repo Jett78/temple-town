@@ -7,23 +7,20 @@ export default async function TeamSection() {
   if (teamMembers.length === 0) return null;
 
   return (
-    <section className="py-24 sm:py-32 bg-slate-50">
+    <section className="border-t border-gray-200 py-20 sm:py-24">
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
-        <div className="text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-600 ring-1 ring-inset ring-indigo-500/20">
-            Our Team
-          </span>
-          <h2 className="mt-8 text-4xl font-extrabold text-gray-900 sm:text-5xl">
-            Meet the people behind
-            <span className="block text-primarymain">our success.</span>
-          </h2>
-          <p className="mt-6 text-lg leading-relaxed text-gray-600 max-w-2xl mx-auto">
-            A dedicated team of professionals committed to delivering excellence
-            and driving innovation forward.
-          </p>
-        </div>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+          Our Team
+        </p>
+        <h2 className="font-display mt-4 text-[30px] font-semibold leading-none text-gray-900 md:text-[36px]">
+          The People Behind the Prints
+        </h2>
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-gray-500">
+          A small Kathmandu studio — designing, printing and packing every
+          order ourselves.
+        </p>
 
-        <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-12 grid gap-px border border-gray-200 bg-gray-200 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {teamMembers.map((member) => (
             <TeamCard key={member.id} member={member} />
           ))}

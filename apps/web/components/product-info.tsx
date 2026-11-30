@@ -16,6 +16,9 @@ interface ProductInfoProps {
   onSelectVariant: (variant: ProductVariant) => void;
   flashSale?: ActiveFlashSaleProduct | null;
   onAddToCart?: () => void;
+  /** Show a sticky bottom add-to-cart bar on small screens once the
+      main button has scrolled out of view (product page only). */
+  showStickyBar?: boolean;
 }
 
 /** Atelio-style price: "Rs1,550.00" (same format as the product card). */
@@ -26,10 +29,22 @@ function formatDetailPrice(price: number): string {
   })}`;
 }
 
-export default function ProductInfo({ product, selectedVariant, onSelectVariant, flashSale, onAddToCart }: ProductInfoProps) {
+export default function ProductInfo({ product, selectedVariant, onSelectVariant, flashSale, onAddToCart, showStickyBar }: ProductInfoProps) {
   const hasVariants = product.variants && product.variants.length > 0;
   const [quantity, setQuantity] = React.useState(1);
   const [descOpen, setDescOpen] = React.useState(false);
+  const atcButtonRef = React.useRef<HTMLButtonElement>(null);
+  const [atcInView, setAtcInView] = React.useState(true);
+
+  React.useEffect(() => {
+    if (!showStickyBar || !atcButtonRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setAtcInView(entry?.isIntersecting ?? true),
+      { threshold: 0 }
+    );
+    observer.observe(atcButtonRef.current);
+    return () => observer.disconnect();
+  }, [showStickyBar]);
   const cartItems = useCartStore((s) => s.items);
 
   const currentPrice = selectedVariant?.price ?? product.price ?? 0;
@@ -201,6 +216,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
 
       {/* Add to Cart (no Buy Now, per Jeet) */}
       <button
+        ref={atcButtonRef}
         onClick={handleAddToCart}
         disabled={!canAdd}
         className={cn(
@@ -240,6 +256,38 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
               dangerouslySetInnerHTML={{ __html: product.description }}
             />
           )}
+        </div>
+      )}
+
+      {/* Sticky add-to-cart bar — small screens, once the main button
+          has scrolled out of view */}
+      {showStickyBar && !atcInView && (
+        <div className="animate-in fade-in fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur duration-200 lg:hidden">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[11px] font-medium uppercase tracking-[0.12em] text-gray-900">
+              {product.name}
+            </p>
+            <p className="mt-0.5 text-[13px] text-gray-900">
+              {formatDetailPrice(displayPrice)}
+              {displayOriginalPrice != null && displayOriginalPrice > displayPrice && (
+                <span className="ml-2 text-xs text-gray-400 line-through">
+                  {formatDetailPrice(displayOriginalPrice)}
+                </span>
+              )}
+            </p>
+          </div>
+          <button
+            onClick={handleAddToCart}
+            disabled={!canAdd}
+            className={cn(
+              "h-11 shrink-0 px-5 text-[11px] font-medium uppercase tracking-[0.2em] transition-colors",
+              canAdd
+                ? "bg-black text-white hover:bg-gray-900"
+                : "cursor-not-allowed bg-gray-100 text-gray-400"
+            )}
+          >
+            {canAdd ? "Add to Cart" : "Out of Stock"}
+          </button>
         </div>
       )}
     </div>

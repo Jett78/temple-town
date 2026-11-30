@@ -43,7 +43,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
         </Link>
 
         <div className="grid lg:grid-cols-2 max-w-350 mx-auto gap-8 lg:gap-14">
-          <div className="md:sticky md:top-6 md:self-start">
+          <div>
             <ProductImages
               images={displayImages}
               productName={product.name}
@@ -51,12 +51,15 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
             />
           </div>
 
-          <ProductInfo
-            product={product}
-            selectedVariant={selectedVariant}
-            onSelectVariant={setSelectedVariant}
-            flashSale={matchingFlashSale}
-          />
+          <div className="lg:sticky lg:top-6 lg:self-start">
+            <ProductInfo
+              product={product}
+              selectedVariant={selectedVariant}
+              onSelectVariant={setSelectedVariant}
+              flashSale={matchingFlashSale}
+              showStickyBar
+            />
+          </div>
         </div>
 
         {/* Reviews Section */}

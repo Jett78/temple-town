@@ -11,7 +11,7 @@ export default function TeamCard({ member }: TeamCardProps) {
   return (
     <Link
       href={`/about/team/${member.slug}`}
-      className="group block relative bg-white rounded-2xl p-6 shadow-sm ring-1 ring-gray-950/5 hover:shadow-lg hover:ring-primarymain/20 transition-all duration-300"
+      className="group block bg-white p-7 transition-colors hover:bg-gray-50"
     >
       <div className="flex flex-col items-center text-center">
         <div className="relative">
@@ -21,32 +21,32 @@ export default function TeamCard({ member }: TeamCardProps) {
               alt={member.name}
               width={96}
               height={96}
-              className="size-24 rounded-full object-cover ring-4 ring-white shadow-md"
+              className="size-24 rounded-full object-cover"
             />
           ) : (
-            <div className="size-24 rounded-full bg-gradient-to-br from-primarymain to-indigo-600 flex items-center justify-center text-white font-bold text-3xl ring-4 ring-white shadow-md">
+            <div className="flex size-24 items-center justify-center rounded-full bg-gray-900 text-3xl font-bold text-white">
               {member.name.charAt(0).toUpperCase()}
             </div>
           )}
           {member.whatsappUrl && (
-            <span className="absolute -bottom-1 -right-1 size-8 bg-green-500 rounded-full flex items-center justify-center text-white shadow-lg">
+            <span className="absolute -bottom-1 -right-1 flex size-8 items-center justify-center rounded-full bg-gray-900 text-white">
               <MessageCircle className="size-4" />
             </span>
           )}
         </div>
 
-        <h3 className="mt-5 text-lg font-bold text-gray-900 group-hover:text-primarymain transition-colors">
+        <h3 className="mt-5 text-base font-bold text-gray-900 group-hover:underline group-hover:underline-offset-4">
           {member.name}
         </h3>
 
         {member.designation && (
-          <p className="mt-1 text-sm font-medium text-primarymain">
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-gray-400">
             {member.designation}
           </p>
         )}
 
         {member.joinedDate && (
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-slate-400">
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-gray-400">
             <Calendar className="size-3.5" />
             <span>
               Joined{" "}
