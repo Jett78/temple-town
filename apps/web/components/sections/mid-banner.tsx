@@ -14,7 +14,7 @@ export async function MidBanner() {
   if (midBanners.length === 1 && midBanners[0]) {
     const banner = midBanners[0];
     return (
-      <section className="w-full mb-14 sm:mb-20">
+      <section className="w-full ">
         <div className="relative h-screen md:h-[140vh] w-full ">
           <Image
             src={banner.imageUrl}

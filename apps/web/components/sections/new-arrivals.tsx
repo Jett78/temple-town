@@ -17,7 +17,7 @@ export default async function NewArrivals() {
         {/* Centred title, like Atelio's "NEW DROP" */}
         <div className="mb-12 text-center">
        
-          <h2 className="font-display text-[40px] leading-none font-normal text-gray-900 md:text-[46px]">
+          <h2 className="font-display text-[30px] leading-none font-semibold text-gray-900 md:text-[36px]">
             New Drop
           </h2>
         </div>
