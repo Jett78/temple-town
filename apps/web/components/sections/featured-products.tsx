@@ -14,7 +14,7 @@ export default async function FeaturedProducts() {
       title="Nothing Extra"
       subtitle="Our Picks"
     />
-     <div className="mt-14 text-center">
+     <div className="my-14 text-center">
           <Link
             href="/products?sortBy=newest"
             className="inline-block bg-black px-12 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-gray-800"
