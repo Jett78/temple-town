@@ -3,7 +3,7 @@ import { BaseEntity, PaginatedResponse, CommonResponse } from "./base-entity";
 export interface Banner extends BaseEntity {
   title: string;
   imageUrl: string;
-  type: "hero" | "mid";
+  type: "hero" | "mid" | "bottom";
   link?: string;
   sortOrder: number;
   isActive: boolean;

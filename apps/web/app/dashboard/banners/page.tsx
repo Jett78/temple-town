@@ -78,7 +78,9 @@ export default function BannersPage() {
           className={`inline-flex items-center rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-widest ${
             row.type === "hero"
               ? "bg-indigo-50 text-indigo-700"
-              : "bg-amber-50 text-amber-700"
+              : row.type === "bottom"
+                ? "bg-emerald-50 text-emerald-700"
+                : "bg-amber-50 text-amber-700"
           }`}
         >
           {row.type}
@@ -138,7 +140,7 @@ export default function BannersPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <DashboardHeading
         title="Banners"
-        description="Manage hero and mid-page banners."
+        description="Manage hero, mid, and bottom banners."
         path="banners"
       />
       <div className="relative w-full shrink-0">

@@ -13,9 +13,9 @@ export class CreateBannerDto {
   @MaxLength(500)
   imageUrl: string;
 
-  @ApiProperty({ example: 'hero', enum: ['hero', 'mid'] })
+  @ApiProperty({ example: 'hero', enum: ['hero', 'mid', 'bottom'] })
   @IsString()
-  @IsIn(['hero', 'mid'])
+  @IsIn(['hero', 'mid', 'bottom'])
   type: string;
 
   @ApiPropertyOptional({ example: '/products/summer-collection' })

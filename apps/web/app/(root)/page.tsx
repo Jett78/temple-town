@@ -5,6 +5,7 @@ import BlogSection from "@/components/sections/blog-section";
 import { MidBanner } from "@/components/sections/mid-banner";
 import { getBlogs } from "@/actions/blog-action";
 import CategorySection from "@/components/sections/category-section";
+import { BottomBanner } from "@/components/sections/bottom-banner";
 import FeaturedProducts from "@/components/sections/featured-products";
 import BestSellers from "@/components/sections/best-seller-products";
 import NewArrivals from "@/components/sections/new-arrivals";
@@ -23,6 +24,7 @@ export default async function Home() {
       <MidBanner />
       <BestSellers />
       <CategorySection />
+      <BottomBanner />
       {/* <WhyChooseUs /> */}
       {/* <BrandSection /> */}
       <FeaturedProducts />

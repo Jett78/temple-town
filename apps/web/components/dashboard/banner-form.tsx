@@ -107,6 +107,7 @@ export function BannerForm({ banner }: BannerFormProps) {
             >
               <option value="hero">Hero</option>
               <option value="mid">Mid</option>
+              <option value="bottom">Bottom</option>
             </select>
           </div>
 
