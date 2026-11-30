@@ -185,7 +185,7 @@ export default function ProductsPage() {
     <div className="min-h-screen bg-white">
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
         {/* Breadcrumb */}
-        <nav className="text-[11px] uppercase tracking-[0.15em] text-gray-500">
+        <nav className="text-[11px] uppercase tracking-[0.15em] text-gray-500 mt-10">
           <Link href="/" className="transition-colors hover:text-black">
             Home
           </Link>
