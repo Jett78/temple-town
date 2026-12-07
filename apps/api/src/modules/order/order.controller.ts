@@ -15,6 +15,7 @@ import { RequirePermissions } from '../../decorators/require-permissions.decorat
 import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import { OrderService } from './order.service';
 import { CreateOrderDto } from './dto/create-order.dto';
+import { CreateAdminOrderDto } from './dto/create-admin-order.dto';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { UpdatePaymentStatusDto } from './dto/update-payment-status.dto';
 import { GetOrdersQueryDto } from './dto/get-orders-query.dto';
@@ -41,6 +42,38 @@ export class OrderController {
       success: true,
       statusCode: 201,
       message: 'Order placed successfully',
+      data: result,
+    };
+  }
+
+  @Post('admin')
+  @RequirePermissions('order.manage')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create an order from the dashboard (manual / phone order)' })
+  @ApiCreatedResponse({ type: OrderCreatedResponse })
+  async createAdminOrder(@Body() dto: CreateAdminOrderDto) {
+    const { paymentStatus, ...orderDto } = dto;
+    const result = await this.orderService.createOrderFromCart(undefined as any, {
+      ...orderDto,
+      customerEmail: orderDto.customerEmail as string,
+      source: 'dashboard',
+    } as any);
+
+    if (paymentStatus === 'paid') {
+      await this.orderService.updatePaymentStatus(result.id, 'paid');
+      const updated = await this.orderService.getOrderById(result.id);
+      return {
+        success: true,
+        statusCode: 201,
+        message: 'Order created successfully',
+        data: updated,
+      };
+    }
+
+    return {
+      success: true,
+      statusCode: 201,
+      message: 'Order created successfully',
       data: result,
     };
   }
