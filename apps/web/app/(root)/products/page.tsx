@@ -198,7 +198,7 @@ export default function ProductsPage() {
         </nav>
 
         {/* Title */}
-        <h1 className="font-display mt-10 text-center text-[44px] leading-none font-normal text-gray-900 md:text-[52px]">
+        <h1 className="font-display mt-10 text-center text-[26px] leading-none tracking-wide uppercase font-normal text-gray-900 md:text-[32px]">
           {pageTitle}
         </h1>
 

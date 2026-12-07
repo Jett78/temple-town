@@ -24,8 +24,8 @@ export default async function Home() {
       <MidBanner />
       {/* <BestSellers /> — retired: Best Sellers are now the dashboard-flagged products in the section below */}
       {/* <WhyChooseUs /> */}
-      <CollectionSection />
       <BrandSection />
+      <CollectionSection />
       <BottomBanner />
       <FeaturedProducts />
       {/* <BlogSection posts={posts} />
