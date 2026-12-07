@@ -53,13 +53,18 @@ export default function BannersPage() {
       key: "imageUrl",
       label: "Image",
       render: (row) => (
-        <div className="relative h-12 w-20 overflow-hidden rounded-md border border-slate-200">
-          <Image
-            src={row.imageUrl}
-            alt={row.title}
-            fill
-            className="object-cover"
-          />
+        <div className="relative h-12 w-20 overflow-hidden rounded-md border border-slate-200 bg-slate-100">
+          {row.videoUrl ? (
+            <video
+              src={row.videoUrl}
+              muted
+              playsInline
+              preload="metadata"
+              className="h-full w-full object-cover"
+            />
+          ) : row.imageUrl ? (
+            <Image src={row.imageUrl} alt={row.title} fill className="object-cover" />
+          ) : null}
         </div>
       ),
     },

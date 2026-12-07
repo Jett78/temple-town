@@ -4,10 +4,10 @@ import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Banner } from "@/types/banner";
+import { BannerMedia } from "./banner-media";
 
 const HeroBannerSlider = ({ banners }: { banners: Banner[] }) => {
   const sliderRef = useRef<Slider | null>(null);
@@ -33,22 +33,10 @@ const HeroBannerSlider = ({ banners }: { banners: Banner[] }) => {
           <div key={banner.id} className="relative h-[340px] w-full sm:h-[340px]  md:h-[380px] lg:h-[450px]">
             {banner.link ? (
               <Link href={banner.link} className="block h-full w-full">
-                <Image
-                  src={banner.imageUrl}
-                  alt={banner.title}
-                  fill
-                  className=""
-                  priority
-                />
+                <BannerMedia banner={banner} priority />
               </Link>
             ) : (
-              <Image
-                src={banner.imageUrl}
-                alt={banner.title}
-                fill
-                className=""
-                priority
-              />
+              <BannerMedia banner={banner} priority />
             )}
           </div>
         ))}

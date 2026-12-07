@@ -25,6 +25,7 @@ export function BannerForm({ banner }: BannerFormProps) {
 
   const { values, handleChange } = useForm({
     title: banner?.title || "",
+    videoUrl: banner?.videoUrl || "",
     type: banner?.type || "hero",
     link: banner?.link || "",
     sortOrder: banner?.sortOrder?.toString() || "",
@@ -43,13 +44,14 @@ export function BannerForm({ banner }: BannerFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!imageUrl) {
+    if (!imageUrl && !values.videoUrl?.trim()) {
       return;
     }
 
     const payload: Record<string, any> = {
       title: values.title,
-      imageUrl,
+      imageUrl: imageUrl || null,
+      videoUrl: values.videoUrl?.trim() || null,
       type: values.type,
       link: values.link || undefined,
       isActive: values.isActive === "true",
@@ -85,14 +87,38 @@ export function BannerForm({ banner }: BannerFormProps) {
         />
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-slate-700">Banner Image *</label>
+          <label className="text-sm font-medium text-slate-700">Banner Image</label>
           <FileUpload
             onSuccess={(file) => setImageUrl(file.url)}
             defaultImage={banner?.imageUrl}
             folder="banners"
           />
-          {!imageUrl && (
-            <p className="text-xs text-red-500">Banner image is required</p>
+          {!imageUrl && !values.videoUrl && (
+            <p className="text-xs text-red-500">Banner image or video is required</p>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <FormField
+            label="Banner Video (optional)"
+            name="videoUrl"
+            value={values.videoUrl}
+            onChange={handleChange}
+            placeholder="Paste the video link from Media (S3)"
+          />
+          <p className="text-xs text-slate-500">
+            Upload the video in Dashboard → Media first, copy its link and paste it here. If a
+            video is set, it plays in the banner at the same size — the image becomes its
+            poster/fallback.
+          </p>
+          {values.videoUrl?.trim() && (
+            <video
+              src={values.videoUrl}
+              controls
+              muted
+              playsInline
+              className="max-h-44 w-full rounded-md border border-slate-200 object-cover"
+            />
           )}
         </div>
 

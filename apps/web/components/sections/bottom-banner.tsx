@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { getBanners } from "@/actions/banner-action";
 import HeroBannerSlider from "./hero-banner-slider";
+import { BannerMedia } from "./banner-media";
 
 export async function BottomBanner() {
   const allBanners = await getBanners();
@@ -16,12 +16,7 @@ export async function BottomBanner() {
     return (
       <section className="w-full">
         <div className="relative h-screen md:h-[140vh] w-full ">
-          <Image
-            src={banner.imageUrl}
-            alt={banner.title}
-            fill
-            className="object-cover"
-          />
+          <BannerMedia banner={banner} className="object-cover" />
           {banner.link && (
             <Link
               href={banner.link}
