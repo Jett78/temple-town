@@ -14,10 +14,8 @@ export default async function NewArrivals() {
   return (
     <section className="py-14 sm:py-20">
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
-        {/* Centred title, like Atelio's "NEW DROP" */}
-        <div className="mb-12 text-center">
-       
-          <h2 className="font-display text-[30px] leading-none font-semibold text-gray-900 md:text-[36px]">
+        <div className="mb-12 text-left">
+          <h2 className="font-display text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
             New Drop
           </h2>
         </div>
@@ -42,7 +40,7 @@ export default async function NewArrivals() {
         </div>
 
         {/* "Shop the Drop" — black square button below the grid */}
-        <div className="mt-14 text-center">
+        <div className="mt-14 text-left">
           <Link
             href="/products?sortBy=newest"
             className="inline-block bg-black px-12 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-gray-800"
