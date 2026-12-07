@@ -48,7 +48,7 @@ export default function ProductTabs({
     <section className="py-14 sm:py-20">
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
         <div className="text-center">
-          <h2 className="font-display text-[30px] font-semibold leading-none text-gray-900 md:text-[36px]">
+          <h2 className="font-display text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
             {title}
           </h2>
         </div>
