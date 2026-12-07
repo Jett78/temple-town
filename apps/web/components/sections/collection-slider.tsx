@@ -30,19 +30,18 @@ function Tile({ collection }: { collection: CollectionTile }) {
           sizes="(max-width: 1024px) 50vw, 25vw"
         />
       ) : (
-        <div className="flex h-full items-center justify-center bg-gradient-to-br from-gray-700 to-gray-900 text-6xl font-bold text-white/20">
+        <div className="flex h-full items-center justify-center bg-linear-to-br from-gray-700 to-gray-900 text-6xl font-bold text-white/20">
           {collection.name.charAt(0)}
         </div>
       )}
 
       {/* Soft shade at the bottom so the text stays readable */}
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/45 to-transparent" />
-
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/70 to-transparent" />
       <div className="absolute bottom-0 left-0 p-5 sm:p-7">
-        <h3 className="text-base font-semibold uppercase tracking-[0.08em] text-white sm:text-lg">
+        <h3 className="text-sm font-semibold uppercase tracking-[0.08em] text-white sm:text-lg">
           {collection.name}
         </h3>
-        <span className="mt-4 inline-block border border-white px-6 py-3 text-[11px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-300 group-hover:bg-white group-hover:text-black sm:text-xs">
+        <span className="mt-4 whitespace-nowrap inline-block border border-white sm:px-6 px-4 py-3 text-[8px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-300 group-hover:bg-white group-hover:text-black sm:text-xs">
           View Collection
         </span>
       </div>

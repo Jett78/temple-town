@@ -70,7 +70,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
               Reviews
             </p>
             <div className="flex items-end justify-between gap-6 flex-wrap">
-              <h2 className="font-display font-semibold text-[30px] leading-none text-gray-900 md:text-[36px]">
+              <h2 className="font-display font-normal uppercase tracking-wider text-[22px] leading-none text-gray-900 md:text-[26px]">
                 Customer Reviews
               </h2>
               <p className="text-sm text-gray-500 max-w-md">
