@@ -11,6 +11,7 @@ import BestSellers from "@/components/sections/best-seller-products";
 import NewArrivals from "@/components/sections/new-arrivals";
 import BrandSection from "@/components/sections/brand-section";
 import CategoryProducts from "@/components/sections/category-products";
+import CollectionSection from "@/components/sections/collection-section";
 import TrustFeatures from "@/components/sections/trust-features";
 import WhyChooseUs from "@/components/sections/why-choose-us";
 import FlashSaleSection from "@/components/sections/flash-sale-section";
@@ -28,6 +29,7 @@ export default async function Home() {
       <CategorySection />
       <BottomBanner />
       {/* <WhyChooseUs /> */}
+      <CollectionSection />
       <BrandSection />
       <FeaturedProducts />
       {/* <BlogSection posts={posts} />

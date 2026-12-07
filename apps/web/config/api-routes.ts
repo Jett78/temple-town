@@ -67,4 +67,6 @@ export const API_ROUTES = {
   FLASH_SALE: `${API_BASE_URL}/flash-sales`,
   FLASH_SALE_ACTIVE: `${API_BASE_URL}/flash-sales/active`,
   FLASH_SALE_ACTIVE_PRODUCTS: `${API_BASE_URL}/flash-sales/active/products`,
+  COLLECTION: `${API_BASE_URL}/collections`,
+  COLLECTION_ACTIVE: `${API_BASE_URL}/collections/active`,
 } as const;

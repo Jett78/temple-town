@@ -77,3 +77,7 @@ export async function revalidateBanners() {
 export async function revalidateFlashSales() {
   revalidateTag("flash-sales", "max");
 }
+
+export async function revalidateCollections() {
+  revalidateTag("collections", "max");
+}

@@ -143,6 +143,7 @@ const navigation: NavItem[] = [
       "order.read",
       "discount.read",
       "flash_sale.read",
+      "collection.read",
     ],
     children: [
       {
@@ -168,6 +169,12 @@ const navigation: NavItem[] = [
         href: "/dashboard/flash-sales",
         icon: Zap,
         permission: "flash_sale.read",
+      },
+      {
+        name: "Collections",
+        href: "/dashboard/collections",
+        icon: Boxes,
+        permission: "collection.read",
       },
       {
         name: "Reviews",
