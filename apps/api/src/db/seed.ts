@@ -207,6 +207,11 @@ async function seed() {
       { resource: 'flash_sale', action: 'create', key: 'flash_sale.create', description: 'Create new flash sales' },
       { resource: 'flash_sale', action: 'edit', key: 'flash_sale.edit', description: 'Edit flash sales and products' },
       { resource: 'flash_sale', action: 'delete', key: 'flash_sale.delete', description: 'Delete flash sales' },
+
+      { resource: 'collection', action: 'read', key: 'collection.read', description: 'View collections' },
+      { resource: 'collection', action: 'create', key: 'collection.create', description: 'Create new collections' },
+      { resource: 'collection', action: 'edit', key: 'collection.edit', description: 'Edit collections and their products' },
+      { resource: 'collection', action: 'delete', key: 'collection.delete', description: 'Delete collections' },
     ];
 
     for (const perm of permissionsData) {
@@ -254,6 +259,7 @@ async function seed() {
         'district_mapping.read', 'district_mapping.edit',
         'banner.read', 'banner.create', 'banner.edit', 'banner.delete',
         'flash_sale.read', 'flash_sale.create', 'flash_sale.edit', 'flash_sale.delete',
+        'collection.read', 'collection.create', 'collection.edit', 'collection.delete',
       ]},
       { role: 'editor', permissions: [
         'blog.read', 'blog.create', 'blog.edit', 'blog.delete',
@@ -269,6 +275,7 @@ async function seed() {
         'review.moderate',
         'banner.read', 'banner.create', 'banner.edit', 'banner.delete',
         'flash_sale.read',
+        'collection.read',
       ]},
       { role: 'manager', permissions: [
         'blog.read',
@@ -282,6 +289,7 @@ async function seed() {
         'product.read',
         'banner.read',
         'flash_sale.read',
+        'collection.read',
       ]},
     ];
 

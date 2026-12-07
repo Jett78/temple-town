@@ -32,6 +32,7 @@ import { DiscountModule } from './modules/discount/discount.module';
 import { CourierModule } from './modules/courier/courier.module';
 import { BannerModule } from './modules/banner/banner.module';
 import { FlashSaleModule } from './modules/flash-sale/flash-sale.module';
+import { CollectionModule } from './modules/collection/collection.module';
 import { PageViewsModule } from './modules/page-views/page-views.module';
 import { PermissionGuard } from './guards/permission.guard';
 
@@ -66,6 +67,7 @@ import { PermissionGuard } from './guards/permission.guard';
     CourierModule,
     BannerModule,
     FlashSaleModule,
+    CollectionModule,
     PageViewsModule,
   ],
   controllers: [AppController],

@@ -1,4 +1,4 @@
-import { pgTable, serial, varchar, timestamp, text, boolean, integer, numeric, doublePrecision, jsonb, uuid, index, pgEnum } from 'drizzle-orm/pg-core';
+import { pgTable, serial, varchar, timestamp, text, boolean, integer, numeric, doublePrecision, jsonb, uuid, index, uniqueIndex, pgEnum } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
 export const userRoleEnum = pgEnum('user_role', ['super_admin', 'admin', 'manager', 'customer']);
@@ -1013,6 +1013,50 @@ export const flashSaleProductsRelations = relations(flashSaleProducts, ({ one })
   variant: one(productVariants, {
     fields: [flashSaleProducts.variantId],
     references: [productVariants.id],
+  }),
+}));
+
+// ============================================================
+// COLLECTIONS
+// ============================================================
+
+export const collections = pgTable('collections', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  name: varchar('name', { length: 255 }).notNull(),
+  slug: varchar('slug', { length: 255 }).notNull().unique(),
+  isActive: boolean('is_active').default(true).notNull(),
+  sortOrder: integer('sort_order').default(0).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  slugIdx: index('collections_slug_idx').on(table.slug),
+  isActiveIdx: index('collections_is_active_idx').on(table.isActive),
+}));
+
+export const collectionProducts = pgTable('collection_products', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  collectionId: uuid('collection_id').notNull().references(() => collections.id, { onDelete: 'cascade' }),
+  productId: uuid('product_id').notNull().references(() => products.id, { onDelete: 'cascade' }),
+  sortOrder: integer('sort_order').default(0).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  collectionIdIdx: index('collection_products_collection_id_idx').on(table.collectionId),
+  productIdIdx: index('collection_products_product_id_idx').on(table.productId),
+  uniqueCollectionProduct: uniqueIndex('unique_collection_product_idx').on(table.collectionId, table.productId),
+}));
+
+export const collectionsRelations = relations(collections, ({ many }) => ({
+  products: many(collectionProducts),
+}));
+
+export const collectionProductsRelations = relations(collectionProducts, ({ one }) => ({
+  collection: one(collections, {
+    fields: [collectionProducts.collectionId],
+    references: [collections.id],
+  }),
+  product: one(products, {
+    fields: [collectionProducts.productId],
+    references: [products.id],
   }),
 }));
 
