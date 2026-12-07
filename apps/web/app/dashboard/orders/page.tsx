@@ -251,9 +251,13 @@ export default function AdminOrdersPage() {
       label: "Source",
       render: (order) => (
         <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold ${
-          order.source === "pos" ? "bg-purple-100 text-purple-800" : "bg-blue-100 text-blue-800"
+          order.source === "pos"
+            ? "bg-purple-100 text-purple-800"
+            : order.source === "dashboard"
+              ? "bg-emerald-100 text-emerald-800"
+              : "bg-blue-100 text-blue-800"
         }`}>
-          {order.source === "pos" ? "POS" : "Web"}
+          {order.source === "pos" ? "POS" : order.source === "dashboard" ? "Dashboard" : "Web"}
         </span>
       ),
     },
@@ -350,6 +354,7 @@ export default function AdminOrdersPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <DashboardHeading
         title="Orders"
+        path="orders"
         description="Manage customer orders and fulfillment"
       />
 
@@ -481,6 +486,7 @@ export default function AdminOrdersPage() {
             <option value="">All Sources</option>
             <option value="web">Web</option>
             <option value="pos">POS</option>
+            <option value="dashboard">Dashboard</option>
           </select>
 
           <select
