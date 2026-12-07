@@ -27,7 +27,7 @@ export class CollectionService {
         name: dto.name,
         slug,
         isActive: dto.isActive ?? true,
-        sortOrder: dto.sortOrder ?? 0,
+        imageKey: dto.imageKey || null,
       },
       dto.productIds || [],
     );
@@ -70,6 +70,7 @@ export class CollectionService {
     if (dto.slug !== undefined) updateData.slug = slugify(dto.slug);
     if (dto.isActive !== undefined) updateData.isActive = dto.isActive;
     if (dto.sortOrder !== undefined) updateData.sortOrder = dto.sortOrder;
+    if (dto.imageKey !== undefined) updateData.imageKey = dto.imageKey || null;
 
     if (updateData.slug && updateData.slug !== existing.slug) {
       if (await this.repository.slugExists(updateData.slug, id)) {
@@ -77,11 +78,16 @@ export class CollectionService {
       }
     }
 
-    if (dto.productIds !== undefined) {
-      await this.repository.updateWithProducts(id, updateData, dto.productIds);
-    } else {
-      await this.repository.update(id, updateData);
+    // Moving to a sort order another collection holds swaps the two.
+    let swap: { otherId: string; otherSortOrder: number } | null = null;
+    if (dto.sortOrder !== undefined && dto.sortOrder !== existing.sortOrder) {
+      const other = await this.repository.findBySortOrder(dto.sortOrder, id);
+      if (other) {
+        swap = { otherId: other.id, otherSortOrder: existing.sortOrder };
+      }
     }
+
+    await this.repository.updateWithProducts(id, updateData, dto.productIds, swap);
 
     return this.findById(id);
   }

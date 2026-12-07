@@ -20,6 +20,12 @@ export class CreateCollectionDto {
   @IsBoolean()
   isActive?: boolean;
 
+  @ApiPropertyOptional({ description: 'Banner image URL/key for the collection' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  imageKey?: string;
+
   @ApiPropertyOptional({ example: 0 })
   @IsOptional()
   @IsInt()

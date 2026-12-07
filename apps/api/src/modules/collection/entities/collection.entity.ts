@@ -10,6 +10,9 @@ export class CollectionEntity {
   @ApiProperty()
   slug: string;
 
+  @ApiPropertyOptional()
+  imageKey?: string | null;
+
   @ApiProperty()
   isActive: boolean;
 
@@ -32,6 +35,7 @@ export class CollectionEntity {
     this.id = partial.id;
     this.name = partial.name;
     this.slug = partial.slug;
+    this.imageKey = partial.imageKey ?? null;
     this.isActive = partial.isActive;
     this.sortOrder = partial.sortOrder;
     this.createdAt = partial.createdAt;

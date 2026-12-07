@@ -16,9 +16,18 @@ export class CollectionRepository {
     productIds: string[] = [],
   ) {
     return this.db.transaction(async (tx) => {
+      // Sort order is assigned automatically: one past the current maximum
+      // (first collection gets 0, the next 1, and so on).
+      const [maxRow] = await tx
+        .select({
+          max: sql<number>`coalesce(max(${schema.collections.sortOrder}), -1)`,
+        })
+        .from(schema.collections);
+      const sortOrder = Number(maxRow?.max ?? -1) + 1;
+
       const [collection] = await tx
         .insert(schema.collections)
-        .values(data)
+        .values({ ...data, sortOrder })
         .returning();
 
       if (productIds.length > 0) {
@@ -122,6 +131,16 @@ export class CollectionRepository {
     return { ...collection, products };
   }
 
+  /** The collection currently holding a given sort order, if any. */
+  async findBySortOrder(sortOrder: number, excludeId?: string) {
+    const [row] = await this.db
+      .select()
+      .from(schema.collections)
+      .where(eq(schema.collections.sortOrder, sortOrder))
+      .limit(10);
+    return row && row.id !== excludeId ? row : null;
+  }
+
   async slugExists(slug: string, excludeId?: string) {
     const [row] = await this.db
       .select({ id: schema.collections.id })
@@ -178,7 +197,8 @@ export class CollectionRepository {
     return collections.map((collection) => ({
       ...collection,
       productsCount: counts.get(collection.id)?.size ?? 0,
-      coverImageKey: covers.get(collection.id) ?? null,
+      coverImageKey:
+        collection.imageKey ?? covers.get(collection.id) ?? null,
     }));
   }
 
@@ -304,27 +324,39 @@ export class CollectionRepository {
   async updateWithProducts(
     id: string,
     data: Partial<typeof schema.collections.$inferInsert>,
-    productIds: string[],
+    productIds?: string[],
+    swap?: { otherId: string; otherSortOrder: number } | null,
   ) {
     return this.db.transaction(async (tx) => {
+      // Sort-order swap: the collection that held the target position takes
+      // this collection's old position, so the order stays a clean sequence.
+      if (swap) {
+        await tx
+          .update(schema.collections)
+          .set({ sortOrder: swap.otherSortOrder, updatedAt: new Date() })
+          .where(eq(schema.collections.id, swap.otherId));
+      }
+
       const [collection] = await tx
         .update(schema.collections)
         .set({ ...data, updatedAt: new Date() })
         .where(eq(schema.collections.id, id))
         .returning();
 
-      await tx
-        .delete(schema.collectionProducts)
-        .where(eq(schema.collectionProducts.collectionId, id));
+      if (productIds !== undefined) {
+        await tx
+          .delete(schema.collectionProducts)
+          .where(eq(schema.collectionProducts.collectionId, id));
 
-      if (productIds.length > 0) {
-        await tx.insert(schema.collectionProducts).values(
-          productIds.map((productId, index) => ({
-            collectionId: id,
-            productId,
-            sortOrder: index,
-          })),
-        );
+        if (productIds.length > 0) {
+          await tx.insert(schema.collectionProducts).values(
+            productIds.map((productId, index) => ({
+              collectionId: id,
+              productId,
+              sortOrder: index,
+            })),
+          );
+        }
       }
 
       return collection;
