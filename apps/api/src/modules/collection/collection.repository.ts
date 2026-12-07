@@ -72,6 +72,7 @@ export class CollectionRepository {
         name: schema.collections.name,
         slug: schema.collections.slug,
         isActive: schema.collections.isActive,
+        imageKey: schema.collections.imageKey,
         sortOrder: schema.collections.sortOrder,
         createdAt: schema.collections.createdAt,
         updatedAt: schema.collections.updatedAt,
@@ -324,7 +325,10 @@ export class CollectionRepository {
         brand: row.brands,
         seoMeta: seoMetaByProduct.get(productId)?.[0] || null,
         variants,
-        images: imagesByProduct.get(productId) || [],
+        images: (imagesByProduct.get(productId) || []).map((img) => ({
+          ...img,
+          url: this.buildImageUrl(img.imageKey),
+        })),
       };
     });
 
