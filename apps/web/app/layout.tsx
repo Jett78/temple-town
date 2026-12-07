@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Pinyon_Script } from "next/font/google";
+import { Anton, Inter } from "next/font/google";
 import { GoogleTagManager } from "@next/third-parties/google";
 import Script from "next/script";
 import { QueryProvider } from "@/providers/query-provider";
@@ -14,13 +14,15 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-// Primary brand font per Jeet's typography sheet: "Old Fashion Script"
-// (Monotype, paid). Pinyon Script is the closest freely-licensable match —
-// swap this loader for next/font/local if the licensed files are provided.
-const oldFashionScript = Pinyon_Script({
+// Primary brand font per Jeet's updated typography sheet: "Aura Regular",
+// a heavy condensed display sans. The fonts sold as "Aura" online are
+// different designs (and personal-use only), so Anton (Google Fonts, OFL)
+// is the closest freely-licensable match — swap this loader for
+// next/font/local if the actual Aura files are provided.
+const aura = Anton({
   subsets: ["latin"],
   weight: "400",
-  variable: "--font-script",
+  variable: "--font-display-face",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -57,7 +59,7 @@ export default async function RootLayout({
   const seo = await getPublicSeoSettings();
 
   return (
-    <html lang="en" className={cn("scroll-smooth", inter.variable, oldFashionScript.variable)}>
+    <html lang="en" className={cn("scroll-smooth", inter.variable, aura.variable)}>
       <body className="antialiased">
         {seo?.gtmContainerId && (
           <GoogleTagManager gtmId={seo.gtmContainerId} />
