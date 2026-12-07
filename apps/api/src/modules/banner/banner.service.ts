@@ -16,6 +16,7 @@ export class BannerService {
       const banner = await this.repository.create({
         title: dto.title,
         imageUrl: dto.imageUrl,
+        videoUrl: dto.videoUrl,
         type: dto.type,
         link: dto.link,
         sortOrder: maxSortOrder + 1,
@@ -70,6 +71,7 @@ export class BannerService {
       const updatedBanner = await this.repository.update(id, {
         title: dto.title,
         imageUrl: dto.imageUrl,
+        videoUrl: dto.videoUrl,
         type: dto.type,
         link: dto.link,
         sortOrder: dto.sortOrder,

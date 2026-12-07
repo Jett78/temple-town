@@ -8,10 +8,17 @@ export class CreateBannerDto {
   @MaxLength(255)
   title: string;
 
-  @ApiProperty({ example: 'banners/summer-sale.jpg' })
+  @ApiPropertyOptional({ example: 'banners/summer-sale.jpg' })
+  @IsOptional()
   @IsString()
   @MaxLength(500)
-  imageUrl: string;
+  imageUrl?: string;
+
+  @ApiPropertyOptional({ example: 'https://cdn.example.com/banners/promo.mp4' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  videoUrl?: string;
 
   @ApiProperty({ example: 'hero', enum: ['hero', 'mid', 'bottom'] })
   @IsString()
