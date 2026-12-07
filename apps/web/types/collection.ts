@@ -22,6 +22,8 @@ export interface CollectionProduct {
   slug: string;
   status: string;
   imageKey?: string | null;
+  /** imageKey resolved to a full URL by the API. */
+  imageUrl?: string | null;
 }
 
 export type CollectionWithProducts = Omit<Collection, "products"> & {

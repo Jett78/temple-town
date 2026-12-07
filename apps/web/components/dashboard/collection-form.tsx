@@ -13,7 +13,7 @@ import { API_ROUTES } from "@/config/api-routes";
 import { revalidateCollections } from "@/actions/revalidate-action";
 import SubmittingLoader from "@/components/dashboard/submitting-loader";
 import { showError } from "@/lib/toast-helper";
-import { formatPrice, generateSlug } from "@/lib/utils";
+import { formatPrice, generateSlug, getImageUrl } from "@/lib/utils";
 import { X, Plus, Search, Layers } from "lucide-react";
 import type { Collection } from "@/types/collection";
 import type { Product } from "@/types/product";
@@ -49,7 +49,7 @@ export default function CollectionForm({ collection }: { collection?: Collection
     collection?.products?.map((p) => ({
       productId: p.productId,
       name: p.name,
-      image: p.imageKey,
+      image: p.imageUrl || p.imageKey,
     })) || []
   );
 
@@ -157,6 +157,7 @@ export default function CollectionForm({ collection }: { collection?: Collection
 
   const renderProductRow = (product: Product) => {
     const productImage = product.images?.find((img) => img.isPrimary) || product.images?.[0];
+    const productImageSrc = productImage?.url || (productImage?.imageKey ? getImageUrl(productImage.imageKey) : "");
     return (
       <button
         key={product.id}
@@ -165,8 +166,8 @@ export default function CollectionForm({ collection }: { collection?: Collection
         className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 transition-colors"
       >
         <div className="w-10 h-10 bg-slate-100 rounded overflow-hidden flex-shrink-0">
-          {productImage?.url ? (
-            <img src={productImage.url} alt={product.name} className="w-full h-full object-cover" />
+          {productImageSrc ? (
+            <img src={productImageSrc} alt={product.name} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-lg font-bold text-slate-300">
               {product.name.charAt(0)}
@@ -277,7 +278,7 @@ export default function CollectionForm({ collection }: { collection?: Collection
                   <div key={item.productId} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50">
                     <div className="w-10 h-10 bg-slate-100 rounded overflow-hidden flex-shrink-0">
                       {item.image ? (
-                        <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                        <img src={getImageUrl(item.image)} alt={item.name} className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-lg font-bold text-slate-300">
                           {item.name.charAt(0)}
