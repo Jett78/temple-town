@@ -4,6 +4,7 @@ import { useState } from "react";
 import DashboardHeading from "@/components/dashboard/dashboard-heading";
 import DataTable, { Column } from "@/components/dashboard/data-table";
 import DashboardPagination from "@/components/dashboard/dashboard-pagination";
+import Image from "next/image";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useCrud } from "@/hooks/useCRUD";
@@ -45,9 +46,24 @@ export default function AdminCollectionsPage() {
       key: "name",
       label: "Name",
       render: (row) => (
-        <div>
-          <span className="font-bold text-sm text-slate-900">{row.name}</span>
-          <span className="block text-xs text-slate-400">/collections/{row.slug}</span>
+        <div className="flex items-center gap-3">
+          {row.imageKey ? (
+            <Image
+              src={row.imageKey}
+              alt={row.name}
+              width={56}
+              height={40}
+              className="h-10 w-14 rounded-lg object-cover"
+            />
+          ) : (
+            <div className="flex h-10 w-14 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-400">
+              {row.name.charAt(0).toUpperCase()}
+            </div>
+          )}
+          <div>
+            <span className="font-bold text-sm text-slate-900">{row.name}</span>
+            <span className="block text-xs text-slate-400">/collections/{row.slug}</span>
+          </div>
         </div>
       ),
     },
