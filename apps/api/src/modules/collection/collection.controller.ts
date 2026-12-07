@@ -80,8 +80,8 @@ export class CollectionController {
   }
 
   @Get(':id')
-  @RequirePermissions('collection.read')
-  @ApiOperation({ summary: 'Get a collection by ID (admin)' })
+  @AllowAnonymous()
+  @ApiOperation({ summary: 'Get a collection by ID' })
   @ApiParam({ name: 'id', description: 'Collection ID' })
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
     const collection = await this.collectionService.findById(id);

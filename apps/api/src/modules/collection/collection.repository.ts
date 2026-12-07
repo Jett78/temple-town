@@ -66,13 +66,15 @@ export class CollectionRepository {
         sortOrder: schema.collections.sortOrder,
         createdAt: schema.collections.createdAt,
         updatedAt: schema.collections.updatedAt,
-        productsCount: sql<number>`(
-          SELECT COUNT(*)::INTEGER FROM collection_products cp
-          WHERE cp.collection_id = ${schema.collections.id}
-        )::integer`,
+        productsCount: sql<number>`count(${schema.collectionProducts.id})::integer`,
       })
       .from(schema.collections)
+      .leftJoin(
+        schema.collectionProducts,
+        eq(schema.collectionProducts.collectionId, schema.collections.id),
+      )
       .where(whereClause)
+      .groupBy(schema.collections.id)
       .orderBy(asc(schema.collections.sortOrder), asc(schema.collections.createdAt))
       .limit(limit)
       .offset(offset);
