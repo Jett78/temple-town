@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import PrimaryButton from "@/components/ui/primary-button";
+import FileUpload from "@/components/ui/file-upload";
 import { useCrud } from "@/hooks/useCRUD";
 import { useForm } from "@/hooks/useForm";
 import { useFormSubmit } from "@/hooks/useFormSubmit";
@@ -41,6 +42,7 @@ export default function CollectionForm({ collection }: { collection?: Collection
     slug: collection?.slug || "",
     isActive: collection?.isActive ?? true,
     sortOrder: collection?.sortOrder ?? 0,
+    imageKey: collection?.imageKey || "",
   });
 
   const [selected, setSelected] = React.useState<SelectedProduct[]>(
@@ -136,9 +138,15 @@ export default function CollectionForm({ collection }: { collection?: Collection
       name: values.name,
       slug: values.slug || generateSlug(values.name),
       isActive: values.isActive,
-      sortOrder: Number(values.sortOrder) || 0,
+      imageKey: values.imageKey || null,
       productIds: selected.map((p) => p.productId),
     };
+
+    // Sort order is assigned automatically on create; it is only sent when
+    // editing, where changing it swaps with the collection at that position.
+    if (isEditing) {
+      payload.sortOrder = Number(values.sortOrder) || 0;
+    }
 
     if (isEditing && collection) {
       put.mutate({ id: collection.id, data: payload }, { onSuccess, onError });
@@ -340,18 +348,31 @@ export default function CollectionForm({ collection }: { collection?: Collection
               </button>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">Sort Order</label>
-              <input
-                type="number"
-                name="sortOrder"
-                className={inputClass}
-                value={values.sortOrder}
-                onChange={handleChange}
-                min={0}
-              />
-              <p className="text-xs text-slate-400">Lower numbers show first on the homepage.</p>
-            </div>
+            {isEditing && (
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-700">Sort Order</label>
+                <input
+                  type="number"
+                  name="sortOrder"
+                  className={inputClass}
+                  value={values.sortOrder}
+                  onChange={handleChange}
+                  min={0}
+                />
+                <p className="text-xs text-slate-400">Lower numbers show first. Changing this swaps places with the collection currently at that position.</p>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white rounded-lg border border-slate-200 p-6 space-y-4">
+            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Banner Image</h2>
+            <FileUpload
+              defaultImage={values.imageKey}
+              onSuccess={({ url }) => setField("imageKey", url)}
+              returnType="url"
+              folder="collections"
+            />
+            <p className="text-xs text-slate-400">Shown on the homepage tile and at the top of the collection page. Leave empty to use the first product&apos;s photo.</p>
           </div>
 
           <div className="flex gap-3">

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { getCollectionBySlug } from "@/actions/collection-action";
+import { getImageUrl } from "@/lib/utils";
 import { getActiveFlashSaleProducts } from "@/actions/flash-sale-action";
 import ProductCard from "@/components/product-card";
 
@@ -33,6 +35,19 @@ export default async function CollectionPage({ params }: PageProps) {
   return (
     <main className="py-14 sm:py-20">
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
+        {collection.imageKey && (
+          <div className="relative mb-12 aspect-[21/9] w-full overflow-hidden bg-gray-100">
+            <Image
+              src={getImageUrl(collection.imageKey)}
+              alt={collection.name}
+              fill
+              className="object-cover"
+              sizes="100vw"
+              priority
+            />
+          </div>
+        )}
+
         {/* Header */}
         <div className="mb-12 text-center">
           <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-gray-400">

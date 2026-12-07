@@ -4,6 +4,8 @@ export interface Collection {
   slug: string;
   isActive: boolean;
   sortOrder: number;
+  /** Optional banner image (URL/key) uploaded from the dashboard. */
+  imageKey?: string | null;
   createdAt: string;
   updatedAt: string;
   products?: CollectionProduct[];
