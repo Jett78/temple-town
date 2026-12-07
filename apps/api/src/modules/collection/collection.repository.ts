@@ -128,7 +128,27 @@ export class CollectionRepository {
       .where(eq(schema.collectionProducts.collectionId, id))
       .orderBy(asc(schema.collectionProducts.sortOrder));
 
-    return { ...collection, products };
+    return {
+      ...collection,
+      products: products.map((p) => ({
+        ...p,
+        imageUrl: p.imageKey ? this.buildImageUrl(p.imageKey) : null,
+      })),
+    };
+  }
+
+  private buildImageUrl(key: string): string {
+    if (key.startsWith('http://') || key.startsWith('https://')) {
+      return key;
+    }
+    const cloudfrontUrl = process.env.AWS_CLOUDFRONT_URL || '';
+    const bucketName = process.env.S3_BUCKET_NAME || '';
+    const region = process.env.AWS_REGION || 'ap-south-1';
+
+    if (cloudfrontUrl) {
+      return `https://${cloudfrontUrl}/${key}`;
+    }
+    return `https://${bucketName}.s3.${region}.amazonaws.com/${key}`;
   }
 
   /** The collection currently holding a given sort order, if any. */
