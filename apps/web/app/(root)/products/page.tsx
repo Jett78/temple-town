@@ -64,6 +64,7 @@ export default function ProductsPage() {
   const subcategoryId = searchParams.get("subcategoryId") || "";
   const brandId = searchParams.get("brandId") || "";
   const sortBy = searchParams.get("sortBy") || "newest";
+  const isFeatured = searchParams.get("isFeatured") === "true";
   const [filters, setFilters] = useState({
     categoryId,
     subcategoryId,
@@ -107,6 +108,7 @@ export default function ProductsPage() {
     ...(filters.maxPrice && { maxPrice: parseInt(filters.maxPrice) }),
     ...(filters.minRating && { minRating: parseInt(filters.minRating) }),
     ...(filters.inStockOnly && { stockStatus: "in_stock" }),
+    ...(isFeatured && { isFeatured: true }),
     ...(sortBy && { sortBy }),
   });
 
@@ -172,7 +174,7 @@ export default function ProductsPage() {
     });
   };
 
-  const pageTitle = searchQuery ? searchQuery : "Shop All";
+  const pageTitle = searchQuery ? searchQuery : isFeatured ? "Best Sellers" : "Shop All";
 
   const gridClass =
     gridCols === 2
