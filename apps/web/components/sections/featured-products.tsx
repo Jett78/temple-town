@@ -11,7 +11,7 @@ export default async function FeaturedProducts() {
    <div>
      <ProductSlider
       products={products}
-      title="Nothing Extra"
+      title="Best Sellers"
       subtitle="Our Picks"
     />
      <div className="my-14 text-center">

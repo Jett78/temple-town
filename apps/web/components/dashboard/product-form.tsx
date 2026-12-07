@@ -712,10 +712,10 @@ export function ProductForm({ product }: ProductFormProps) {
             </div>
             <div className="flex-1">
               <p className={`text-sm font-semibold ${values.isFeatured ? 'text-amber-900' : 'text-slate-700'}`}>
-                Featured Product
+                Best Seller
               </p>
               <p className="text-xs text-slate-500">
-                Display this product on the homepage highlight section
+                Show this product in the Best Sellers section on the homepage
               </p>
             </div>
             <div className={`relative h-6 w-11 rounded-full transition-colors ${values.isFeatured ? 'bg-amber-400' : 'bg-slate-200'}`}>
@@ -743,10 +743,10 @@ export function ProductForm({ product }: ProductFormProps) {
           </div>
           <div className="flex-1">
             <p className={`text-sm font-semibold ${values.isFeatured ? 'text-amber-900' : 'text-slate-700'}`}>
-              Featured Product
+              Best Seller
             </p>
             <p className="text-xs text-slate-500">
-              Display this product on the homepage highlight section
+              Show this product in the Best Sellers section on the homepage
             </p>
           </div>
           <div className={`relative h-6 w-11 rounded-full transition-colors ${values.isFeatured ? 'bg-amber-400' : 'bg-slate-200'}`}>

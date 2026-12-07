@@ -320,7 +320,7 @@ export default function ProductsPage() {
     },
     {
       key: "featured",
-      label: "FEATURED",
+      label: "BEST SELLER",
       render: (row) => (
         row.isFeatured ? (
           <Star className="size-4 fill-amber-400 text-amber-400" />
@@ -408,7 +408,7 @@ export default function ProductsPage() {
           icon={Star}
           iconBg="bg-purple-50"
           iconColor="text-purple-600"
-          label="Featured Products"
+          label="Best Seller Products"
           value={featuredCount}
         />
       </div>
@@ -513,9 +513,9 @@ export default function ProductsPage() {
               onChange={(e) => handleFilterChange(setIsFeatured)(e.target.value)}
               className={selectClass}
             >
-              <option value="">All Featured</option>
-              <option value="true">Featured</option>
-              <option value="false">Not Featured</option>
+              <option value="">All Best Sellers</option>
+              <option value="true">Best Seller</option>
+              <option value="false">Not Best Seller</option>
             </select>
             {hasActiveFilters && (
               <Button
