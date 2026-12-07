@@ -21,7 +21,7 @@ interface FooterClientProps {
 
 const LINK_CLASS =
   "text-[15px] text-gray-500 transition-colors hover:text-gray-900";
-const HEADING_CLASS = "font-serif font-semibold text-[27px] leading-tight text-gray-900";
+const HEADING_CLASS = "font-serif font-normal text-[18px] leading-tight tracking-wider uppercase text-gray-900";
 
 function ColumnHeading({ children }: { children: React.ReactNode }) {
   return <h3 className={HEADING_CLASS}>{children}</h3>;
