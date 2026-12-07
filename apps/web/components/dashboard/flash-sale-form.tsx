@@ -293,9 +293,11 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
                   <p className="text-sm text-slate-500">No products found for &quot;{productSearch}&quot;</p>
                 </div>
               )}
-              {searchResults.length > 0 && (
+              {searchResults.filter((prod) => { const v = prod.variants?.[0]; return !v || !saleProducts.some((sp) => sp.variantId === v.id); }).length > 0 && (
                 <div className="absolute z-10 top-full mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                  {searchResults.map((product) => {
+                  {searchResults
+                    .filter((prod) => { const v = prod.variants?.[0]; return !v || !saleProducts.some((sp) => sp.variantId === v.id); })
+                    .map((product) => {
                     const productImage = product.images?.find((img) => img.isPrimary) || product.images?.[0];
                     return (
                       <button
@@ -415,16 +417,21 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
                 </table>
               </div>
             ) : (
-              <div className="space-y-4">
-                <div className="text-center py-8 text-slate-400 border border-dashed border-slate-200 rounded-lg">
-                  <Zap className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm">No products added yet. Search above or select from latest products below.</p>
-                </div>
-                {latestProducts.length > 0 && (
+              <div className="text-center py-8 text-slate-400 border border-dashed border-slate-200 rounded-lg">
+                <Zap className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">No products added yet. Search above or select from latest products below.</p>
+              </div>
+            )}
+
+            {/* Latest Products — always visible so products can be added one
+                after another; ones already in the sale drop off the list. */}
+            {latestProducts.filter((prod) => { const v = prod.variants?.[0]; return !v || !saleProducts.some((sp) => sp.variantId === v.id); }).length > 0 && (
                   <div>
                     <h3 className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-3">Latest Products</h3>
                     <div className="grid grid-cols-1 gap-2">
-                      {latestProducts.map((product) => {
+                      {latestProducts
+                        .filter((prod) => { const v = prod.variants?.[0]; return !v || !saleProducts.some((sp) => sp.variantId === v.id); })
+                        .map((product) => {
                         const productImage = product.images?.find((img) => img.isPrimary) || product.images?.[0];
                         return (
                           <button
@@ -456,8 +463,6 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
                     </div>
                   </div>
                 )}
-              </div>
-            )}
           </div>
         </div>
 

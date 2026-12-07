@@ -253,9 +253,11 @@ export default function CollectionForm({ collection }: { collection?: Collection
                   <p className="text-sm text-slate-500">No products found for &quot;{productSearch}&quot;</p>
                 </div>
               )}
-              {searchResults.length > 0 && (
+              {searchResults.filter((prod) => !selected.some((s) => s.productId === prod.id)).length > 0 && (
                 <div className="absolute z-10 top-full mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                  {searchResults.map((product) => renderProductRow(product))}
+                  {searchResults
+                    .filter((prod) => !selected.some((s) => s.productId === prod.id))
+                    .map((product) => renderProductRow(product))}
                 </div>
               )}
             </div>
@@ -291,23 +293,26 @@ export default function CollectionForm({ collection }: { collection?: Collection
                 ))}
               </div>
             ) : (
-              <div className="space-y-4">
-                <div className="text-center py-8 text-slate-400 border border-dashed border-slate-200 rounded-lg">
-                  <Layers className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm">No products added yet. Search above or select from latest products below.</p>
+              <div className="text-center py-8 text-slate-400 border border-dashed border-slate-200 rounded-lg">
+                <Layers className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">No products added yet. Search above or select from latest products below.</p>
+              </div>
+            )}
+
+            {/* Latest Products — always visible so products can be added one
+                after another; ones already in the collection drop off the list. */}
+            {latestProducts.filter((prod) => !selected.some((s) => s.productId === prod.id)).length > 0 && (
+              <div>
+                <h3 className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-3">Latest Products</h3>
+                <div className="grid grid-cols-1 gap-2">
+                  {latestProducts
+                    .filter((prod) => !selected.some((s) => s.productId === prod.id))
+                    .map((product) => (
+                      <div key={product.id} className="border border-slate-200 rounded-lg overflow-hidden">
+                        {renderProductRow(product)}
+                      </div>
+                    ))}
                 </div>
-                {latestProducts.length > 0 && (
-                  <div>
-                    <h3 className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-3">Latest Products</h3>
-                    <div className="grid grid-cols-1 gap-2">
-                      {latestProducts.map((product) => (
-                        <div key={product.id} className="border border-slate-200 rounded-lg overflow-hidden">
-                          {renderProductRow(product)}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             )}
           </div>
