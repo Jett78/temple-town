@@ -52,7 +52,7 @@ export default function ProductTabs({
   return (
     <section className="py-14 sm:py-20">
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
-        <div className="text-left">
+        <div className="text-center">
           <h2 className="font-display text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
             {title}
           </h2>
@@ -165,7 +165,7 @@ export default function ProductTabs({
           </p>
         )}
 
-        <div className="mt-12 text-left">
+        <div className="mt-12 text-center">
           <Link
             href={viewAllHref}
             className="inline-block bg-black px-12 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-gray-800"

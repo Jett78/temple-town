@@ -18,7 +18,7 @@ export default async function CollectionSection() {
 
   return (
     <section className="pt-14 sm:pt-20">
-      <div className="mx-auto max-w-screen px-4 pb-10 text-left sm:px-6 lg:px-12">
+      <div className="mx-auto max-w-screen px-4 pb-10 text-center sm:px-6 lg:px-12">
         <h2 className="font-display text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
           Shop by Collection
         </h2>

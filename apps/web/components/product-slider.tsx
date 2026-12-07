@@ -63,7 +63,7 @@ const ProductSlider = ({ products, title, subtitle }: ProductSliderProps) => {
   return (
     <section className="py-12 sm:py-16">
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
-        <div className="mb-12 text-left">
+        <div className="mb-12 text-center">
           <h2 className="font-display text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
             {title}
           </h2>
