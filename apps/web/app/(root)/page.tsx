@@ -10,6 +10,7 @@ import FeaturedProducts from "@/components/sections/featured-products";
 import BestSellers from "@/components/sections/best-seller-products";
 import NewArrivals from "@/components/sections/new-arrivals";
 import BrandSection from "@/components/sections/brand-section";
+import CategoryProducts from "@/components/sections/category-products";
 import TrustFeatures from "@/components/sections/trust-features";
 import WhyChooseUs from "@/components/sections/why-choose-us";
 import FlashSaleSection from "@/components/sections/flash-sale-section";
@@ -19,14 +20,15 @@ export default async function Home() {
   return (
     <>
       <Hero />
+      <CategoryProducts />
       <FlashSaleSection />
       <NewArrivals />
       <MidBanner />
-      <BestSellers />
+      {/* <BestSellers /> — retired: Best Sellers are now the dashboard-flagged products in the section below */}
       <CategorySection />
       <BottomBanner />
       {/* <WhyChooseUs /> */}
-      {/* <BrandSection /> */}
+      <BrandSection />
       <FeaturedProducts />
       {/* <BlogSection posts={posts} />
       <TrustFeatures />

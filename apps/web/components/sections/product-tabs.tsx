@@ -1,0 +1,120 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import type { Product } from "@/types/product";
+import type { ActiveFlashSaleProduct } from "@/types/flash-sale";
+import ProductCard from "@/components/product-card";
+
+export interface ProductTab {
+  id: string;
+  name: string;
+  products: Product[];
+}
+
+interface ProductTabsProps {
+  title: string;
+  tabs: ProductTab[];
+  flashSaleProducts: ActiveFlashSaleProduct[];
+  /** Query param the View All button filters by; null = plain /products. */
+  viewAllParam: "categoryId" | "brandId" | null;
+  /** Shown when the active tab has no products (e.g. a brand with none yet). */
+  emptyText?: string;
+}
+
+/**
+ * Tabbed product section: a row of tabs (categories or brands) with the
+ * products of the selected tab in a grid below. Switching is instant —
+ * the products for every tab are fetched on the server and passed in.
+ */
+export default function ProductTabs({
+  title,
+  tabs,
+  flashSaleProducts,
+  viewAllParam,
+  emptyText,
+}: ProductTabsProps) {
+  const [activeId, setActiveId] = useState(tabs[0]?.id);
+  const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
+
+  if (!active) return null;
+
+  const viewAllHref =
+    viewAllParam && active.id !== "all"
+      ? `/products?${viewAllParam}=${active.id}`
+      : "/products";
+
+  return (
+    <section className="py-14 sm:py-20">
+      <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
+        <div className="text-center">
+          <h2 className="font-display text-[30px] font-semibold leading-none text-gray-900 md:text-[36px]">
+            {title}
+          </h2>
+        </div>
+
+        {/* Tabs */}
+        <div className="mt-9 flex flex-wrap justify-center border-b border-gray-200">
+          {tabs.map((tab) => {
+            const isActive = tab.id === active.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveId(tab.id)}
+                aria-pressed={isActive}
+                className={`relative px-4 py-3 text-[12px] font-bold uppercase tracking-[0.18em] transition-colors sm:px-5 ${
+                  isActive ? "text-gray-900" : "text-gray-400 hover:text-gray-900"
+                }`}
+              >
+                {tab.name}
+                {isActive && (
+                  <span className="absolute inset-x-4 -bottom-px h-[2px] bg-black" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Products of the active tab */}
+        {active.products.length > 0 ? (
+          <div
+            key={active.id}
+            className="mt-10 grid grid-cols-2 gap-5 lg:grid-cols-3 xl:grid-cols-4"
+          >
+            {active.products.map((product, index) => {
+              const productVariantIds = product.variants?.map((v) => v.id) || [];
+              const flashSale =
+                flashSaleProducts.find((fp) =>
+                  productVariantIds.includes(fp.variantId)
+                ) || null;
+              return (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  index={index}
+                  flashSalePrice={flashSale?.salePrice}
+                  flashSaleOriginalPrice={flashSale?.originalPrice}
+                  flashSaleName={flashSale?.flashSaleName}
+                />
+              );
+            })}
+          </div>
+        ) : (
+          <p className="py-14 text-center text-sm text-gray-400">
+            {emptyText || "No products here yet."}
+          </p>
+        )}
+
+        <div className="mt-12 text-center">
+          <Link
+            href={viewAllHref}
+            className="inline-block bg-black px-12 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-gray-800"
+          >
+            View All
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}

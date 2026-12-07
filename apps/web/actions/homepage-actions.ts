@@ -69,3 +69,35 @@ export async function getYouMayAlsoLike(limit: number = 10): Promise<Product[]> 
     return [];
   }
 }
+
+export async function getProductsByCategory(
+  categoryId: string,
+  limit: number = 8
+): Promise<Product[]> {
+  try {
+    const response = await apiClient<{ data: Product[] }>(
+      `${API_ROUTES.PRODUCT}?status=active&categoryId=${categoryId}&take=${limit}`,
+      { next: { revalidate: 60, tags: ["products"] } }
+    );
+    return response?.data || [];
+  } catch (error) {
+    console.error("Error fetching products by category:", error);
+    return [];
+  }
+}
+
+export async function getProductsByBrand(
+  brandId: string,
+  limit: number = 8
+): Promise<Product[]> {
+  try {
+    const response = await apiClient<{ data: Product[] }>(
+      `${API_ROUTES.PRODUCT}?status=active&brandId=${brandId}&take=${limit}`,
+      { next: { revalidate: 60, tags: ["products"] } }
+    );
+    return response?.data || [];
+  } catch (error) {
+    console.error("Error fetching products by brand:", error);
+    return [];
+  }
+}
