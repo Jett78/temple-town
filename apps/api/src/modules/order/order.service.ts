@@ -598,7 +598,58 @@ export class OrderService {
       throw new NotFoundException(`Order with id "${id}" not found`);
     }
 
-    return this.orderRepository.updateOrderStatus(id, status);
+    const wasCancelled = order.status === 'cancelled';
+    const willBeCancelled = status === 'cancelled';
+
+    // Any other transition leaves stock untouched.
+    if (wasCancelled === willBeCancelled) {
+      return this.orderRepository.updateOrderStatus(id, status);
+    }
+
+    // Crossing the cancelled boundary moves stock: cancelling returns the
+    // reserved units to the shelf; re-opening a cancelled order reserves
+    // them again (and fails if they are no longer available).
+    return await this.db.transaction(async (tx) => {
+      const trx = tx as unknown as NodePgDatabase<typeof schema>;
+
+      const items = await this.orderRepository.findOrderItems(order.id, trx);
+      for (const item of items) {
+        if (!item.variantId) continue;
+        if (willBeCancelled) {
+          await this.variantRepository.adjustStock(
+            item.variantId,
+            item.quantity,
+            order.orderId,
+            `Order ${order.orderId} cancelled - stock restored`,
+            undefined,
+            trx,
+          );
+        } else {
+          const variant = await this.variantRepository.findVariantById(item.variantId, trx);
+          if (variant && !variant.allowBackorder && variant.stockQuantity < item.quantity) {
+            throw new BadRequestException(
+              `Insufficient stock to re-open this order for variant "${variant.sku || variant.id}". Available: ${variant.stockQuantity}`,
+            );
+          }
+          await this.variantRepository.adjustStock(
+            item.variantId,
+            -item.quantity,
+            order.orderId,
+            `Order ${order.orderId} re-opened - stock reserved`,
+            undefined,
+            trx,
+          );
+        }
+      }
+
+      const [updated] = await trx
+        .update(schema.orders)
+        .set({ status: status as any, updatedAt: new Date() })
+        .where(eq(schema.orders.id, order.id))
+        .returning();
+
+      return updated;
+    });
   }
 
   async updatePaymentStatus(id: string, paymentStatus: string, transactionId?: string) {
@@ -621,6 +672,26 @@ export class OrderService {
     const order = await this.orderRepository.findOrderById(id);
     if (!order) {
       throw new NotFoundException(`Order with id "${id}" not found`);
+    }
+
+    // Deleting a live order must return its reserved stock first (a
+    // cancelled order already returned it when it was cancelled).
+    if (order.status !== 'cancelled') {
+      await this.db.transaction(async (tx) => {
+        const trx = tx as unknown as NodePgDatabase<typeof schema>;
+        const items = await this.orderRepository.findOrderItems(order.id, trx);
+        for (const item of items) {
+          if (!item.variantId) continue;
+          await this.variantRepository.adjustStock(
+            item.variantId,
+            item.quantity,
+            order.orderId,
+            `Order ${order.orderId} deleted - stock restored`,
+            undefined,
+            trx,
+          );
+        }
+      });
     }
 
     return this.orderRepository.deleteOrder(id);
