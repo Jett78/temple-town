@@ -252,10 +252,12 @@ export class ProductService {
         sortOrder: dto.sortOrder,
         tags: dto.tags,
         isActive: dto.isActive,
-        // If variants are provided, reset product-level fields to defaults
-        // Otherwise, update them with the provided values
-        price: hasVariants ? 0 : dto.price,
-        compareAtPrice: hasVariants ? null : dto.compareAtPrice,
+        // With variants, the product-level price/compare-at are kept as the
+        // product's BASE price (new variants inherit it in the dashboard
+        // form); the other product-level variant fields reset to defaults
+        // because the real values live on the variants themselves.
+        price: hasVariants ? (dto.price ?? existing.price ?? 0) : dto.price,
+        compareAtPrice: hasVariants ? (dto.compareAtPrice ?? existing.compareAtPrice ?? null) : dto.compareAtPrice,
         costPrice: hasVariants ? null : dto.costPrice,
         stockQuantity: hasVariants ? 0 : dto.stockQuantity,
         allowBackorder: hasVariants ? false : dto.allowBackorder,
@@ -282,16 +284,57 @@ export class ProductService {
         }
       }
 
-      // If variants are provided, replace all variants
+      // If variants are provided, sync them by attribute combination:
+      // a combination that already exists keeps its variant row (same id,
+      // so order history and the stock ledger stay linked) and is updated
+      // in place; new combinations are created; combinations that are no
+      // longer submitted are deleted.
       if (hasVariants) {
-        // Delete existing variants (cascade deletes attributes)
-        await this.variantRepository.deleteVariantsByProductId(id);
+        const comboKey = (attrs?: { attributeName: string; attributeValue: string }[]) =>
+          (attrs || [])
+            .map((a) => `${a.attributeName.trim().toLowerCase()}=${a.attributeValue.trim().toLowerCase()}`)
+            .sort()
+            .join("|");
 
-        // Create new variants
-        const createdVariants = [];
+        const existingVariants = await this.variantRepository.findAllVariantsByProductId(id);
+        const existingByCombo = new Map<string, any>();
+        for (const ev of existingVariants) {
+          const key = comboKey(ev.attributes);
+          if (key && !existingByCombo.has(key)) existingByCombo.set(key, ev);
+        }
+        const matchedIds = new Set<string>();
+        const syncedVariants: any[] = [];
+
         for (let i = 0; i < dto.variants!.length; i++) {
           const v = dto.variants![i];
-          
+          const key = comboKey(v.attributes);
+          const match = key ? existingByCombo.get(key) : undefined;
+
+          if (match && !matchedIds.has(match.id)) {
+            matchedIds.add(match.id);
+            if (v.sku && v.sku !== match.sku) {
+              const skuExists = await this.variantRepository.findVariantBySku(v.sku);
+              if (skuExists && skuExists.id !== match.id) {
+                throw new ConflictException(`Variant with SKU "${v.sku}" already exists`);
+              }
+            }
+            await this.variantRepository.updateVariant(match.id, {
+              sku: v.sku || null,
+              price: v.price,
+              compareAtPrice: v.compareAtPrice,
+              costPrice: v.costPrice,
+              stockQuantity: v.stockQuantity ?? 0,
+              allowBackorder: v.allowBackorder ?? false,
+              lowStockThreshold: v.lowStockThreshold ?? 5,
+              weight: v.weight,
+              barcode: v.barcode,
+              isActive: v.isActive ?? true,
+              sortOrder: v.sortOrder ?? i,
+            });
+            syncedVariants.push(await this.variantRepository.findVariantById(match.id));
+            continue;
+          }
+
           // Only check SKU uniqueness if SKU is provided
           if (v.sku) {
             const skuExists = await this.variantRepository.findVariantBySku(v.sku);
@@ -319,8 +362,14 @@ export class ProductService {
             await this.variantRepository.upsertAttributes(variant.id, v.attributes);
           }
 
-          const createdVariant = await this.variantRepository.findVariantById(variant.id);
-          createdVariants.push(createdVariant);
+          syncedVariants.push(await this.variantRepository.findVariantById(variant.id));
+        }
+
+        // Delete existing variants whose combination was not submitted
+        for (const ev of existingVariants) {
+          if (!matchedIds.has(ev.id)) {
+            await this.variantRepository.deleteVariant(ev.id);
+          }
         }
 
         // Return updated product with variants
@@ -328,6 +377,7 @@ export class ProductService {
         if (!result) {
           throw new NotFoundException(`Product with id "${id}" not found after update`);
         }
+        result.variants = syncedVariants;
         return this.cleanProduct(result);
       }
 

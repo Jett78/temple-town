@@ -46,7 +46,7 @@ function createEmptyVariant(): VariantRow {
 
 function variantFromExisting(v: ProductVariant): VariantRow {
   return {
-    sku: v.sku,
+    sku: v.sku || "",
     price: v.price?.toString() || "",
     compareAtPrice: v.compareAtPrice?.toString() || "",
     costPrice: v.costPrice?.toString() || "",
@@ -57,6 +57,44 @@ function variantFromExisting(v: ProductVariant): VariantRow {
     barcode: v.barcode || "",
     attributes: v.attributes?.map((a) => ({ attributeName: a.attributeName, attributeValue: a.attributeValue })) || [],
   };
+}
+
+const SIZE_PRESETS = ["S", "M", "L", "XL", "2XL", "3XL"];
+const isSizeAttr = (name: string) => /size/i.test(name);
+const isColorAttr = (name: string) => /colou?r/i.test(name);
+
+function comboKey(color: string, size: string) {
+  return `${color}::${size}`;
+}
+
+function slugPart(value: string) {
+  return value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function mostCommon(values: string[]): string {
+  const counts = new Map<string, number>();
+  for (const v of values) if (v) counts.set(v, (counts.get(v) || 0) + 1);
+  let best = "";
+  let bestCount = 0;
+  for (const [v, c] of counts) if (c > bestCount) { best = v; bestCount = c; }
+  return best;
+}
+
+// "options" mode = the clothing flow (fixed Size + Color axes, one base
+// price, generated combinations). "legacy" mode keeps the old free-form
+// rows for products whose variants use other attributes.
+function detectVariantMode(product: ProductFormProps["product"]): "simple" | "options" | "legacy" {
+  const vars = product?.variants;
+  if (!vars || vars.length === 0) return "simple";
+  const ok = vars.every(
+    (v) =>
+      (v.attributes?.length ?? 0) > 0 &&
+      v.attributes!.every((a) => isSizeAttr(a.attributeName) || isColorAttr(a.attributeName)),
+  );
+  return ok ? "options" : "legacy";
 }
 
 const selectClass = "flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50";
@@ -135,6 +173,186 @@ export function ProductForm({ product }: ProductFormProps) {
     return [];
   });
   const [useVariants, setUseVariants] = useState((product?.variants?.length ?? 0) > 0);
+
+  // ----- Options mode (Size + Color generator) -----
+  const [variantMode, setVariantMode] = useState<"simple" | "options" | "legacy">(() =>
+    detectVariantMode(product),
+  );
+  const [optSizes, setOptSizes] = useState<string[]>(() => {
+    if (detectVariantMode(product) !== "options") return [];
+    const seen: string[] = [];
+    for (const v of product!.variants!) {
+      const size = v.attributes?.find((a) => isSizeAttr(a.attributeName))?.attributeValue;
+      if (size && !seen.includes(size)) seen.push(size);
+    }
+    return seen;
+  });
+  const [optColors, setOptColors] = useState<string[]>(() => {
+    if (detectVariantMode(product) !== "options") return [];
+    const seen: string[] = [];
+    for (const v of product!.variants!) {
+      const color = v.attributes?.find((a) => isColorAttr(a.attributeName))?.attributeValue;
+      if (color && !seen.includes(color)) seen.push(color);
+    }
+    return seen;
+  });
+  const [basePrice, setBasePrice] = useState<string>(() => {
+    if (product?.price) return product.price.toString();
+    if (product?.variants?.length) return mostCommon(product.variants.map((v) => v.price?.toString() || ""));
+    return "";
+  });
+  const [baseCompareAt, setBaseCompareAt] = useState<string>(() => {
+    if (product?.compareAtPrice) return product.compareAtPrice.toString();
+    if (product?.variants?.length) return mostCommon(product.variants.map((v) => v.compareAtPrice?.toString() || ""));
+    return "";
+  });
+  const [optGrid, setOptGrid] = useState<Record<string, VariantRow>>(() => {
+    if (detectVariantMode(product) !== "options") return {};
+    const grid: Record<string, VariantRow> = {};
+    for (const v of product!.variants!) {
+      const color = v.attributes?.find((a) => isColorAttr(a.attributeName))?.attributeValue || "";
+      const size = v.attributes?.find((a) => isSizeAttr(a.attributeName))?.attributeValue || "";
+      grid[comboKey(color, size)] = variantFromExisting(v);
+    }
+    return grid;
+  });
+  const [removedCombos, setRemovedCombos] = useState<string[]>([]);
+  const [expandedCombo, setExpandedCombo] = useState<string | null>(null);
+  const [bulkPrice, setBulkPrice] = useState("");
+  const [bulkCompareAt, setBulkCompareAt] = useState("");
+  const [bulkStock, setBulkStock] = useState("");
+  const [customSize, setCustomSize] = useState("");
+  const [customColor, setCustomColor] = useState("");
+
+  const autoSkuFor = (color: string, size: string) => {
+    const prefix = slugPart(values.name || product?.name || "PRODUCT");
+    const parts = [prefix, slugPart(color), slugPart(size)].filter(Boolean);
+    return parts.join("-");
+  };
+
+  // Rebuild the combination grid for the given axes, keeping rows that
+  // already exist (their price/stock/SKU survive) and creating inherited
+  // rows for new combinations.
+  const syncGrid = (colors: string[], sizes: string[], price: string, compareAt: string) => {
+    setOptGrid((prev) => {
+      const next: Record<string, VariantRow> = {};
+      const colorList = colors.length > 0 ? colors : [""];
+      const sizeList = sizes.length > 0 ? sizes : [""];
+      for (const color of colorList) {
+        for (const size of sizeList) {
+          if (colors.length === 0 && sizes.length === 0) continue;
+          const key = comboKey(color, size);
+          if (removedCombos.includes(key)) continue;
+          if (prev[key]) {
+            next[key] = prev[key];
+          } else {
+            const row = createEmptyVariant();
+            row.price = price;
+            row.compareAtPrice = compareAt;
+            row.sku = autoSkuFor(color, size);
+            next[key] = row;
+          }
+        }
+      }
+      return next;
+    });
+  };
+
+  const toggleAxisValue = (axis: "size" | "color", value: string) => {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    if (axis === "size") {
+      const next = optSizes.includes(trimmed) ? optSizes.filter((v) => v !== trimmed) : [...optSizes, trimmed];
+      setOptSizes(next);
+      syncGrid(optColors, next, basePrice, baseCompareAt);
+    } else {
+      const next = optColors.includes(trimmed) ? optColors.filter((v) => v !== trimmed) : [...optColors, trimmed];
+      setOptColors(next);
+      syncGrid(next, optSizes, basePrice, baseCompareAt);
+    }
+  };
+
+  const handleBasePrice = (value: string) => {
+    setOptGrid((prev) => {
+      const next: Record<string, VariantRow> = {};
+      for (const [key, row] of Object.entries(prev)) {
+        next[key] = row.price === basePrice || row.price === "" ? { ...row, price: value } : row;
+      }
+      return next;
+    });
+    setBasePrice(value);
+  };
+
+  const handleBaseCompareAt = (value: string) => {
+    setOptGrid((prev) => {
+      const next: Record<string, VariantRow> = {};
+      for (const [key, row] of Object.entries(prev)) {
+        next[key] = row.compareAtPrice === baseCompareAt || row.compareAtPrice === "" ? { ...row, compareAtPrice: value } : row;
+      }
+      return next;
+    });
+    setBaseCompareAt(value);
+  };
+
+  const updateGridRow = (key: string, field: keyof VariantRow, value: any) => {
+    setOptGrid((prev) => {
+      const current = prev[key];
+      if (!current) return prev;
+      const row = { ...current };
+      (row as any)[field] = value;
+      return { ...prev, [key]: row };
+    });
+  };
+
+  const removeCombo = (key: string) => {
+    setRemovedCombos((prev) => [...prev, key]);
+    setOptGrid((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const applyBulk = () => {
+    setOptGrid((prev) => {
+      const next: Record<string, VariantRow> = {};
+      for (const [key, row] of Object.entries(prev)) {
+        next[key] = {
+          ...row,
+          price: bulkPrice !== "" ? bulkPrice : row.price,
+          compareAtPrice: bulkCompareAt !== "" ? bulkCompareAt : row.compareAtPrice,
+          stockQuantity: bulkStock !== "" ? bulkStock : row.stockQuantity,
+        };
+      }
+      return next;
+    });
+    setBulkPrice("");
+    setBulkCompareAt("");
+    setBulkStock("");
+  };
+
+  const startOptionsMode = () => {
+    const seedPrice = variants[0]?.price || basePrice;
+    const seedCompare = variants[0]?.compareAtPrice || baseCompareAt;
+    if (seedPrice) setBasePrice(seedPrice);
+    if (seedCompare) setBaseCompareAt(seedCompare);
+    setVariantMode("options");
+    setUseVariants(true);
+  };
+
+  const orderedCombos = () => {
+    const colorList = optColors.length > 0 ? optColors : [""];
+    const sizeList = optSizes.length > 0 ? optSizes : [""];
+    const list: { key: string; color: string; size: string }[] = [];
+    for (const color of colorList) {
+      for (const size of sizeList) {
+        if (optColors.length === 0 && optSizes.length === 0) continue;
+        const key = comboKey(color, size);
+        if (optGrid[key]) list.push({ key, color, size });
+      }
+    }
+    return list;
+  };
 
   const isPending = isEditing ? put.isPending : create.isPending;
 
@@ -230,31 +448,46 @@ export function ProductForm({ product }: ProductFormProps) {
       images: values.images.map((img) => img.key),
     };
 
-    if (useVariants && variants.length > 0) {
-      payload.variants = variants.map((v, i) => {
-        const variantPayload: Record<string, any> = {
-          sku: v.sku,
-          price: parseInt(v.price, 10) || 0,
-          stockQuantity: parseInt(v.stockQuantity, 10) || 0,
-          sortOrder: i,
-        };
-        if (v.compareAtPrice) variantPayload.compareAtPrice = parseInt(v.compareAtPrice, 10);
-        if (v.costPrice) variantPayload.costPrice = parseInt(v.costPrice, 10);
-        if (v.allowBackorder) variantPayload.allowBackorder = true;
-        if (v.lowStockThreshold) variantPayload.lowStockThreshold = parseInt(v.lowStockThreshold, 10);
-        if (v.weight) variantPayload.weight = parseInt(v.weight, 10);
-        if (v.barcode) variantPayload.barcode = v.barcode;
-        if (v.attributes.length > 0) {
-          variantPayload.attributes = v.attributes
-            .filter((a) => a.attributeName && a.attributeValue)
-            .map((a, ai) => ({
-              attributeName: a.attributeName,
-              attributeValue: a.attributeValue,
-              sortOrder: ai,
-            }));
-        }
+    const rowToPayload = (v: VariantRow, i: number) => {
+      const variantPayload: Record<string, any> = {
+        sku: v.sku,
+        price: parseInt(v.price, 10) || 0,
+        stockQuantity: parseInt(v.stockQuantity, 10) || 0,
+        sortOrder: i,
+      };
+      if (v.compareAtPrice) variantPayload.compareAtPrice = parseInt(v.compareAtPrice, 10);
+      if (v.costPrice) variantPayload.costPrice = parseInt(v.costPrice, 10);
+      if (v.allowBackorder) variantPayload.allowBackorder = true;
+      if (v.lowStockThreshold) variantPayload.lowStockThreshold = parseInt(v.lowStockThreshold, 10);
+      if (v.weight) variantPayload.weight = parseInt(v.weight, 10);
+      if (v.barcode) variantPayload.barcode = v.barcode;
+      if (v.attributes.length > 0) {
+        variantPayload.attributes = v.attributes
+          .filter((a) => a.attributeName && a.attributeValue)
+          .map((a, ai) => ({
+            attributeName: a.attributeName,
+            attributeValue: a.attributeValue,
+            sortOrder: ai,
+          }));
+      }
+      return variantPayload;
+    };
+
+    if (variantMode === "options") {
+      // The product keeps the base price; variants inherit it unless a
+      // row was given its own price.
+      if (basePrice) payload.price = parseInt(basePrice, 10);
+      if (baseCompareAt) payload.compareAtPrice = parseInt(baseCompareAt, 10);
+      payload.variants = orderedCombos().map(({ key, color, size }, i) => {
+        const variantPayload = rowToPayload(optGrid[key] as VariantRow, i);
+        const attrs: Record<string, any>[] = [];
+        if (color) attrs.push({ attributeName: "Color", attributeValue: color, sortOrder: 0 });
+        if (size) attrs.push({ attributeName: "Size", attributeValue: size, sortOrder: attrs.length });
+        if (attrs.length > 0) variantPayload.attributes = attrs;
         return variantPayload;
       });
+    } else if (useVariants && variants.length > 0) {
+      payload.variants = variants.map((v, i) => rowToPayload(v, i));
     } else {
       const firstVariant = variants[0];
       if (firstVariant) {
@@ -378,17 +611,23 @@ export function ProductForm({ product }: ProductFormProps) {
       <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
         <div className="flex items-start justify-between">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Product Variants</h3>
+            <h3 className="text-sm font-bold text-slate-900">Pricing & Variants</h3>
             <p className="text-xs text-slate-500 mt-1">
-              Add variants for different options (size, color, etc.). If none added, a default variant is created automatically.
+              {variantMode === "options"
+                ? "Pick the colors and sizes — every combination is created for you at the base price. Change a row only when that variant differs."
+                : variantMode === "legacy"
+                  ? "This product uses custom attributes, so its variants are edited row by row."
+                  : "Set one price for a simple product, or add sizes and colors to sell it as variants."}
             </p>
           </div>
-          <Button type="button" variant="default" size="sm" onClick={addVariant}>
-            + Add Variant
-          </Button>
+          {variantMode === "legacy" && (
+            <Button type="button" variant="default" size="sm" onClick={addVariant}>
+              + Add Variant
+            </Button>
+          )}
         </div>
 
-        {!useVariants && (
+        {variantMode === "simple" && (
           <div className="space-y-4">
             <p className="text-xs text-slate-500">
               No variants. Price and stock below create a default variant automatically.
@@ -505,10 +744,22 @@ export function ProductForm({ product }: ProductFormProps) {
                 placeholder="200"
               />
             </div>
+            <div className="border-t border-slate-200 pt-4">
+              <button
+                type="button"
+                onClick={startOptionsMode}
+                className="inline-flex h-9 items-center rounded-md bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-800"
+              >
+                + Add sizes / colors
+              </button>
+              <p className="mt-2 text-xs text-slate-500">
+                For clothing: pick sizes and colors and every combination is generated at one price.
+              </p>
+            </div>
           </div>
         )}
 
-        {useVariants && variants.map((variant, vi) => (
+        {variantMode === "legacy" && variants.map((variant, vi) => (
           <div key={vi} className="rounded-md border border-slate-200 bg-slate-50/50 p-4 space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide">
@@ -656,6 +907,164 @@ export function ProductForm({ product }: ProductFormProps) {
             </div>
           </div>
         ))}
+
+        {variantMode === "options" && (
+          <div className="space-y-6">
+            {/* Base price */}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField
+                label="Price (Rs) * — same for every variant"
+                name="basePrice"
+                type="number"
+                value={basePrice}
+                onChange={(e) => handleBasePrice(e.target.value)}
+                placeholder="2999"
+                hint="New variants start at this price. A variant row only needs editing if its price differs."
+              />
+              <FormField
+                label="Compare At Price (Rs)"
+                name="baseCompareAt"
+                type="number"
+                value={baseCompareAt}
+                onChange={(e) => handleBaseCompareAt(e.target.value)}
+                placeholder="3499"
+              />
+            </div>
+
+            {/* Color axis */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-slate-700">Colors</label>
+              <div className="flex flex-wrap items-center gap-2">
+                {optColors.map((color) => (
+                  <span key={color} className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 py-1 pl-3 pr-2 text-xs font-medium text-white">
+                    {color}
+                    <button type="button" onClick={() => toggleAxisValue("color", color)} className="text-white/70 hover:text-white" aria-label={`Remove color ${color}`}>✕</button>
+                  </span>
+                ))}
+                <input
+                  value={customColor}
+                  onChange={(e) => setCustomColor(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      toggleAxisValue("color", customColor);
+                      setCustomColor("");
+                    }
+                  }}
+                  placeholder="Type a color + Enter (e.g. Black)"
+                  className="h-8 w-56 rounded-md border border-slate-200 bg-white px-2.5 text-xs placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
+                />
+              </div>
+            </div>
+
+            {/* Size axis */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-slate-700">Sizes</label>
+              <div className="flex flex-wrap items-center gap-2">
+                {SIZE_PRESETS.map((size) => {
+                  const active = optSizes.includes(size);
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => toggleAxisValue("size", size)}
+                      className={`h-8 min-w-10 rounded-md px-2.5 text-xs font-medium transition-colors ${active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
+                {optSizes.filter((size) => !SIZE_PRESETS.includes(size)).map((size) => (
+                  <span key={size} className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 py-1 pl-3 pr-2 text-xs font-medium text-white">
+                    {size}
+                    <button type="button" onClick={() => toggleAxisValue("size", size)} className="text-white/70 hover:text-white" aria-label={`Remove size ${size}`}>✕</button>
+                  </span>
+                ))}
+                <input
+                  value={customSize}
+                  onChange={(e) => setCustomSize(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      toggleAxisValue("size", customSize);
+                      setCustomSize("");
+                    }
+                  }}
+                  placeholder="Custom size + Enter"
+                  className="h-8 w-44 rounded-md border border-slate-200 bg-white px-2.5 text-xs placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
+                />
+              </div>
+            </div>
+
+            {/* Bulk apply */}
+            {orderedCombos().length > 0 && (
+              <div className="flex flex-wrap items-end gap-2 border-y border-slate-200 py-3">
+                <span className="pb-2 text-xs font-medium text-slate-500">Apply to all variants:</span>
+                <input value={bulkPrice} onChange={(e) => setBulkPrice(e.target.value)} type="number" placeholder="Price" className="h-9 w-24 rounded-md border border-slate-200 px-2.5 text-sm" />
+                <input value={bulkCompareAt} onChange={(e) => setBulkCompareAt(e.target.value)} type="number" placeholder="Compare at" className="h-9 w-28 rounded-md border border-slate-200 px-2.5 text-sm" />
+                <input value={bulkStock} onChange={(e) => setBulkStock(e.target.value)} type="number" placeholder="Stock" className="h-9 w-24 rounded-md border border-slate-200 px-2.5 text-sm" />
+                <button type="button" onClick={applyBulk} className="h-9 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                  Apply
+                </button>
+              </div>
+            )}
+
+            {/* Combination grid */}
+            {orderedCombos().length === 0 ? (
+              <p className="py-4 text-center text-sm text-slate-400">
+                Pick at least one color or size above — the variant combinations will appear here.
+              </p>
+            ) : (
+              <div>
+                <div className="grid grid-cols-[1fr_110px_110px_90px_170px_56px] gap-2 border-b border-slate-200 pb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  <span>Variant</span>
+                  <span>Price (Rs)</span>
+                  <span>Compare at</span>
+                  <span>Stock</span>
+                  <span>SKU</span>
+                  <span></span>
+                </div>
+                {orderedCombos().map(({ key, color, size }) => {
+                  const row = optGrid[key] as VariantRow;
+                  const label = [color, size].filter(Boolean).join(" · ");
+                  const expanded = expandedCombo === key;
+                  return (
+                    <div key={key} className="border-b border-slate-100">
+                      <div className="grid grid-cols-[1fr_110px_110px_90px_170px_56px] items-center gap-2 py-2">
+                        <span className="truncate text-sm font-medium text-slate-800" title={label}>{label}</span>
+                        <input type="number" value={row.price} onChange={(e) => updateGridRow(key, "price", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-sm" />
+                        <input type="number" value={row.compareAtPrice} onChange={(e) => updateGridRow(key, "compareAtPrice", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-sm" />
+                        <input type="number" value={row.stockQuantity} onChange={(e) => updateGridRow(key, "stockQuantity", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-sm" />
+                        <input value={row.sku} onChange={(e) => updateGridRow(key, "sku", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-sm" />
+                        <span className="flex items-center justify-end gap-1">
+                          <button type="button" onClick={() => setExpandedCombo(expanded ? null : key)} className="px-1 text-xs font-medium text-slate-500 hover:text-slate-800">
+                            {expanded ? "Less" : "More"}
+                          </button>
+                          <button type="button" onClick={() => removeCombo(key)} className="px-1 text-rose-500 hover:text-rose-700" aria-label={`Remove variant ${label}`}>✕</button>
+                        </span>
+                      </div>
+                      {expanded && (
+                        <div className="grid gap-3 pb-3 sm:grid-cols-4">
+                          <FormField label="Cost Price" name={`opt-cost-${key}`} type="number" value={row.costPrice} onChange={(e) => updateGridRow(key, "costPrice", e.target.value)} placeholder="1500" />
+                          <FormField label="Weight (g)" name={`opt-weight-${key}`} type="number" value={row.weight} onChange={(e) => updateGridRow(key, "weight", e.target.value)} placeholder="200" />
+                          <FormField label="Barcode" name={`opt-barcode-${key}`} value={row.barcode} onChange={(e) => updateGridRow(key, "barcode", e.target.value)} placeholder="123456789" />
+                          <FormField label="Low Stock Threshold" name={`opt-threshold-${key}`} type="number" value={row.lowStockThreshold} onChange={(e) => updateGridRow(key, "lowStockThreshold", e.target.value)} placeholder="5" />
+                          <label className="flex items-center gap-2 text-sm text-slate-700">
+                            <input type="checkbox" checked={row.allowBackorder} onChange={(e) => updateGridRow(key, "allowBackorder", e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
+                            Allow backorder
+                          </label>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                <p className="pt-3 text-xs text-slate-500">
+                  {orderedCombos().length} variants · Total stock {orderedCombos().reduce((sum, { key }) => sum + (parseInt(optGrid[key]?.stockQuantity || "0", 10) || 0), 0)}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Settings */}
