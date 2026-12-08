@@ -69,6 +69,12 @@ export class CreateAdminOrderDto {
   @IsString()
   couponCode?: string;
 
+  @ApiPropertyOptional({ example: 0, description: 'Manual order-level discount in Rs (in addition to any coupon)' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  manualDiscount?: number;
+
   @ApiPropertyOptional({ example: 0 })
   @IsOptional()
   @IsNumber()

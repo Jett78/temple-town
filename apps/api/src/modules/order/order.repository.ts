@@ -84,12 +84,14 @@ export class OrderRepository {
   async createOrderItem(
     data: {
       orderId: string;
-      variantId: string;
+      variantId: string | null;
       productName: string;
       variantName?: string;
       quantity: number;
       unitPrice: number;
       totalAmount: number;
+      subtotal?: number;
+      discountAmount?: number;
       sku?: string | null;
       imageKey?: string | null;
       attributes?: { attributeName: string; attributeValue: string }[] | null;
@@ -106,7 +108,8 @@ export class OrderRepository {
         variantName: data.variantName,
         quantity: data.quantity,
         unitPrice: data.unitPrice,
-        subtotal: data.totalAmount,
+        subtotal: data.subtotal ?? data.totalAmount,
+        discountAmount: data.discountAmount ?? 0,
         totalAmount: data.totalAmount,
         sku: data.sku,
         imageKey: data.imageKey,
@@ -115,6 +118,48 @@ export class OrderRepository {
       .returning();
 
     return item;
+  }
+
+  /**
+   * Order-history lookup for a phone number, used by the dashboard create
+   * form: past-order counts plus the most recent order's details. Matching
+   * is on the last 10 digits so +977 / 0 prefixes and spacing don't matter.
+   */
+  async findCustomerByPhone(phone: string) {
+    const digits = phone.replace(/\D/g, '');
+    const last10 = digits.slice(-10);
+    if (last10.length < 7) return null;
+
+    const rows = await this.db
+      .select()
+      .from(schema.orders)
+      .where(
+        sql`right(regexp_replace(coalesce(${schema.orders.customerPhone}, ''), '[^0-9]', '', 'g'), 10) = ${last10}`,
+      )
+      .orderBy(desc(schema.orders.createdAt));
+
+    if (rows.length === 0) return null;
+
+    const delivered = rows.filter((o) => o.status === 'delivered').length;
+    const cancelled = rows.filter((o) => o.status === 'cancelled').length;
+    const latest = rows[0];
+    const earliest = rows[rows.length - 1];
+
+    return {
+      found: true,
+      phone: latest.customerPhone,
+      name: latest.customerName,
+      email: latest.customerEmail,
+      shippingAddress: latest.shippingAddress,
+      district: latest.district,
+      landmark: latest.landmark,
+      totalOrders: rows.length,
+      deliveredOrders: delivered,
+      cancelledOrders: cancelled,
+      successRate: Math.round((delivered / rows.length) * 100),
+      customerSince: earliest.createdAt,
+      lastOrderAt: latest.createdAt,
+    };
   }
 
   async findOrderById(id: string) {

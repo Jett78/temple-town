@@ -24,7 +24,7 @@ export class OrderService {
   ) {}
 
   async createOrderFromCart(userId: string, dto: {
-    items: { variantId: string; quantity: number; priceAtAdd: number }[];
+    items: { variantId?: string; quantity: number; priceAtAdd: number; customName?: string; discountType?: string; discountValue?: number }[];
     paymentMethod: string;
     customerName: string;
     customerEmail: string;
@@ -34,6 +34,7 @@ export class OrderService {
     landmark?: string;
     notes?: string;
     couponCode?: string;
+    manualDiscount?: number;
     deliveryCharge?: number;
     courierProvider?: string;
     estimatedDeliveryDays?: number;
@@ -55,9 +56,10 @@ export class OrderService {
         const trx = tx as unknown as NodePgDatabase<typeof schema>;
 
         // Validate stock for all items using variant repository
-        const orderItems: { 
-          variantId: string; 
-          productName: string; 
+        const orderItems: {
+          variantId: string | null;
+          discountAmount: number;
+          productName: string;
           quantity: number; 
           unitPrice: number; 
           productId: string; 
@@ -70,6 +72,39 @@ export class OrderService {
         }[] = [];
 
         for (const item of dto.items) {
+          const lineGross = item.priceAtAdd * item.quantity;
+          const lineDiscount =
+            item.discountType === 'percent'
+              ? Math.floor((lineGross * Math.min(item.discountValue || 0, 100)) / 100)
+              : Math.min(item.discountValue || 0, lineGross);
+
+          if (item.customName && item.customName.trim()) {
+            // Custom (non-catalog) items are a dashboard-only capability:
+            // no variant, no stock movement, name taken as given.
+            if (dto.source !== 'dashboard') {
+              throw new BadRequestException('Custom items are only available for dashboard orders');
+            }
+            orderItems.push({
+              variantId: null,
+              discountAmount: lineDiscount,
+              productName: item.customName.trim(),
+              quantity: item.quantity,
+              unitPrice: item.priceAtAdd,
+              productId: '',
+              categoryId: null,
+              brandId: null,
+              sku: null,
+              imageKey: null,
+              variantName: '',
+              attributes: [],
+            });
+            continue;
+          }
+
+          if (!item.variantId) {
+            throw new BadRequestException('Each item needs a variantId or a customName');
+          }
+
           const variant = await this.variantRepository.findVariantById(item.variantId, trx);
           if (!variant) {
             throw new NotFoundException(`Variant "${item.variantId}" not found`);
@@ -92,6 +127,7 @@ export class OrderService {
 
           orderItems.push({
             variantId: item.variantId,
+            discountAmount: lineDiscount,
             productName: product?.name || 'Unknown Product',
             quantity: item.quantity,
             unitPrice: item.priceAtAdd,
@@ -198,6 +234,16 @@ export class OrderService {
           couponRecord = coupon;
         }
 
+        // Per-item discounts and the manual order-level discount stack on
+        // top of any coupon discount; the manual discount is capped so the
+        // total can never go below the delivery charge.
+        const itemDiscountTotal = orderItems.reduce((sum, item) => sum + item.discountAmount, 0);
+        const manualDiscount = Math.max(
+          0,
+          Math.min(dto.manualDiscount || 0, subtotal - discountAmount - itemDiscountTotal),
+        );
+        discountAmount += itemDiscountTotal + manualDiscount;
+
         // Calculate delivery charge
         const deliveryCharge = dto.deliveryCharge || 0;
         const isFreeShipping = dto.couponCode && couponRecord?.type === 'free_shipping';
@@ -248,7 +294,7 @@ export class OrderService {
         for (const item of orderItems) {
           await this.orderRepository.createOrderItem({
             orderId: order.id,
-            variantId: item.variantId,
+            variantId: item.variantId as string,
             productName: item.productName,
             variantName: item.variantName,
             sku: item.sku,
@@ -256,18 +302,22 @@ export class OrderService {
             attributes: item.attributes,
             quantity: item.quantity,
             unitPrice: item.unitPrice,
-            totalAmount: item.unitPrice * item.quantity,
+            subtotal: item.unitPrice * item.quantity,
+            discountAmount: item.discountAmount,
+            totalAmount: item.unitPrice * item.quantity - item.discountAmount,
           }, trx);
 
-          // Decrement stock
-          await this.variantRepository.adjustStock(
-            item.variantId,
-            -item.quantity,
-            orderId,
-            `Order ${orderId}`,
-            undefined,
-            trx,
-          );
+          // Decrement stock (custom items have no variant to decrement)
+          if (item.variantId) {
+            await this.variantRepository.adjustStock(
+              item.variantId,
+              -item.quantity,
+              orderId,
+              `Order ${orderId}`,
+              undefined,
+              trx,
+            );
+          }
         }
 
         // Return order with items
@@ -281,6 +331,15 @@ export class OrderService {
       this.logger.error(`Failed to create order: ${error.message}`, error.stack);
       throw error;
     }
+  }
+
+  /** Dashboard create-form helper: past-order history for a phone number. */
+  async getCustomerLookup(phone: string) {
+    if (!phone || phone.replace(/\D/g, '').length < 7) {
+      return { found: false };
+    }
+    const result = await this.orderRepository.findCustomerByPhone(phone);
+    return result ?? { found: false };
   }
 
   async getOrderById(id: string) {

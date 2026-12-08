@@ -146,6 +146,19 @@ export class OrderController {
     };
   }
 
+  @Get('customer-lookup')
+  @RequirePermissions('order.manage')
+  @ApiOperation({ summary: 'Look up a customer by phone (dashboard create form)' })
+  async customerLookup(@Query('phone') phone: string) {
+    const result = await this.orderService.getCustomerLookup(phone || '');
+    return {
+      success: true,
+      statusCode: 200,
+      message: 'Customer lookup completed',
+      data: result,
+    };
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a single order by ID' })
   @ApiOkResponse({ type: OrderResponse })

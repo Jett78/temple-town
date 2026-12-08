@@ -3,10 +3,26 @@ import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateOrderItemDto {
-  @ApiProperty({ description: 'Product variant ID', example: 'a1b2c3d4-0000-0000-0000-000000000001' })
+  @ApiPropertyOptional({ description: 'Product variant ID (omit for a custom item)', example: 'a1b2c3d4-0000-0000-0000-000000000001' })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  variantId: string;
+  variantId?: string;
+
+  @ApiPropertyOptional({ description: 'Custom (non-catalog) item name — dashboard orders only', example: 'Gift wrapping' })
+  @IsOptional()
+  @IsString()
+  customName?: string;
+
+  @ApiPropertyOptional({ description: 'Per-item discount type', enum: ['flat', 'percent'] })
+  @IsOptional()
+  @IsIn(['flat', 'percent'])
+  discountType?: string;
+
+  @ApiPropertyOptional({ description: 'Per-item discount value (Rs for flat, % for percent)', example: 100 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  discountValue?: number;
 
   @ApiProperty({ description: 'Quantity to order', example: 2, minimum: 1 })
   @IsNumber()
