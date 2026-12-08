@@ -386,6 +386,212 @@ export class OrderService {
     return this.orderRepository.findAllOrders(page, limit, filters);
   }
 
+
+  /**
+   * Dashboard order edit: replaces the order's items, reconciles variant
+   * stock by delta, and recomputes totals. Any coupon/manual discount the
+   * order already carries is preserved as a fixed amount (it cannot be
+   * re-derived — the coupon may have expired or hit its usage limit since);
+   * per-item discounts are recomputed from the submitted lines.
+   */
+  async updateAdminOrder(id: string, dto: {
+    items: { variantId?: string; quantity: number; priceAtAdd: number; customName?: string; discountType?: string; discountValue?: number }[];
+    paymentMethod: string;
+    paymentStatus?: string;
+    customerName: string;
+    customerEmail?: string;
+    customerPhone?: string;
+    shippingAddress: string;
+    landmark?: string;
+    notes?: string;
+    deliveryCharge?: number;
+    district?: string;
+  }) {
+    const existing = await this.orderRepository.findOrderById(id);
+    if (!existing) {
+      throw new NotFoundException(`Order with id "${id}" not found`);
+    }
+    if (existing.status === 'cancelled') {
+      throw new BadRequestException('Cancelled orders cannot be edited');
+    }
+    if (!dto.items || dto.items.length === 0) {
+      throw new BadRequestException('An order needs at least one item');
+    }
+
+    // Payment status goes through the guarded updater first, so a gateway
+    // restriction aborts the edit before anything else changes.
+    if (dto.paymentStatus) {
+      const target = dto.paymentStatus === 'paid' ? 'completed' : 'pending';
+      if (target !== existing.paymentStatus) {
+        await this.updatePaymentStatus(id, dto.paymentStatus);
+      }
+    }
+
+    await this.db.transaction(async (tx) => {
+      const trx = tx as unknown as NodePgDatabase<typeof schema>;
+
+      const oldItems = await this.orderRepository.findOrderItems(existing.id, trx);
+      const oldQtyByVariant = new Map<string, number>();
+      let oldItemDiscountTotal = 0;
+      for (const item of oldItems) {
+        oldItemDiscountTotal += Number((item as any).discountAmount || 0);
+        if (item.variantId) {
+          oldQtyByVariant.set(item.variantId, (oldQtyByVariant.get(item.variantId) || 0) + item.quantity);
+        }
+      }
+
+      // Build the replacement lines (same rules as order creation).
+      const newItems: {
+        variantId: string | null;
+        discountAmount: number;
+        productName: string;
+        quantity: number;
+        unitPrice: number;
+        sku: string | null;
+        imageKey: string | null;
+        variantName: string;
+        attributes: { attributeName: string; attributeValue: string }[];
+      }[] = [];
+
+      for (const item of dto.items) {
+        const lineGross = item.priceAtAdd * item.quantity;
+        const lineDiscount =
+          item.discountType === 'percent'
+            ? Math.floor((lineGross * Math.min(item.discountValue || 0, 100)) / 100)
+            : Math.min(item.discountValue || 0, lineGross);
+
+        if (item.customName && item.customName.trim()) {
+          newItems.push({
+            variantId: null,
+            discountAmount: lineDiscount,
+            productName: item.customName.trim(),
+            quantity: item.quantity,
+            unitPrice: item.priceAtAdd,
+            sku: null,
+            imageKey: null,
+            variantName: '',
+            attributes: [],
+          });
+          continue;
+        }
+
+        if (!item.variantId) {
+          throw new BadRequestException('Each item needs a variantId or a customName');
+        }
+
+        const variant = await this.variantRepository.findVariantById(item.variantId, trx);
+        if (!variant) {
+          throw new NotFoundException(`Variant "${item.variantId}" not found`);
+        }
+
+        // Stock available to this order = shelf stock + what the order
+        // already holds for this variant.
+        const alreadyHeld = oldQtyByVariant.get(item.variantId) || 0;
+        const wantedTotal = newItems
+          .filter((l) => l.variantId === item.variantId)
+          .reduce((sum, l) => sum + l.quantity, 0) + item.quantity;
+        if (!variant.allowBackorder && variant.stockQuantity + alreadyHeld < wantedTotal) {
+          throw new BadRequestException(
+            `Insufficient stock for variant "${variant.sku || variant.id}". Available: ${variant.stockQuantity + alreadyHeld}`,
+          );
+        }
+
+        const product = await this.variantRepository.findProductByVariantId(item.variantId, trx);
+        const variantAttributes = variant.attributes || [];
+        const variantName = variantAttributes.length > 0
+          ? variantAttributes.map(a => `${a.attributeName}: ${a.attributeValue}`).join(', ')
+          : (variant.sku || `SKU-${item.variantId.slice(0, 8)}`);
+        const primaryImage = variant.images?.find(img => img.isPrimary) || variant.images?.[0];
+
+        newItems.push({
+          variantId: item.variantId,
+          discountAmount: lineDiscount,
+          productName: product?.name || 'Unknown Product',
+          quantity: item.quantity,
+          unitPrice: item.priceAtAdd,
+          sku: variant.sku || null,
+          imageKey: primaryImage?.imageKey || null,
+          variantName,
+          attributes: variantAttributes.map(a => ({
+            attributeName: a.attributeName,
+            attributeValue: a.attributeValue,
+          })),
+        });
+      }
+
+      // Reconcile stock per variant by delta.
+      const newQtyByVariant = new Map<string, number>();
+      for (const item of newItems) {
+        if (item.variantId) {
+          newQtyByVariant.set(item.variantId, (newQtyByVariant.get(item.variantId) || 0) + item.quantity);
+        }
+      }
+      const allVariants = new Set([...oldQtyByVariant.keys(), ...newQtyByVariant.keys()]);
+      for (const variantId of allVariants) {
+        const delta = (newQtyByVariant.get(variantId) || 0) - (oldQtyByVariant.get(variantId) || 0);
+        if (delta !== 0) {
+          await this.variantRepository.adjustStock(
+            variantId,
+            -delta,
+            existing.orderId,
+            `Order ${existing.orderId} edited`,
+            undefined,
+            trx,
+          );
+        }
+      }
+
+      // Totals: the order's existing coupon/manual discount is preserved as
+      // a fixed amount; item discounts come from the new lines.
+      const subtotal = newItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+      const itemDiscountTotal = newItems.reduce((sum, item) => sum + item.discountAmount, 0);
+      const preservedDiscount = Math.max(0, Number(existing.discountAmount || 0) - oldItemDiscountTotal);
+      const discountAmount = Math.min(subtotal, preservedDiscount + itemDiscountTotal);
+      const deliveryCharge = dto.deliveryCharge ?? Number(existing.deliveryCharge || 0);
+      const totalAmount = subtotal - discountAmount + deliveryCharge;
+
+      // Replace the item rows.
+      await trx.delete(schema.orderItems).where(eq(schema.orderItems.orderId, existing.id));
+      for (const item of newItems) {
+        await this.orderRepository.createOrderItem({
+          orderId: existing.id,
+          variantId: item.variantId as string,
+          productName: item.productName,
+          variantName: item.variantName,
+          sku: item.sku,
+          imageKey: item.imageKey,
+          attributes: item.attributes,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+          subtotal: item.unitPrice * item.quantity,
+          discountAmount: item.discountAmount,
+          totalAmount: item.unitPrice * item.quantity - item.discountAmount,
+        }, trx);
+      }
+
+      await trx
+        .update(schema.orders)
+        .set({
+          customerName: dto.customerName,
+          customerEmail: dto.customerEmail || null,
+          customerPhone: dto.customerPhone,
+          shippingAddress: dto.shippingAddress,
+          landmark: dto.landmark,
+          district: dto.district,
+          notes: dto.notes,
+          paymentMethod: dto.paymentMethod as 'cod' | 'khalti' | 'stripe' | 'cash',
+          deliveryCharge,
+          subtotal,
+          discountAmount,
+          totalAmount,
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.orders.id, existing.id));
+    });
+
+    return this.getOrderById(id);
+  }
+
   async updateOrderStatus(id: string, status: string) {
     const order = await this.orderRepository.findOrderById(id);
     if (!order) {

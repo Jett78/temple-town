@@ -57,7 +57,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-black/5 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
         color,
         className
       )}
@@ -155,23 +155,19 @@ export function SectionCard({
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-2xl border border-slate-200/80 bg-white",
+        "overflow-hidden rounded-2xl border border-zinc-200 bg-white",
         className
       )}
     >
-      <header className="flex items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/60 px-5 py-3.5">
+      <header className="flex items-center justify-between gap-3 border-b border-zinc-100 px-6 py-4">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primarymain/10 text-primarymain">
-            <Icon className="size-4" strokeWidth={2.5} />
-          </span>
-          <h3 className="truncate text-xs font-black uppercase tracking-[0.15em] text-slate-600">
-            {title}
-          </h3>
+          <Icon className="size-[18px] shrink-0 text-zinc-400" />
+          <h3 className="truncate text-[15px] font-semibold text-zinc-900">{title}</h3>
           {badge}
         </div>
         {action}
       </header>
-      <div className={cn("p-5", bodyClassName)}>{children}</div>
+      <div className={cn("p-6", bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -181,7 +177,6 @@ export function StatTile({
   label,
   value,
   sub,
-  dark = false,
   valueClassName,
 }: {
   icon: LucideIcon;
@@ -192,50 +187,22 @@ export function StatTile({
   valueClassName?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "relative overflow-hidden rounded-2xl border p-4 transition-colors",
-        dark ? "border-slate-900 bg-slate-900" : "border-slate-200/80 bg-white"
-      )}
-    >
-      {dark && (
-        <>
-          <div className="absolute -right-10 -top-12 size-36 rounded-full bg-primarymain/50 blur-3xl" />
-          <div className="absolute -bottom-14 -left-8 size-32 rounded-full bg-indigo-500/30 blur-3xl" />
-        </>
-      )}
-      <div className="relative flex items-start justify-between gap-3">
+    <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1.5">
+          <p className="text-xs font-medium text-zinc-500">{label}</p>
           <p
             className={cn(
-              "text-[10px] font-black uppercase tracking-[0.18em]",
-              dark ? "text-indigo-200/70" : "text-slate-400"
-            )}
-          >
-            {label}
-          </p>
-          <p
-            className={cn(
-              "break-words font-black tracking-tight",
-              dark ? "text-white" : "text-slate-900",
+              "break-words font-semibold tracking-tight text-zinc-900",
               valueClassName ?? "text-xl"
             )}
           >
             {value}
           </p>
-          {sub && (
-            <div className={cn("text-xs font-medium", dark ? "text-indigo-100/70" : "text-slate-500")}>
-              {sub}
-            </div>
-          )}
+          {sub && <div className="text-xs text-zinc-500">{sub}</div>}
         </div>
-        <span
-          className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-xl",
-            dark ? "bg-white/10 text-indigo-200" : "bg-primarymain/10 text-primarymain"
-          )}
-        >
-          <Icon className="size-4" strokeWidth={2.5} />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500">
+          <Icon className="size-4" />
         </span>
       </div>
     </div>
@@ -257,7 +224,7 @@ export function OrderProgress({ status }: { status: OrderStatus }) {
   return (
     <div className="space-y-4">
       {cancelled && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-600">
+        <div className="flex items-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
           <Ban className="size-4 shrink-0" />
           This order has been cancelled
         </div>
@@ -281,7 +248,7 @@ export function OrderProgress({ status }: { status: OrderStatus }) {
                   <span
                     className={cn(
                       "mt-[17px] h-0.5 min-w-4 flex-1 rounded-full",
-                      !cancelled && i <= currentIndex ? "bg-primarymain" : "bg-slate-200"
+                      !cancelled && i <= currentIndex ? "bg-zinc-900" : "bg-zinc-200"
                     )}
                   />
                 )}
@@ -289,26 +256,26 @@ export function OrderProgress({ status }: { status: OrderStatus }) {
                   <span
                     className={cn(
                       "relative flex size-9 items-center justify-center rounded-full border-2 transition-colors",
-                      state === "done" && "border-primarymain bg-primarymain text-white",
+                      state === "done" && "border-zinc-900 bg-zinc-900 text-white",
                       state === "current" &&
-                        "border-primarymain bg-white text-primarymain ring-4 ring-primarymain/15",
-                      state === "todo" && "border-slate-200 bg-white text-slate-300",
+                        "border-zinc-900 bg-white text-zinc-900 ring-4 ring-zinc-900/10",
+                      state === "todo" && "border-zinc-200 bg-white text-zinc-300",
                       state === "cancelled" && "border-red-200 bg-red-50 text-red-400"
                     )}
                   >
                     <StepIcon className="size-4" strokeWidth={2.5} />
                     {state === "current" && (
-                      <span className="absolute -right-0.5 -top-0.5 size-2.5 animate-pulse rounded-full bg-primarymain ring-2 ring-white" />
+                      <span className="absolute -right-0.5 -top-0.5 size-2.5 animate-pulse rounded-full bg-zinc-900 ring-2 ring-white" />
                     )}
                   </span>
                   <span
                     className={cn(
-                      "text-[10px] font-black uppercase tracking-wider",
+                      "text-[11px] font-medium",
                       state === "todo"
                         ? "text-slate-400"
                         : state === "cancelled"
                           ? "text-red-400"
-                          : "text-slate-800"
+                          : "text-zinc-800"
                     )}
                   >
                     {step.label}
@@ -325,111 +292,75 @@ export function OrderProgress({ status }: { status: OrderStatus }) {
 
 export function AddressField({ label, value }: { label: string; value?: string | null }) {
   return (
-    <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
-      <p className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">{label}</p>
-      <p className="mt-0.5 break-words text-sm font-semibold text-slate-800">{value || "N/A"}</p>
+    <div>
+      <p className="text-xs font-medium text-zinc-400">{label}</p>
+      <p className="mt-0.5 break-words text-sm font-medium text-zinc-800">{value || "N/A"}</p>
     </div>
   );
 }
 
 export function EmptyState({ message }: { message: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center">
-      <Package className="size-6 text-slate-300" />
-      <p className="text-xs font-medium text-slate-400">{message}</p>
+    <div className="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
+      <span className="flex size-11 items-center justify-center rounded-full bg-zinc-100">
+        <Package className="size-5 text-zinc-400" />
+      </span>
+      <p className="text-sm text-zinc-500">{message}</p>
     </div>
   );
 }
 
 export function OrderItemCard({ item }: { item: OrderItem }) {
   const productHref = item.product?.slug ? `/products/${item.product.slug}` : null;
+  const discount = Number((item as unknown as { discountAmount?: number }).discountAmount || 0);
 
   return (
-    <div className="group rounded-xl border border-slate-200 bg-white p-3 transition-colors hover:border-primarymain/40 sm:p-4">
-      <div className="flex gap-3.5 sm:gap-4">
-        <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:size-20">
-          {item.image ? (
-            <Image
-              src={item.image}
-              alt={item.productName}
-              fill
-              sizes="80px"
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-slate-300">
-              <Package className="size-7" />
-            </div>
-          )}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="min-w-0 space-y-0.5">
-            {productHref ? (
-              <Link
-                href={productHref}
-                target="_blank"
-                className="inline-flex items-center gap-1 text-sm font-bold text-slate-900 hover:text-primarymain"
-              >
-                <span className="truncate">{item.productName}</span>
-                <ExternalLink className="size-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-60" />
-              </Link>
-            ) : (
-              <p className="truncate text-sm font-bold text-slate-900">{item.productName}</p>
-            )}
-            {item.variantName && (
-              <p className="truncate text-xs font-medium text-slate-500">{item.variantName}</p>
-            )}
+    <div className="flex gap-4 py-4">
+      <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-zinc-100">
+        {item.image ? (
+          <Image src={item.image} alt={item.productName} fill sizes="56px" className="object-cover" />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-zinc-300">
+            <Package className="size-6" />
           </div>
-
-          {item.attributes && item.attributes.length > 0 && (
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {item.attributes.map((attr, idx) => (
-                <span
-                  key={`${attr.attributeName}-${idx}`}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-600"
-                >
-                  <span className="text-slate-400">{attr.attributeName}:</span>{" "}
-                  {attr.attributeValue}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {item.sku && (
-            <p className="mt-2 font-mono text-[11px] font-semibold text-slate-500">
-              SKU: {item.sku}
-            </p>
-          )}
-        </div>
+        )}
       </div>
 
-      {/* Price breakdown: unit price / quantity / line total */}
-      <div className="mt-3 grid grid-cols-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-        <div className="px-3 py-2.5">
-          <p className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">
-            Unit price
+      <div className="min-w-0 flex-1">
+        {productHref ? (
+          <Link
+            href={productHref}
+            target="_blank"
+            className="inline-flex max-w-full items-center gap-1 text-sm font-medium text-zinc-900 hover:underline"
+          >
+            <span className="truncate">{item.productName}</span>
+            <ExternalLink className="size-3 shrink-0 text-zinc-400" />
+          </Link>
+        ) : (
+          <p className="truncate text-sm font-medium text-zinc-900">{item.productName}</p>
+        )}
+        {(item.variantName || item.sku) && (
+          <p className="mt-0.5 truncate text-xs text-zinc-500">
+            {[item.variantName, item.sku ? `SKU ${item.sku}` : null].filter(Boolean).join(" · ")}
           </p>
-          <p className="mt-1 text-sm font-bold text-slate-800">
-            {formatCurrency(item.unitPrice)}
+        )}
+        {item.attributes && item.attributes.length > 0 && (
+          <p className="mt-0.5 truncate text-xs text-zinc-400">
+            {item.attributes.map((a) => `${a.attributeName}: ${a.attributeValue}`).join(" · ")}
           </p>
-        </div>
+        )}
+      </div>
 
-        <div className="border-x border-slate-200 bg-white px-3 py-2.5">
-          <p className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">
-            Quantity
+      <div className="shrink-0 text-right">
+        <p className="text-sm font-semibold text-zinc-900">{formatCurrency(item.totalAmount)}</p>
+        <p className="mt-0.5 text-xs text-zinc-500">
+          {formatCurrency(item.unitPrice)} × {item.quantity}
+        </p>
+        {discount > 0 && (
+          <p className="mt-0.5 text-xs font-medium text-emerald-600">
+            − {formatCurrency(discount)} discount
           </p>
-          <p className="mt-1 text-sm font-bold text-slate-800">{item.quantity}</p>
-        </div>
-
-        <div className="bg-primarymain/5 px-3 py-2.5">
-          <p className="text-[10px] font-black uppercase tracking-[0.12em] text-primarymain">
-            Line total
-          </p>
-          <p className="mt-1 text-sm font-black text-primarymain">
-            {formatCurrency(item.totalAmount)}
-          </p>
-        </div>
+        )}
       </div>
     </div>
   );

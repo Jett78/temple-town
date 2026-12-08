@@ -16,6 +16,7 @@ import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse } from '@nestj
 import { OrderService } from './order.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { CreateAdminOrderDto } from './dto/create-admin-order.dto';
+import { UpdateAdminOrderDto } from './dto/update-admin-order.dto';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { UpdatePaymentStatusDto } from './dto/update-payment-status.dto';
 import { GetOrdersQueryDto } from './dto/get-orders-query.dto';
@@ -181,6 +182,24 @@ export class OrderController {
       statusCode: 200,
       message: 'Order fetched successfully',
       data: order,
+    };
+  }
+
+
+  @Put(':id/admin-edit')
+  @RequirePermissions('order.update')
+  @ApiOperation({ summary: 'Edit an order from the dashboard (items, customer, payment)' })
+  @ApiOkResponse({ type: OrderResponse })
+  async updateAdminOrder(
+    @Param('id') id: string,
+    @Body() dto: UpdateAdminOrderDto,
+  ) {
+    const result = await this.orderService.updateAdminOrder(id, dto);
+    return {
+      success: true,
+      statusCode: 200,
+      message: 'Order updated successfully',
+      data: result,
     };
   }
 

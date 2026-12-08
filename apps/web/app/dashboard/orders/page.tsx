@@ -263,24 +263,6 @@ export default function AdminOrdersPage() {
     },
    
     {
-      key: "discountAmount",
-      label: "Discount",
-      render: (order) => (
-        <span className={`text-sm ${order.discountAmount > 0 ? "text-emerald-600 font-medium" : "text-gray-400"}`}>
-          {order.discountAmount > 0 ? `- Rs. ${order.discountAmount.toLocaleString()}` : "—"}
-        </span>
-      ),
-    },
-    {
-      key: "deliveryCharge",
-      label: "Delivery",
-      render: (order) => (
-        <span className={`text-sm ${order.deliveryCharge > 0 ? "text-gray-700 font-medium" : "text-emerald-600 font-medium"}`}>
-          {order.deliveryCharge > 0 ? `Rs. ${order.deliveryCharge.toLocaleString()}` : "Free"}
-        </span>
-      ),
-    },
-    {
       key: "total",
       label: "Total",
       render: (order) => (
@@ -332,7 +314,7 @@ export default function AdminOrdersPage() {
       className: "text-right",
       render: (order) => (
         <DataTableActions
-          editHref={`/dashboard/orders/${order.id}`}
+          editHref={`/dashboard/orders/${order.id}/edit`}
           deleteId={order.id}
           deleteEndpoint={API_ROUTES.ORDERS}
           deleteQueryKey="admin-orders"
@@ -519,6 +501,7 @@ export default function AdminOrdersPage() {
         isLoading={isLoading}
         skeletonRows={PAGE_SIZE}
         className="shadow-2xl shadow-slate-200/40"
+        onRowClick={(order) => router.push(`/dashboard/orders/${order.id}`)}
       />
 
       {/* Pagination */}

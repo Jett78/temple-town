@@ -25,6 +25,7 @@ interface DataTableProps<T> {
   isLoading?: boolean;
   skeletonRows?: number;
   className?: string;
+  onRowClick?: (row: T) => void;
 }
 
 export default function DataTable<T>({
@@ -33,6 +34,7 @@ export default function DataTable<T>({
   isLoading = false,
   skeletonRows = 7,
   className,
+  onRowClick,
 }: DataTableProps<T>) {
   if (isLoading) {
     return <TableSkeleton rows={skeletonRows} />;
@@ -74,7 +76,25 @@ export default function DataTable<T>({
           {data.map((row, rowIndex) => (
             <TableRow
               key={rowIndex}
-              className="group border-b border-slate-50 hover:bg-slate-50/50 transition-colors duration-200"
+              onClick={
+                onRowClick
+                  ? (e) => {
+                      // Clicks on checkboxes, buttons and links inside the
+                      // row keep their own behaviour.
+                      if (
+                        (e.target as HTMLElement).closest(
+                          'button, a, input, select, textarea, [role="checkbox"]'
+                        )
+                      ) {
+                        return;
+                      }
+                      onRowClick(row);
+                    }
+                  : undefined
+              }
+              className={`group border-b border-slate-50 hover:bg-slate-50/50 transition-colors duration-200 ${
+                onRowClick ? "cursor-pointer" : ""
+              }`}
             >
               {columns.map((col, colIndex) => (
                 <TableCell

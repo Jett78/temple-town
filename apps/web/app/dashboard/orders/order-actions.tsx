@@ -70,20 +70,20 @@ function StatusControl({
   return (
     <div
       className={cn(
-        "rounded-xl border p-3.5 transition-colors",
-        canShowDirty ? "border-amber-300 bg-amber-50/70" : "border-slate-200 bg-slate-50/60"
+        "rounded-xl p-3.5 transition-colors",
+        canShowDirty ? "bg-amber-50" : "bg-zinc-50"
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1.5">
           <label
             htmlFor={id}
-            className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-500"
+            className="text-xs font-medium text-zinc-500"
           >
             {label}
           </label>
           {restrictBadge && (
-            <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-slate-200/80 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-slate-500">
+            <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-zinc-200/80 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500">
               <Lock className="size-2.5 shrink-0" />
               <span className="truncate">{restrictBadge}</span>
             </span>
@@ -91,9 +91,9 @@ function StatusControl({
         </span>
         <span
           className={cn(
-            "inline-flex shrink-0 items-center gap-1 text-[10px] font-black uppercase tracking-wider",
+            "inline-flex shrink-0 items-center gap-1 text-[11px] font-medium",
             blockedReason
-              ? "text-slate-500"
+              ? "text-zinc-500"
               : canShowDirty
                 ? "text-amber-600"
                 : "text-emerald-600"
@@ -116,7 +116,7 @@ function StatusControl({
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
-          className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800 transition-colors focus:border-primarymain focus:ring-2 focus:ring-primarymain/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-800 transition-colors focus:border-zinc-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>
@@ -130,10 +130,10 @@ function StatusControl({
           disabled={saveDisabled}
           onClick={onSave}
           className={cn(
-            "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primarymain/40",
+            "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-4 text-sm font-medium transition-colors focus-visible:outline-none",
             canShowDirty
-              ? "bg-primarymain text-white hover:bg-primarymain/90"
-              : "cursor-not-allowed bg-slate-200 text-slate-400"
+              ? "bg-zinc-900 text-white hover:bg-zinc-800"
+              : "cursor-not-allowed bg-zinc-200/70 text-zinc-400"
           )}
           title={
             blockedReason
@@ -149,12 +149,12 @@ function StatusControl({
 
       <p
         className={cn(
-          "mt-2 flex items-start gap-1.5 text-[11px] font-bold leading-relaxed",
+          "mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed",
           blockedReason
             ? "text-rose-500"
             : canShowDirty
               ? "text-amber-600"
-              : "text-slate-400"
+              : "text-zinc-400"
         )}
       >
         {blockedReason ? (
@@ -166,7 +166,7 @@ function StatusControl({
           <>
             {fromLabel}
             <ArrowRight className="mt-0.5 size-3 shrink-0" />
-            <span className="font-black">{toLabel}</span>
+            <span className="font-semibold">{toLabel}</span>
           </>
         ) : (
           hint
@@ -326,23 +326,19 @@ export default function OrderActions({
     !!courierProvider || !!courierConsignmentId || !!courierTrackingUrl;
 
   return (
-    <section className="animate-in fade-in-0 slide-in-from-bottom-2 duration-500 delay-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      <header className="flex items-center justify-between gap-3 border-b border-primarymain/10 bg-gradient-to-r from-primarymain/10 via-primarymain/5 to-transparent px-5 py-3.5">
+    <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+      <header className="flex items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primarymain text-white">
-            <SlidersHorizontal className="size-4" strokeWidth={2.5} />
-          </span>
-          <h3 className="text-xs font-black uppercase tracking-[0.15em] text-slate-700">
-            Manage Order
-          </h3>
+          <SlidersHorizontal className="size-[18px] shrink-0 text-zinc-400" />
+          <h3 className="text-[15px] font-semibold text-zinc-900">Manage order</h3>
         </div>
 
         {readOnly ? (
-          <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-500">
+          <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-500">
             Read only
           </span>
         ) : anyDirty ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-700">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
             <CircleAlert className="size-3" />
             Unsaved
           </span>
@@ -352,15 +348,15 @@ export default function OrderActions({
       <div className="space-y-4 p-5">
         {/* Courier block */}
         {(hasCourierInfo || canSendToCourier || (canUpdate && courierConsignmentId)) && (
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+          <div className="rounded-xl bg-zinc-50 p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.15em] text-slate-500">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-500">
                 <Truck className="size-3" />
                 Courier
               </span>
               <span
                 className={cn(
-                  "rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider",
+                  "rounded-full px-2 py-0.5 text-[11px] font-medium",
                   courierConsignmentId
                     ? "bg-emerald-100 text-emerald-700"
                     : courierProvider
@@ -379,12 +375,12 @@ export default function OrderActions({
             {(courierConsignmentId || courierProvider || courierTrackingUrl) && (
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                 {courierConsignmentId ? (
-                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-emerald-100/70 px-2.5 py-1 text-[11px] font-medium text-emerald-800">
                     <CheckCircle2 className="size-3 shrink-0" />
                     <span className="truncate">{courierConsignmentId}</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-600">
                     <Truck className="size-3" />
                     {courierProvider}
                   </span>
@@ -395,7 +391,7 @@ export default function OrderActions({
                     href={courierTrackingUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-bold text-blue-700 transition-colors hover:border-blue-300 hover:text-blue-800"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[11px] font-medium text-blue-700 transition-colors hover:text-blue-800"
                   >
                     Track
                     <ArrowRight className="size-3" />
@@ -411,7 +407,7 @@ export default function OrderActions({
                     type="button"
                     disabled={sendToCourierMutation.isPending}
                     onClick={() => sendToCourierMutation.mutate()}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primarymain px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-primarymain/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primarymain/40 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {sendToCourierMutation.isPending ? (
                       <Loader2 className="size-4 animate-spin" />
@@ -427,7 +423,7 @@ export default function OrderActions({
                     type="button"
                     disabled={syncCourierMutation.isPending}
                     onClick={() => syncCourierMutation.mutate()}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-primarymain/30 bg-primarymain/5 px-4 py-2.5 text-sm font-bold text-primarymain transition-colors hover:bg-primarymain/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primarymain/40 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {syncCourierMutation.isPending ? (
                       <Loader2 className="size-4 animate-spin" />

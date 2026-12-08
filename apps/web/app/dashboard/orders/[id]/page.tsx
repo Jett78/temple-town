@@ -1,21 +1,19 @@
 import Link from "next/link";
 import {
   ArrowLeft,
-  Banknote,
-  CalendarDays,
   CreditCard,
   Hash,
   Landmark,
   Mail,
   MapPin,
   Package,
+  Pencil,
   Phone,
   StickyNote,
   Timer,
   Truck,
   User,
 } from "lucide-react";
-import BreadCrumbs from "@/components/ui/bread-crumbs";
 import NoData from "@/components/no-data";
 import { getOrderByIdServer } from "@/actions/order-action";
 import OrderActions from "../order-actions";
@@ -25,13 +23,10 @@ import {
   PAYMENT_STATUS_OPTIONS,
   StatusBadge,
   SectionCard,
-  StatTile,
   OrderProgress,
   EmptyState,
   formatCurrency,
   formatDate,
-  formatShortDate,
-  formatTime,
   paymentMethodLabel,
   parseShippingAddress,
   AddressField,
@@ -52,6 +47,12 @@ function getInitials(name?: string | null) {
     .toUpperCase();
 }
 
+const SOURCE_BADGES: Record<string, { label: string; classes: string }> = {
+  dashboard: { label: "Dashboard", classes: "bg-emerald-100/70 text-emerald-800" },
+  pos: { label: "POS", classes: "bg-violet-100 text-violet-700" },
+  web: { label: "Website", classes: "bg-zinc-100 text-zinc-600" },
+};
+
 export default async function OrderDetailPage({
   params,
 }: {
@@ -62,11 +63,8 @@ export default async function OrderDetailPage({
 
   if (!order) {
     return (
-      <div className="space-y-6">
-        <div className="mb-8 flex flex-wrap justify-between gap-x-8 gap-y-6">
-          <h2 className="text-lg font-black tracking-tight text-primarymain">Order Details</h2>
-          <BreadCrumbs path="orders" page="Details" />
-        </div>
+      <div className="mx-auto max-w-6xl space-y-6 pb-10">
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-900">Order details</h1>
         <NoData title="Order" />
       </div>
     );
@@ -80,105 +78,75 @@ export default async function OrderDetailPage({
     !!order.billingAddress &&
     !!order.shippingAddress &&
     order.billingAddress.trim() !== order.shippingAddress.trim();
+  const sourceBadge = (SOURCE_BADGES[order.source || "web"] || SOURCE_BADGES.web) as { label: string; classes: string };
+  const canEdit = order.status !== "cancelled";
 
   return (
-    <div className="space-y-6 animate-in fade-in-0 duration-500">
+    <div className="mx-auto max-w-6xl space-y-6 pb-10">
       {/* Header */}
-      <header className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-          <div className="flex items-start gap-3">
+      <header className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
             <Link
               href="/dashboard/orders"
               aria-label="Back to orders"
-              className="group mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:border-primarymain/30 hover:text-primarymain"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:text-zinc-900"
             >
-              <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
+              <ArrowLeft className="h-4 w-4" />
             </Link>
             <div>
-              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-                <Link href="/dashboard/orders" className="transition-colors hover:text-primarymain">
-                  Orders
-                </Link>
-                <span>/</span>
-                <span className="text-slate-500">Details</span>
-              </div>
-              <h1 className="mt-1.5 flex flex-wrap items-center gap-2.5 text-2xl font-black tracking-tight text-slate-900">
-                Order
-                <span className="rounded-lg bg-slate-900 px-2.5 py-1 font-mono text-sm font-bold text-white">
-                  #{order.orderId.slice(-8)}
-                </span>
+              <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
+                Order #{order.orderId.slice(-8)}
               </h1>
-              <p className="mt-1.5 text-xs font-medium text-slate-500">
-                Placed on {formatDate(order.createdAt)}
+              <p className="text-sm text-zinc-500">
+                Placed on {formatDate(order.createdAt)} · {items.length} item
+                {items.length === 1 ? "" : "s"}
               </p>
             </div>
           </div>
 
-          <div className="hidden sm:block">
-            <BreadCrumbs path="orders" page="Details" />
+          <div className="flex items-center gap-2">
+            <DownloadInvoiceButton order={order} />
+            {canEdit && (
+              <Link
+                href={`/dashboard/orders/${order.id}/edit`}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-zinc-900 px-4 text-sm font-medium text-white transition-colors hover:bg-zinc-800"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                Edit order
+              </Link>
+            )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <StatusBadge value={order.status} options={ORDER_STATUS_OPTIONS} />
           <StatusBadge value={order.paymentStatus} options={PAYMENT_STATUS_OPTIONS} />
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${sourceBadge.classes}`}
+          >
+            <Package className="size-3" />
+            {sourceBadge.label}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600">
+            <CreditCard className="size-3" />
+            {paymentMethodLabel(order.paymentMethod)}
+          </span>
           {order.courierStatus && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-slate-500">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600">
               <Truck className="size-3" />
               {order.courierStatus}
             </span>
           )}
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-slate-500">
-            <CreditCard className="size-3" />
-            {paymentMethodLabel(order.paymentMethod)}
-          </span>
-          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-black uppercase tracking-wide ${
-            order.source === "pos" 
-              ? "border-purple-200 bg-purple-50 text-purple-700" 
-              : "border-blue-200 bg-blue-50 text-blue-700"
-          }`}>
-            <Package className="size-3" />
-            {order.source === "pos" ? "POS" : "WEB"}
-          </span>
-
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            <DownloadInvoiceButton order={order} />
-          </div>
         </div>
       </header>
-
-      {/* Key figures */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatTile
-          dark
-          icon={Banknote}
-          label="Order Total"
-          value={formatCurrency(order.totalAmount)}
-          sub={`${items.length} item${items.length === 1 ? "" : "s"} · ${totalUnits} unit${totalUnits === 1 ? "" : "s"}`}
-        />
-        <StatTile
-          icon={CreditCard}
-          label="Payment"
-          value={paymentMethodLabel(order.paymentMethod)}
-          valueClassName="text-lg"
-          sub={<StatusBadge value={order.paymentStatus} options={PAYMENT_STATUS_OPTIONS} />}
-        />
-        <StatTile
-          icon={CalendarDays}
-          label="Placed"
-          value={formatShortDate(order.createdAt)}
-          valueClassName="text-lg"
-          sub={`at ${formatTime(order.createdAt)}`}
-        />
-      </div>
 
       {/* Fulfillment progress */}
       <SectionCard
         icon={Truck}
-        title="Fulfillment Progress"
-        className="animate-in fade-in-0 slide-in-from-bottom-2 duration-500 delay-100"
+        title="Fulfillment progress"
         badge={
-          <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-500">
+          <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-500">
             {order.status}
           </span>
         }
@@ -187,14 +155,14 @@ export default async function OrderDetailPage({
       </SectionCard>
 
       {/* Main content */}
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid items-start gap-6 lg:grid-cols-3">
         {/* Left column */}
         <div className="space-y-6 lg:col-span-2">
           <SectionCard
             icon={Package}
-            title="Order Items"
+            title="Order items"
             badge={
-              <span className="rounded-full bg-primarymain/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-primarymain">
+              <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-500">
                 {items.length}
               </span>
             }
@@ -202,7 +170,7 @@ export default async function OrderDetailPage({
             {items.length === 0 ? (
               <EmptyState message="No items were added to this order." />
             ) : (
-              <div className="grid gap-3">
+              <div className="-my-4 divide-y divide-zinc-100">
                 {items.map((item) => (
                   <OrderItemCard key={item.id} item={item} />
                 ))}
@@ -210,144 +178,126 @@ export default async function OrderDetailPage({
             )}
           </SectionCard>
 
-          <SectionCard icon={Hash} title="Payment Summary">
-            <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between text-slate-600">
-                <span className="font-medium">Subtotal</span>
-                <span className="font-semibold text-slate-800">{formatCurrency(order.subtotal)}</span>
+          <SectionCard icon={Hash} title="Payment summary">
+            <div className="space-y-2.5 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-zinc-500">Subtotal</span>
+                <span className="font-medium text-zinc-800">{formatCurrency(order.subtotal)}</span>
               </div>
 
               {order.discountAmount > 0 && (
-                <div className="flex items-center justify-between text-slate-600">
-                  <span className="flex items-center gap-2 font-medium">
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-zinc-500">
                     Discount
                     {couponCode && (
-                      <span className="rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase text-emerald-700">
+                      <span className="rounded-md bg-emerald-100/70 px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase text-emerald-700">
                         {couponCode}
                       </span>
                     )}
                   </span>
-                  <span className="font-bold text-emerald-600">
-                    - {formatCurrency(order.discountAmount)}
+                  <span className="font-medium text-emerald-600">
+                    − {formatCurrency(order.discountAmount)}
                   </span>
                 </div>
               )}
 
               {order.taxAmount > 0 && (
-                <div className="flex items-center justify-between text-slate-600">
-                  <span className="font-medium">Tax</span>
-                  <span className="font-semibold text-slate-800">{formatCurrency(order.taxAmount)}</span>
+                <div className="flex items-center justify-between">
+                  <span className="text-zinc-500">Tax</span>
+                  <span className="font-medium text-zinc-800">{formatCurrency(order.taxAmount)}</span>
                 </div>
               )}
 
-              <div className="flex items-center justify-between text-slate-600">
-                <span className="font-medium">Delivery</span>
+              <div className="flex items-center justify-between">
+                <span className="text-zinc-500">Delivery</span>
                 <span
                   className={
                     order.deliveryCharge > 0
-                      ? "font-semibold text-slate-800"
-                      : "font-bold text-emerald-600"
+                      ? "font-medium text-zinc-800"
+                      : "font-medium text-emerald-600"
                   }
                 >
                   {order.deliveryCharge > 0 ? formatCurrency(order.deliveryCharge) : "Free"}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl bg-slate-900 px-4 py-3.5">
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-                  Total
-                </span>
-                <span className="text-lg font-black tracking-tight text-white">
+              <div className="flex items-baseline justify-between border-t border-zinc-100 pt-3">
+                <span className="font-medium text-zinc-900">Total</span>
+                <span className="text-lg font-semibold text-zinc-900">
                   {formatCurrency(order.totalAmount)}
                 </span>
               </div>
 
-              <div className="mt-1 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3">
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
-                    Paid via
-                  </p>
-                  <p className="mt-0.5 text-sm font-bold text-slate-800">
-                    {paymentMethodLabel(order.paymentMethod)}
-                  </p>
-                </div>
-                <div className="space-y-1 text-right">
-                  <StatusBadge value={order.paymentStatus} options={PAYMENT_STATUS_OPTIONS} />
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <p className="text-xs text-zinc-400">
+                  Paid via {paymentMethodLabel(order.paymentMethod)}
                   {order.transactionId && (
-                    <p className="font-mono text-[11px] text-slate-400">{order.transactionId}</p>
+                    <span className="ml-2 font-mono">{order.transactionId}</span>
                   )}
-                </div>
+                </p>
+                <StatusBadge value={order.paymentStatus} options={PAYMENT_STATUS_OPTIONS} />
               </div>
             </div>
           </SectionCard>
 
           <SectionCard icon={User} title="Customer">
             <div className="flex items-center gap-3.5">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primarymain to-indigo-700 text-base font-black text-white ring-4 ring-primarymain/10">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-sm font-semibold text-white">
                 {getInitials(order.customerName)}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-black text-slate-900">
+                <p className="truncate text-sm font-semibold text-zinc-900">
                   {order.customerName || "N/A"}
                 </p>
-                <p className="truncate text-xs font-medium text-slate-500">
+                <p className="truncate text-xs text-zinc-500">
                   {order.customerEmail || "No email provided"}
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 space-y-2">
-              {order.customerEmail ? (
-                <a
-                  href={`mailto:${order.customerEmail}`}
-                  className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-primarymain/30 hover:text-primarymain"
-                >
-                  <Mail className="size-4 shrink-0 text-slate-400" />
-                  <span className="truncate">{order.customerEmail}</span>
-                </a>
-              ) : (
-                <div className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-400">
-                  <Mail className="size-4 shrink-0" />
-                  No email provided
-                </div>
-              )}
-
-              {order.customerPhone ? (
-                <a
-                  href={`tel:${order.customerPhone}`}
-                  className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-primarymain/30 hover:text-primarymain"
-                >
-                  <Phone className="size-4 shrink-0 text-slate-400" />
-                  <span className="truncate">{order.customerPhone}</span>
-                </a>
-              ) : (
-                <div className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-400">
-                  <Phone className="size-4 shrink-0" />
-                  No phone provided
-                </div>
-              )}
+            <div className="mt-5 space-y-2.5">
+              <p className="flex items-center gap-2.5 text-sm text-zinc-600">
+                <Mail className="size-4 shrink-0 text-zinc-400" />
+                {order.customerEmail ? (
+                  <a href={`mailto:${order.customerEmail}`} className="truncate hover:text-zinc-900 hover:underline">
+                    {order.customerEmail}
+                  </a>
+                ) : (
+                  <span className="text-zinc-400">No email provided</span>
+                )}
+              </p>
+              <p className="flex items-center gap-2.5 text-sm text-zinc-600">
+                <Phone className="size-4 shrink-0 text-zinc-400" />
+                {order.customerPhone ? (
+                  <a href={`tel:${order.customerPhone}`} className="truncate hover:text-zinc-900 hover:underline">
+                    {order.customerPhone}
+                  </a>
+                ) : (
+                  <span className="text-zinc-400">No phone provided</span>
+                )}
+              </p>
             </div>
           </SectionCard>
 
-          <SectionCard icon={MapPin} title="Shipping Address">
+          <SectionCard icon={MapPin} title="Shipping address">
             {parsed || order.landmark ? (
-              <div className="space-y-3">
-                <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <AddressField label="Province" value={parsed?.province} />
                   <AddressField label="District" value={parsed?.district} />
-                  <AddressField label="Local Level" value={parsed?.localLevel} />
+                  <AddressField label="Local level" value={parsed?.localLevel} />
                   <AddressField label="Address" value={parsed?.address} />
                   <AddressField label="Landmark" value={order.landmark} />
                   {parsed?.country && <AddressField label="Country" value={parsed.country} />}
                 </div>
 
                 {hasBillingDiff && (
-                  <div className="rounded-xl border border-slate-100 bg-white px-3.5 py-2.5">
-                    <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">
+                  <div>
+                    <p className="flex items-center gap-1.5 text-xs font-medium text-zinc-400">
                       <Landmark className="size-3" />
-                      Billing Address
+                      Billing address
                     </p>
-                    <p className="mt-1 break-words text-sm font-medium text-slate-700">
+                    <p className="mt-1 break-words text-sm font-medium text-zinc-700">
                       {order.billingAddress}
                     </p>
                   </div>
@@ -360,35 +310,29 @@ export default async function OrderDetailPage({
         </div>
 
         {/* Right column */}
-        <div className="space-y-6 h-fit lg:sticky lg:top-6 lg:z-20">
-          <div >
-            <OrderActions
-              orderId={order.id}
-              initialStatus={order.status}
-              initialPaymentStatus={order.paymentStatus}
-              paymentMethod={order.paymentMethod}
-              courierProvider={order.courierProvider}
-              courierConsignmentId={order.courierConsignmentId}
-              courierTrackingUrl={order.courierTrackingUrl}
-              district={order.district}
-            />
-          </div>
+        <div className="space-y-6 lg:sticky lg:top-6">
+          <OrderActions
+            orderId={order.id}
+            initialStatus={order.status}
+            initialPaymentStatus={order.paymentStatus}
+            paymentMethod={order.paymentMethod}
+            courierProvider={order.courierProvider}
+            courierConsignmentId={order.courierConsignmentId}
+            courierTrackingUrl={order.courierTrackingUrl}
+            district={order.district}
+          />
 
-          {(order.courierProvider ||
-            order.courierConsignmentId ||
-            order.courierTrackingUrl) && (
+          {(order.courierProvider || order.courierConsignmentId || order.courierTrackingUrl) && (
             <SectionCard icon={Truck} title="Courier">
-              <div className="space-y-3">
-                <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <AddressField label="Provider" value={order.courierProvider} />
                   <AddressField label="Status" value={order.courierStatus} />
                 </div>
                 {order.courierConsignmentId && (
-                  <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
-                    <p className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">
-                      Consignment ID
-                    </p>
-                    <p className="mt-0.5 break-all font-mono text-sm font-bold text-slate-800">
+                  <div>
+                    <p className="text-xs font-medium text-zinc-400">Consignment ID</p>
+                    <p className="mt-0.5 break-all font-mono text-sm font-medium text-zinc-800">
                       {order.courierConsignmentId}
                     </p>
                   </div>
@@ -398,7 +342,7 @@ export default async function OrderDetailPage({
                     href={order.courierTrackingUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-primarymain/30 bg-primarymain/5 px-4 py-2.5 text-sm font-bold text-primarymain transition-colors hover:bg-primarymain/10"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 px-4 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
                   >
                     <Truck className="size-4" />
                     Track shipment
@@ -409,26 +353,26 @@ export default async function OrderDetailPage({
           )}
 
           {order.notes && (
-            <SectionCard icon={StickyNote} title="Order Notes">
-              <div className="rounded-xl border border-amber-200/70 bg-amber-50/70 px-4 py-3">
-                <p className="whitespace-pre-wrap text-sm font-medium leading-relaxed text-amber-900">
+            <SectionCard icon={StickyNote} title="Order notes">
+              <div className="rounded-xl bg-amber-50 px-4 py-3">
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-amber-900">
                   {order.notes}
                 </p>
               </div>
             </SectionCard>
           )}
 
-          <SectionCard icon={Timer} title="Timestamps" bodyClassName="p-4">
-            <div className="space-y-2 text-xs">
+          <SectionCard icon={Timer} title="Timestamps" bodyClassName="p-6">
+            <div className="space-y-2.5 text-sm">
               <div className="flex items-center justify-between gap-3">
-                <span className="font-bold uppercase tracking-wider text-slate-400">Created</span>
-                <span className="text-right font-semibold text-slate-700">
+                <span className="text-zinc-400">Created</span>
+                <span className="text-right font-medium text-zinc-700">
                   {formatDate(order.createdAt)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="font-bold uppercase tracking-wider text-slate-400">Updated</span>
-                <span className="text-right font-semibold text-slate-700">
+                <span className="text-zinc-400">Updated</span>
+                <span className="text-right font-medium text-zinc-700">
                   {formatDate(order.updatedAt)}
                 </span>
               </div>
