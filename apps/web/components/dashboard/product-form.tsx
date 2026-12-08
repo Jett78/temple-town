@@ -910,157 +910,192 @@ export function ProductForm({ product }: ProductFormProps) {
 
         {variantMode === "options" && (
           <div className="space-y-6">
-            {/* Base price */}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                label="Price (Rs) * — same for every variant"
-                name="basePrice"
-                type="number"
-                value={basePrice}
-                onChange={(e) => handleBasePrice(e.target.value)}
-                placeholder="2999"
-                hint="New variants start at this price. A variant row only needs editing if its price differs."
-              />
-              <FormField
-                label="Compare At Price (Rs)"
-                name="baseCompareAt"
-                type="number"
-                value={baseCompareAt}
-                onChange={(e) => handleBaseCompareAt(e.target.value)}
-                placeholder="3499"
-              />
-            </div>
-
-            {/* Color axis */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">Colors</label>
-              <div className="flex flex-wrap items-center gap-2">
-                {optColors.map((color) => (
-                  <span key={color} className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 py-1 pl-3 pr-2 text-xs font-medium text-white">
-                    {color}
-                    <button type="button" onClick={() => toggleAxisValue("color", color)} className="text-white/70 hover:text-white" aria-label={`Remove color ${color}`}>✕</button>
-                  </span>
-                ))}
-                <input
-                  value={customColor}
-                  onChange={(e) => setCustomColor(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      toggleAxisValue("color", customColor);
-                      setCustomColor("");
-                    }
-                  }}
-                  placeholder="Type a color + Enter (e.g. Black)"
-                  className="h-8 w-56 rounded-md border border-slate-200 bg-white px-2.5 text-xs placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
+            {/* Base price band */}
+            <div className="rounded-xl bg-slate-50 p-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  label="Price (Rs) * — same for every variant"
+                  name="basePrice"
+                  type="number"
+                  value={basePrice}
+                  onChange={(e) => handleBasePrice(e.target.value)}
+                  placeholder="2999"
+                  hint="New variants start at this price. Edit a row only when that variant's price differs."
+                />
+                <FormField
+                  label="Compare At Price (Rs)"
+                  name="baseCompareAt"
+                  type="number"
+                  value={baseCompareAt}
+                  onChange={(e) => handleBaseCompareAt(e.target.value)}
+                  placeholder="3499"
                 />
               </div>
             </div>
 
-            {/* Size axis */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">Sizes</label>
-              <div className="flex flex-wrap items-center gap-2">
-                {SIZE_PRESETS.map((size) => {
-                  const active = optSizes.includes(size);
-                  return (
-                    <button
-                      key={size}
-                      type="button"
-                      onClick={() => toggleAxisValue("size", size)}
-                      className={`h-8 min-w-10 rounded-md px-2.5 text-xs font-medium transition-colors ${active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
-                    >
+            {/* Axes */}
+            <div className="grid gap-4 lg:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 p-4">
+                <div className="mb-3 flex items-baseline justify-between">
+                  <label className="text-sm font-semibold text-slate-800">Colors</label>
+                  <span className="text-xs text-slate-400">{optColors.length} selected</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {optColors.map((color) => (
+                    <span key={color} className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 py-1.5 pl-3.5 pr-2.5 text-xs font-medium text-white">
+                      {color}
+                      <button type="button" onClick={() => toggleAxisValue("color", color)} className="text-white/60 transition-colors hover:text-white" aria-label={`Remove color ${color}`}>✕</button>
+                    </span>
+                  ))}
+                  <input
+                    value={customColor}
+                    onChange={(e) => setCustomColor(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        toggleAxisValue("color", customColor);
+                        setCustomColor("");
+                      }
+                    }}
+                    placeholder="Type a color + Enter"
+                    className="h-9 w-48 rounded-full border border-dashed border-slate-300 bg-white px-3.5 text-xs placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
+                  />
+                </div>
+                {optColors.length === 0 && (
+                  <p className="mt-3 text-xs text-slate-400">e.g. Black, Cream, Navy — press Enter after each one.</p>
+                )}
+              </div>
+
+              <div className="rounded-xl border border-slate-200 p-4">
+                <div className="mb-3 flex items-baseline justify-between">
+                  <label className="text-sm font-semibold text-slate-800">Sizes</label>
+                  <span className="text-xs text-slate-400">{optSizes.length} selected</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {SIZE_PRESETS.map((size) => {
+                    const active = optSizes.includes(size);
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() => toggleAxisValue("size", size)}
+                        className={`h-9 min-w-11 rounded-lg px-3 text-[13px] font-medium transition-all ${active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800"}`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
+                  {optSizes.filter((size) => !SIZE_PRESETS.includes(size)).map((size) => (
+                    <span key={size} className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 py-1.5 pl-3.5 pr-2.5 text-xs font-medium text-white">
                       {size}
-                    </button>
-                  );
-                })}
-                {optSizes.filter((size) => !SIZE_PRESETS.includes(size)).map((size) => (
-                  <span key={size} className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 py-1 pl-3 pr-2 text-xs font-medium text-white">
-                    {size}
-                    <button type="button" onClick={() => toggleAxisValue("size", size)} className="text-white/70 hover:text-white" aria-label={`Remove size ${size}`}>✕</button>
-                  </span>
-                ))}
-                <input
-                  value={customSize}
-                  onChange={(e) => setCustomSize(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      toggleAxisValue("size", customSize);
-                      setCustomSize("");
-                    }
-                  }}
-                  placeholder="Custom size + Enter"
-                  className="h-8 w-44 rounded-md border border-slate-200 bg-white px-2.5 text-xs placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
-                />
+                      <button type="button" onClick={() => toggleAxisValue("size", size)} className="text-white/60 transition-colors hover:text-white" aria-label={`Remove size ${size}`}>✕</button>
+                    </span>
+                  ))}
+                  <input
+                    value={customSize}
+                    onChange={(e) => setCustomSize(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        toggleAxisValue("size", customSize);
+                        setCustomSize("");
+                      }
+                    }}
+                    placeholder="Custom + Enter"
+                    className="h-9 w-36 rounded-full border border-dashed border-slate-300 bg-white px-3.5 text-xs placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
+                  />
+                </div>
+                {optSizes.length === 0 && (
+                  <p className="mt-3 text-xs text-slate-400">Tap the sizes you sell, or add your own.</p>
+                )}
               </div>
             </div>
-
-            {/* Bulk apply */}
-            {orderedCombos().length > 0 && (
-              <div className="flex flex-wrap items-end gap-2 border-y border-slate-200 py-3">
-                <span className="pb-2 text-xs font-medium text-slate-500">Apply to all variants:</span>
-                <input value={bulkPrice} onChange={(e) => setBulkPrice(e.target.value)} type="number" placeholder="Price" className="h-9 w-24 rounded-md border border-slate-200 px-2.5 text-sm" />
-                <input value={bulkCompareAt} onChange={(e) => setBulkCompareAt(e.target.value)} type="number" placeholder="Compare at" className="h-9 w-28 rounded-md border border-slate-200 px-2.5 text-sm" />
-                <input value={bulkStock} onChange={(e) => setBulkStock(e.target.value)} type="number" placeholder="Stock" className="h-9 w-24 rounded-md border border-slate-200 px-2.5 text-sm" />
-                <button type="button" onClick={applyBulk} className="h-9 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                  Apply
-                </button>
-              </div>
-            )}
 
             {/* Combination grid */}
             {orderedCombos().length === 0 ? (
-              <p className="py-4 text-center text-sm text-slate-400">
-                Pick at least one color or size above — the variant combinations will appear here.
-              </p>
-            ) : (
-              <div>
-                <div className="grid grid-cols-[1fr_110px_110px_90px_170px_56px] gap-2 border-b border-slate-200 pb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                  <span>Variant</span>
-                  <span>Price (Rs)</span>
-                  <span>Compare at</span>
-                  <span>Stock</span>
-                  <span>SKU</span>
-                  <span></span>
-                </div>
-                {orderedCombos().map(({ key, color, size }) => {
-                  const row = optGrid[key] as VariantRow;
-                  const label = [color, size].filter(Boolean).join(" · ");
-                  const expanded = expandedCombo === key;
-                  return (
-                    <div key={key} className="border-b border-slate-100">
-                      <div className="grid grid-cols-[1fr_110px_110px_90px_170px_56px] items-center gap-2 py-2">
-                        <span className="truncate text-sm font-medium text-slate-800" title={label}>{label}</span>
-                        <input type="number" value={row.price} onChange={(e) => updateGridRow(key, "price", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-sm" />
-                        <input type="number" value={row.compareAtPrice} onChange={(e) => updateGridRow(key, "compareAtPrice", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-sm" />
-                        <input type="number" value={row.stockQuantity} onChange={(e) => updateGridRow(key, "stockQuantity", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-sm" />
-                        <input value={row.sku} onChange={(e) => updateGridRow(key, "sku", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-sm" />
-                        <span className="flex items-center justify-end gap-1">
-                          <button type="button" onClick={() => setExpandedCombo(expanded ? null : key)} className="px-1 text-xs font-medium text-slate-500 hover:text-slate-800">
-                            {expanded ? "Less" : "More"}
-                          </button>
-                          <button type="button" onClick={() => removeCombo(key)} className="px-1 text-rose-500 hover:text-rose-700" aria-label={`Remove variant ${label}`}>✕</button>
-                        </span>
-                      </div>
-                      {expanded && (
-                        <div className="grid gap-3 pb-3 sm:grid-cols-4">
-                          <FormField label="Cost Price" name={`opt-cost-${key}`} type="number" value={row.costPrice} onChange={(e) => updateGridRow(key, "costPrice", e.target.value)} placeholder="1500" />
-                          <FormField label="Weight (g)" name={`opt-weight-${key}`} type="number" value={row.weight} onChange={(e) => updateGridRow(key, "weight", e.target.value)} placeholder="200" />
-                          <FormField label="Barcode" name={`opt-barcode-${key}`} value={row.barcode} onChange={(e) => updateGridRow(key, "barcode", e.target.value)} placeholder="123456789" />
-                          <FormField label="Low Stock Threshold" name={`opt-threshold-${key}`} type="number" value={row.lowStockThreshold} onChange={(e) => updateGridRow(key, "lowStockThreshold", e.target.value)} placeholder="5" />
-                          <label className="flex items-center gap-2 text-sm text-slate-700">
-                            <input type="checkbox" checked={row.allowBackorder} onChange={(e) => updateGridRow(key, "allowBackorder", e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
-                            Allow backorder
-                          </label>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-                <p className="pt-3 text-xs text-slate-500">
-                  {orderedCombos().length} variants · Total stock {orderedCombos().reduce((sum, { key }) => sum + (parseInt(optGrid[key]?.stockQuantity || "0", 10) || 0), 0)}
+              <div className="rounded-xl border border-dashed border-slate-300 px-6 py-10 text-center">
+                <p className="text-sm font-medium text-slate-600">No variants yet</p>
+                <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-400">
+                  Pick at least one color or size above and every combination appears here, already priced.
                 </p>
+              </div>
+            ) : (
+              <div className="overflow-hidden rounded-xl border border-slate-200">
+                {/* Bulk toolbar */}
+                <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Apply to all</span>
+                  <input value={bulkPrice} onChange={(e) => setBulkPrice(e.target.value)} type="number" placeholder="Price" className="h-8 w-24 rounded-md border border-slate-200 bg-white px-2.5 text-[13px]" />
+                  <input value={bulkCompareAt} onChange={(e) => setBulkCompareAt(e.target.value)} type="number" placeholder="Compare at" className="h-8 w-28 rounded-md border border-slate-200 bg-white px-2.5 text-[13px]" />
+                  <input value={bulkStock} onChange={(e) => setBulkStock(e.target.value)} type="number" placeholder="Stock" className="h-8 w-24 rounded-md border border-slate-200 bg-white px-2.5 text-[13px]" />
+                  <button type="button" onClick={applyBulk} className="h-8 rounded-md bg-slate-900 px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-slate-700">
+                    Apply
+                  </button>
+                  <span className="ml-auto hidden text-xs text-slate-400 sm:block">
+                    {orderedCombos().length} variants · Total stock {orderedCombos().reduce((sum, { key }) => sum + (parseInt(optGrid[key]?.stockQuantity || "0", 10) || 0), 0)}
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <div className="min-w-[720px]">
+                    <div className="grid grid-cols-[minmax(130px,1fr)_100px_100px_76px_minmax(170px,1.15fr)_60px] gap-3 border-b border-slate-200 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      <span>Variant</span>
+                      <span className="text-right">Price (Rs)</span>
+                      <span className="text-right">Compare at</span>
+                      <span className="text-right">Stock</span>
+                      <span>SKU</span>
+                      <span></span>
+                    </div>
+                    {orderedCombos().map(({ key, color, size }) => {
+                      const row = optGrid[key] as VariantRow;
+                      const expanded = expandedCombo === key;
+                      return (
+                        <div key={key} className="border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/70">
+                          <div className="grid grid-cols-[minmax(130px,1fr)_100px_100px_76px_minmax(170px,1.15fr)_60px] items-center gap-3 px-4 py-2.5">
+                            <span className="truncate text-sm text-slate-800" title={[color, size].filter(Boolean).join(" · ")}>
+                              {color && <span className="font-medium">{color}</span>}
+                              {color && size && <span className="text-slate-300"> · </span>}
+                              {size && <span className="text-slate-500">{size}</span>}
+                            </span>
+                            <input type="number" value={row.price} onChange={(e) => updateGridRow(key, "price", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-right text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary" />
+                            <input type="number" value={row.compareAtPrice} onChange={(e) => updateGridRow(key, "compareAtPrice", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-right text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary" />
+                            <input type="number" value={row.stockQuantity} onChange={(e) => updateGridRow(key, "stockQuantity", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-right text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary" />
+                            <input value={row.sku} onChange={(e) => updateGridRow(key, "sku", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-[13px] text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary" />
+                            <span className="flex items-center justify-end gap-0.5">
+                              <button type="button" onClick={() => setExpandedCombo(expanded ? null : key)} className={`rounded px-1.5 py-1 text-xs font-medium transition-colors ${expanded ? "text-slate-900" : "text-slate-400 hover:text-slate-800"}`}>
+                                {expanded ? "Less" : "More"}
+                              </button>
+                              <button type="button" onClick={() => removeCombo(key)} className="rounded px-1.5 py-1 text-slate-300 transition-colors hover:text-rose-600" aria-label={`Remove variant ${[color, size].filter(Boolean).join(" ")}`}>✕</button>
+                            </span>
+                          </div>
+                          {expanded && (
+                            <div className="grid gap-3 bg-slate-50/70 px-4 py-3 sm:grid-cols-4">
+                              <FormField label="Cost Price" name={`opt-cost-${key}`} type="number" value={row.costPrice} onChange={(e) => updateGridRow(key, "costPrice", e.target.value)} placeholder="1500" />
+                              <FormField label="Weight (g)" name={`opt-weight-${key}`} type="number" value={row.weight} onChange={(e) => updateGridRow(key, "weight", e.target.value)} placeholder="200" />
+                              <FormField label="Barcode" name={`opt-barcode-${key}`} value={row.barcode} onChange={(e) => updateGridRow(key, "barcode", e.target.value)} placeholder="123456789" />
+                              <FormField label="Low Stock Threshold" name={`opt-threshold-${key}`} type="number" value={row.lowStockThreshold} onChange={(e) => updateGridRow(key, "lowStockThreshold", e.target.value)} placeholder="5" />
+                              <label className="flex items-center gap-2 text-sm text-slate-700">
+                                <input type="checkbox" checked={row.allowBackorder} onChange={(e) => updateGridRow(key, "allowBackorder", e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
+                                Allow backorder
+                              </label>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-3 text-xs text-slate-500">
+                  <span>
+                    {(() => {
+                      const prices = new Set(orderedCombos().map(({ key }) => (optGrid[key] as VariantRow).price));
+                      return prices.size === 1 && basePrice
+                        ? `All ${orderedCombos().length} variants at Rs ${Number(basePrice).toLocaleString()}`
+                        : `${orderedCombos().length} variants · prices vary by variant`;
+                    })()}
+                  </span>
+                  <span>SKUs are generated for you — edit any row to change it.</span>
+                </div>
               </div>
             )}
           </div>

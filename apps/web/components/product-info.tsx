@@ -76,6 +76,52 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       }, {} as Record<string, { displayName: string; values: Set<string> }>)
     : {};
 
+  // Each attribute axis (Color, Size, ...) is an INDEPENDENT selection.
+  // The variant is resolved from the combination of all axes — previously
+  // a click selected the first variant carrying that one value, which
+  // silently reset every other axis to its default.
+  const attrsOf = (variant: ProductVariant | null): Record<string, string> => {
+    const map: Record<string, string> = {};
+    variant?.attributes?.forEach((a) => {
+      map[normalizeAttributeName(a.attributeName)] = a.attributeValue;
+    });
+    return map;
+  };
+  const attrsKey = (map: Record<string, string>) =>
+    Object.keys(map).sort().map((k) => `${k}=${map[k]}`).join("|");
+
+  const [selectedAttrs, setSelectedAttrs] = React.useState<Record<string, string>>(() =>
+    attrsOf(selectedVariant)
+  );
+
+  // Keep the axes in sync when the parent swaps the variant from outside
+  // (e.g. the quick-view modal moving to another product).
+  React.useEffect(() => {
+    const next = attrsOf(selectedVariant);
+    if (attrsKey(next) !== attrsKey(selectedAttrs)) {
+      setSelectedAttrs(next);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedVariant?.id]);
+
+  const handleSelectValue = (attrName: string, value: string) => {
+    if (!hasVariants) return;
+    const variants = product.variants!;
+    const next = { ...selectedAttrs, [attrName]: value };
+    const matches = (v: ProductVariant, map: Record<string, string>) => {
+      const vMap = attrsOf(v);
+      return Object.entries(map).every(([k, val]) => vMap[k] === val);
+    };
+    // Exact combination first; if that combination does not exist, fall
+    // back to the first variant carrying the clicked value and adopt its
+    // other axes, so the shopper always lands on a real variant.
+    const exact = variants.find((v) => matches(v, next));
+    const fallback = exact ?? variants.find((v) => attrsOf(v)[attrName] === value);
+    if (!fallback) return;
+    setSelectedAttrs(attrsOf(fallback));
+    onSelectVariant(fallback);
+  };
+
   React.useEffect(() => {
     setQuantity((q) => Math.min(Math.max(1, q), remainingStock || 1));
   }, [remainingStock]);
@@ -141,9 +187,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       {hasVariants && Object.keys(attributeGroups).length > 0 && (
         <div className="mt-9 space-y-7">
           {Object.entries(attributeGroups).map(([attrName, group]) => {
-            const selectedValue = selectedVariant?.attributes?.find(
-              (a) => normalizeAttributeName(a.attributeName) === attrName
-            )?.attributeValue;
+            const selectedValue = selectedAttrs[attrName];
             return (
               <div key={attrName}>
                 <h3 className="text-xs uppercase tracking-[0.15em] text-gray-900">
@@ -152,18 +196,16 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                 </h3>
                 <div className="mt-3.5 flex flex-wrap gap-2">
                   {Array.from(group.values).map((value) => {
-                    const variant = product.variants!.find((v) =>
-                      v.attributes?.some(
-                        (a) => normalizeAttributeName(a.attributeName) === attrName && a.attributeValue === value
-                      )
-                    );
-                    const isSelected = selectedVariant?.id === variant?.id;
-                    const isAvailable = variant && variant.stockQuantity > 0;
+                    const isSelected = selectedValue === value;
+                    const isAvailable = product.variants!.some((v) => {
+                      const vMap = attrsOf(v);
+                      return vMap[attrName] === value && (v.stockQuantity > 0 || v.allowBackorder);
+                    });
 
                     return (
                       <button
                         key={value}
-                        onClick={() => variant && onSelectVariant(variant)}
+                        onClick={() => handleSelectValue(attrName, value)}
                         disabled={!isAvailable}
                         className={cn(
                           "h-11 min-w-[52px] border px-3 text-sm uppercase tracking-wide transition-colors",
