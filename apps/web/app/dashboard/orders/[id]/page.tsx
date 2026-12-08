@@ -107,6 +107,9 @@ export default async function OrderDetailPage({
 
           <div className="flex items-center gap-2">
             <DownloadInvoiceButton order={order} />
+            {/* Edit Order is parked for now (Jeet, 2026-12-08) — the edit
+                page and API endpoint stay in place; re-enable by
+                uncommenting this button and the table's editHref.
             {canEdit && (
               <Link
                 href={`/dashboard/orders/${order.id}/edit`}
@@ -116,6 +119,7 @@ export default async function OrderDetailPage({
                 Edit order
               </Link>
             )}
+            */}
           </div>
         </div>
 

@@ -314,7 +314,7 @@ export default function AdminOrdersPage() {
       className: "text-right",
       render: (order) => (
         <DataTableActions
-          editHref={`/dashboard/orders/${order.id}/edit`}
+          editHref={`/dashboard/orders/${order.id}`}
           deleteId={order.id}
           deleteEndpoint={API_ROUTES.ORDERS}
           deleteQueryKey="admin-orders"
@@ -342,7 +342,7 @@ export default function AdminOrdersPage() {
 
       {/* Stats Cards */}
       {stats && (
-        <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-gray-200 bg-white p-4">
             <p className="text-sm font-medium text-gray-500">Total Orders</p>
             <p className="mt-1 text-2xl font-bold text-gray-900">{stats.totalOrders ?? 0}</p>
@@ -366,10 +366,6 @@ export default function AdminOrdersPage() {
           <div className="rounded-xl border border-gray-200 bg-white p-4">
             <p className="text-sm font-medium text-gray-500">Pending Orders</p>
             <p className="mt-1 text-2xl font-bold text-yellow-600">{stats.pendingOrders}</p>
-          </div>
-          <div className="rounded-xl border border-gray-200 bg-white p-4">
-            <p className="text-sm font-medium text-gray-500">Confirmed Orders</p>
-            <p className="mt-1 text-2xl font-bold text-blue-600">{stats.confirmedOrders}</p>
           </div>
           <div className="rounded-xl border border-gray-200 bg-white p-4">
             <p className="text-sm font-medium text-gray-500">Shipped Orders</p>
