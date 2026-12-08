@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, Loader2, Package, PackagePlus, Plus, Search, Trash2, User, UserCheck, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, Loader2, Minus, Package, PackagePlus, Plus, Search, Trash2, User, UserCheck, Wallet, X } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
 import { API_ROUTES } from "@/config/api-routes";
 import { getImageUrl } from "@/lib/utils";
@@ -24,7 +24,7 @@ interface OrderLine {
   custom?: boolean;
   productName: string;
   variantLabel: string;
-  imageKey?: string;
+  image?: string;
   unitPrice: number;
   quantity: number;
   stock: number;
@@ -138,11 +138,17 @@ export default function OrderForm() {
           variantId: variant.id,
           productName: product.name,
           variantLabel: variantLabel(variant),
-          imageKey:
-            (variant as any).images?.find((i: any) => i.isPrimary)?.imageKey ||
-            (variant as any).images?.[0]?.imageKey ||
-            (product as any).images?.find((i: any) => i.isPrimary)?.imageKey ||
-            (product as any).images?.[0]?.imageKey,
+          // Prefer the API-resolved image URL — a raw imageKey run through
+          // the browser's getImageUrl breaks when no NEXT_PUBLIC CDN config
+          // is set (this was the broken-thumbnail bug).
+          image: (() => {
+            const img =
+              (variant as any).images?.find((i: any) => i.isPrimary) ||
+              (variant as any).images?.[0] ||
+              (product as any).images?.find((i: any) => i.isPrimary) ||
+              (product as any).images?.[0];
+            return img?.url || img?.imageKey;
+          })(),
           unitPrice: Number((variant as any).price ?? (product as any).basePrice ?? 0),
           quantity: 1,
           stock: Number((variant as any).stockQuantity ?? 0),
@@ -278,6 +284,22 @@ export default function OrderForm() {
           <p className="text-slate-500 mt-1">
             Manually create an order — for phone, walk-in or social-media customers
           </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1">
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white">1</span>
+              Customer
+            </span>
+            <span className="text-slate-300">→</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1">
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white">2</span>
+              Products
+            </span>
+            <span className="text-slate-300">→</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1">
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white">3</span>
+              Payment &amp; Delivery
+            </span>
+          </div>
         </div>
       </div>
 
@@ -471,7 +493,7 @@ export default function OrderForm() {
                                   : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
                               }`}
                             >
-                              <Plus className="h-3 w-3" />
+                              {added ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
                               {variantLabel(variant)} · Rs {Number(v.price ?? 0).toLocaleString()} ·{" "}
                               {Number(v.stockQuantity ?? 0)} in stock
                             </button>
@@ -484,15 +506,14 @@ export default function OrderForm() {
               )}
 
               <div>
-                <Button
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
                   onClick={() => setCustomOpen((v) => !v)}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
                 >
-                  <PackagePlus className="mr-1.5 h-4 w-4" />
+                  <PackagePlus className="h-4 w-4" />
                   Add Custom Item
-                </Button>
+                </button>
                 {customOpen && (
                   <div className="mt-3 flex flex-wrap items-end gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
                     <div className="min-w-44 flex-1 space-y-1">
@@ -546,41 +567,53 @@ export default function OrderForm() {
                   No products yet — search above and tap a size to add it.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+                <>
+                <div className="space-y-3">
                   {lines.map((line) => (
-                    <div key={line.key} className="p-3">
-                      <div className="flex items-center gap-3">
-                        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-md bg-slate-100">
-                          {line.imageKey ? (
+                    <div
+                      key={line.key}
+                      className="rounded-xl border border-slate-200 bg-white p-3.5 transition-shadow hover:shadow-sm"
+                    >
+                      <div className="flex items-center gap-3.5">
+                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                          {line.image ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
-                              src={getImageUrl(line.imageKey)}
+                              src={getImageUrl(line.image)}
                               alt={line.productName}
                               className="h-full w-full object-cover"
                             />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center">
-                              <Package className="h-4 w-4 text-slate-400" />
+                              <Package className="h-5 w-5 text-slate-300" />
                             </div>
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-slate-900">
+                          <p className="truncate text-sm font-semibold text-slate-900">
                             {line.productName}
                             {line.custom && (
-                              <span className="ml-2 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-600">
+                              <span className="ml-2 rounded-full bg-violet-50 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wider text-violet-600">
                                 Custom
                               </span>
                             )}
                           </p>
-                          <p className="text-xs text-slate-500">
-                            {line.custom
-                              ? "Not in catalog — no stock change"
-                              : `${line.variantLabel} · ${line.stock} in stock`}
-                          </p>
+                          {line.custom ? (
+                            <p className="mt-0.5 text-xs text-slate-400">
+                              Not in catalog — no stock change
+                            </p>
+                          ) : line.quantity > line.stock ? (
+                            <p className="mt-0.5 text-xs font-medium text-amber-600">
+                              {line.variantLabel} · only {line.stock} in stock
+                            </p>
+                          ) : (
+                            <p className="mt-0.5 text-xs text-slate-500">
+                              {line.variantLabel} · {line.stock} in stock
+                            </p>
+                          )}
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-slate-500">Rs</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs text-slate-400">Rs</span>
                           <Input
                             type="number"
                             min={0}
@@ -590,22 +623,48 @@ export default function OrderForm() {
                                 unitPrice: Math.max(0, Number(e.target.value) || 0),
                               })
                             }
-                            className="h-9 w-24"
+                            className="h-9 w-24 text-right"
+                            aria-label="Unit price"
                           />
                         </div>
-                        <Input
-                          type="number"
-                          min={1}
-                          value={line.quantity}
-                          onChange={(e) =>
-                            updateLine(line.key, {
-                              quantity: Math.max(1, Number(e.target.value) || 1),
-                            })
-                          }
-                          className="h-9 w-16"
-                          aria-label="Quantity"
-                        />
-                        <span className="w-20 text-right text-sm font-medium text-slate-900">
+                        <div className="flex items-center rounded-lg border border-slate-200">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateLine(line.key, {
+                                quantity: Math.max(1, line.quantity - 1),
+                              })
+                            }
+                            className="flex h-9 w-8 items-center justify-center text-slate-500 transition-colors hover:text-slate-900 disabled:opacity-30"
+                            disabled={line.quantity <= 1}
+                            aria-label="Decrease quantity"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <input
+                            type="number"
+                            min={1}
+                            value={line.quantity}
+                            onChange={(e) =>
+                              updateLine(line.key, {
+                                quantity: Math.max(1, Number(e.target.value) || 1),
+                              })
+                            }
+                            className="h-9 w-10 border-x border-slate-200 text-center text-sm font-medium focus:outline-none"
+                            aria-label="Quantity"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateLine(line.key, { quantity: line.quantity + 1 })
+                            }
+                            className="flex h-9 w-8 items-center justify-center text-slate-500 transition-colors hover:text-slate-900"
+                            aria-label="Increase quantity"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <span className="w-24 text-right text-sm font-bold text-slate-900">
                           Rs {(lineGross(line) - lineDiscount(line)).toLocaleString()}
                         </span>
                         <Button
@@ -613,26 +672,30 @@ export default function OrderForm() {
                           variant="ghost"
                           size="icon"
                           onClick={() => removeLine(line.key)}
-                          className="text-slate-400 hover:text-red-600"
+                          className="shrink-0 text-slate-300 hover:bg-red-50 hover:text-red-600"
+                          aria-label="Remove item"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
-                      <div className="mt-2 flex items-center gap-2 pl-14 text-xs text-slate-500">
+                      <div className="mt-3 flex items-center justify-end gap-2 border-t border-dashed border-slate-100 pt-2.5 text-xs text-slate-500">
                         <span>Discount</span>
-                        <select
-                          value={line.discountType}
-                          onChange={(e) =>
-                            updateLine(line.key, {
-                              discountType: e.target.value as "flat" | "percent",
-                            })
-                          }
-                          className="h-7 rounded-md border border-slate-200 bg-white px-1.5 text-xs"
-                          aria-label="Discount type"
-                        >
-                          <option value="flat">Rs</option>
-                          <option value="percent">%</option>
-                        </select>
+                        <div className="flex rounded-md border border-slate-200 p-0.5">
+                          {(["flat", "percent"] as const).map((t) => (
+                            <button
+                              key={t}
+                              type="button"
+                              onClick={() => updateLine(line.key, { discountType: t })}
+                              className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
+                                line.discountType === t
+                                  ? "bg-slate-900 text-white"
+                                  : "text-slate-500 hover:text-slate-900"
+                              }`}
+                            >
+                              {t === "flat" ? "Rs" : "%"}
+                            </button>
+                          ))}
+                        </div>
                         <Input
                           type="number"
                           min={0}
@@ -643,26 +706,46 @@ export default function OrderForm() {
                             })
                           }
                           placeholder="0"
-                          className="h-7 w-20 text-xs"
+                          className="h-7 w-20 text-right text-xs"
                         />
                         {lineDiscount(line) > 0 && (
-                          <span className="font-medium text-emerald-600">
-                            − Rs {lineDiscount(line).toLocaleString()} on this item
+                          <span className="font-semibold text-emerald-600">
+                            − Rs {lineDiscount(line).toLocaleString()}
                           </span>
                         )}
                       </div>
                     </div>
                   ))}
                 </div>
+                <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3.5 py-2.5 text-sm">
+                  <span className="text-slate-500">
+                    {lines.length} item{lines.length === 1 ? "" : "s"}
+                    {itemDiscounts > 0 && (
+                      <span className="text-emerald-600">
+                        {" "}
+                        · Rs {itemDiscounts.toLocaleString()} off
+                      </span>
+                    )}
+                  </span>
+                  <span className="font-semibold text-slate-900">
+                    Subtotal Rs {(subtotal - itemDiscounts).toLocaleString()}
+                  </span>
+                </div>
+                </>
               )}
             </CardContent>
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-6 lg:sticky lg:top-6 lg:self-start">
           <Card>
             <CardHeader>
-              <CardTitle>Payment &amp; Delivery</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                  <Wallet className="h-4 w-4" />
+                </span>
+                Payment &amp; Delivery
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -741,9 +824,9 @@ export default function OrderForm() {
                     Coupon discount is calculated when the order is saved.
                   </p>
                 )}
-                <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-semibold text-slate-900">
-                  <span>Total</span>
-                  <span>Rs {total.toLocaleString()}</span>
+                <div className="flex items-center justify-between rounded-lg bg-slate-900 px-3.5 py-3 text-white">
+                  <span className="text-sm font-medium">Total</span>
+                  <span className="text-lg font-bold">Rs {total.toLocaleString()}</span>
                 </div>
               </div>
 
