@@ -80,6 +80,15 @@ export default function OrderForm() {
   const [district, setDistrict] = React.useState("");
   const [notes, setNotes] = React.useState("");
 
+  const [discountOpen, setDiscountOpen] = React.useState<Set<string>>(new Set());
+  const toggleDiscount = (key: string) =>
+    setDiscountOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+
   const [lookup, setLookup] = React.useState<CustomerLookup | null>(null);
   const [lookingUp, setLookingUp] = React.useState(false);
   const [manualDiscount, setManualDiscount] = React.useState("0");
@@ -269,93 +278,91 @@ export default function OrderForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-6xl space-y-10 pb-10">
-      <div className="flex items-center gap-4">
+    <form onSubmit={handleSubmit} className="mx-auto max-w-6xl space-y-6 pb-10">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/dashboard/orders"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:text-zinc-900"
+            aria-label="Back to orders"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <div>
+            <h1 className="text-xl font-semibold tracking-tight text-zinc-900">Create order</h1>
+            <p className="text-sm text-zinc-500">
+              For phone, walk-in or social-media customers
+            </p>
+          </div>
+        </div>
         <Link
           href="/dashboard/orders"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
-          aria-label="Back to orders"
+          className="text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-900"
         >
-          <ArrowLeft className="h-5 w-5" />
+          Discard
         </Link>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Create Order</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            Manually create an order — for phone, walk-in or social-media customers
-          </p>
-        </div>
       </div>
 
-      <div className="grid gap-12 lg:grid-cols-3">
-        <div className="space-y-12 lg:col-span-2">
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
           {/* Customer */}
-          <section className="space-y-5">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
-              Customer
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Full Name *</label>
-                <Input
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="e.g. Ram Sharma"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Phone</label>
-                <div className="flex gap-2">
-                  <Input
-                    value={customerPhone}
-                    onChange={(e) => {
-                      setCustomerPhone(e.target.value);
-                      setLookup(null);
-                    }}
-                    placeholder="e.g. 9800000000"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={searchCustomer}
-                    disabled={lookingUp}
-                    className="shrink-0"
-                  >
-                    {lookingUp ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Search className="mr-1.5 h-4 w-4" />
-                    )}
-                    Search
-                  </Button>
-                </div>
-              </div>
+          <section className="rounded-2xl border border-zinc-200 bg-white p-6">
+            <h2 className="mb-5 text-[15px] font-semibold text-zinc-900">Customer</h2>
+
+            <label className="mb-2 block text-sm font-medium text-zinc-700">
+              Returning customer? Find them by phone
+            </label>
+            <div className="flex gap-2">
+              <Input
+                value={customerPhone}
+                onChange={(e) => {
+                  setCustomerPhone(e.target.value);
+                  setLookup(null);
+                }}
+                placeholder="Phone number — e.g. 9811111111"
+                className="h-11"
+              />
+              <Button
+                type="button"
+                onClick={searchCustomer}
+                disabled={lookingUp}
+                className="h-11 shrink-0 bg-zinc-900 px-5 text-white hover:bg-zinc-800"
+              >
+                {lookingUp ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Search className="mr-1.5 h-4 w-4" />
+                )}
+                Search
+              </Button>
             </div>
 
             {lookup && !lookup.found && (
-              <p className="rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-500">
+              <p className="mt-3 rounded-lg bg-zinc-50 px-4 py-3 text-xs text-zinc-500">
                 New customer — no previous orders on this number.
               </p>
             )}
             {lookup?.found && (
-              <div className="space-y-2">
-                <div className="flex items-start justify-between gap-3 rounded-xl bg-emerald-50 px-4 py-3">
-                  <div className="flex items-start gap-2.5">
-                    <UserCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                    <div className="text-sm">
-                      <p className="font-medium text-emerald-900">
-                        {lookup.name} · {lookup.phone}
-                      </p>
-                      <p className="text-xs text-emerald-700">
-                        {lookup.totalOrders} order{lookup.totalOrders === 1 ? "" : "s"} ·{" "}
-                        {lookup.deliveredOrders} delivered ({lookup.successRate}% delivery success)
-                        {lookup.customerSince
-                          ? ` · customer since ${new Date(lookup.customerSince).toLocaleDateString()}`
-                          : ""}
-                      </p>
-                      <p className="mt-0.5 text-xs text-emerald-600">
-                        Name and address filled from the last order — edit if changed.
-                      </p>
-                    </div>
+              <div className="mt-3 space-y-2">
+                <div className="flex items-start gap-3 rounded-lg bg-emerald-50 px-4 py-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white">
+                    {(lookup.name || "?").charAt(0).toUpperCase()}
+                  </span>
+                  <div className="min-w-0 flex-1 text-sm">
+                    <p className="font-medium text-emerald-900">
+                      {lookup.name} · {lookup.phone}
+                    </p>
+                    <p className="text-xs text-emerald-700">
+                      {lookup.totalOrders} order{lookup.totalOrders === 1 ? "" : "s"} ·{" "}
+                      {lookup.deliveredOrders} delivered ({lookup.successRate}% delivery success)
+                      {lookup.customerSince
+                        ? ` · customer since ${new Date(lookup.customerSince).toLocaleDateString()}`
+                        : ""}
+                    </p>
+                    <p className="mt-0.5 text-xs text-emerald-600">
+                      Name and address filled from the last order — edit below if changed.
+                    </p>
                   </div>
                   <button
                     type="button"
@@ -366,9 +373,9 @@ export default function OrderForm() {
                   </button>
                 </div>
                 {(lookup.totalOrders ?? 0) >= 3 && (lookup.successRate ?? 100) < 60 && (
-                  <div className="flex items-start gap-2.5 rounded-xl bg-red-50 px-4 py-3">
+                  <div className="flex items-start gap-2.5 rounded-lg bg-red-50 px-4 py-3">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
-                    <p className="text-xs text-red-700">
+                    <p className="text-xs leading-relaxed text-red-700">
                       <span className="font-semibold">CAUTION:</span> this customer is likely to
                       cancel — only {lookup.deliveredOrders} of {lookup.totalOrders} orders were
                       delivered ({lookup.successRate}%). Confirm the order before dispatching; for
@@ -379,77 +386,100 @@ export default function OrderForm() {
               </div>
             )}
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Email (optional)</label>
-              <Input
-                type="email"
-                value={customerEmail}
-                onChange={(e) => setCustomerEmail(e.target.value)}
-                placeholder="customer@example.com"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Shipping Address *</label>
-              <Textarea
-                value={shippingAddress}
-                onChange={(e) => setShippingAddress(e.target.value)}
-                placeholder="Street, city, province, Nepal"
-                rows={2}
-              />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Landmark</label>
-                <Input
-                  value={landmark}
-                  onChange={(e) => setLandmark(e.target.value)}
-                  placeholder="Near…"
-                />
+            <div className="my-6 border-t border-zinc-100" />
+
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-zinc-700">Full name *</label>
+                  <Input
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="e.g. Ram Sharma"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-zinc-700">Email (optional)</label>
+                  <Input
+                    type="email"
+                    value={customerEmail}
+                    onChange={(e) => setCustomerEmail(e.target.value)}
+                    placeholder="customer@example.com"
+                  />
+                </div>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">District</label>
-                <Input
-                  value={district}
-                  onChange={(e) => setDistrict(e.target.value)}
-                  placeholder="e.g. Kathmandu"
+                <label className="text-sm font-medium text-zinc-700">Shipping address *</label>
+                <Textarea
+                  value={shippingAddress}
+                  onChange={(e) => setShippingAddress(e.target.value)}
+                  placeholder="Street, city, province, Nepal"
+                  rows={2}
                 />
               </div>
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Order Notes</label>
-              <Textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Anything the delivery team should know"
-                rows={2}
-              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-zinc-700">Landmark</label>
+                  <Input
+                    value={landmark}
+                    onChange={(e) => setLandmark(e.target.value)}
+                    placeholder="e.g. Near Ratnapark bus stop"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-zinc-700">District</label>
+                  <Input
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                    placeholder="e.g. Kathmandu"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-zinc-700">Order notes</label>
+                <Textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Anything the delivery team should know"
+                  rows={2}
+                />
+              </div>
             </div>
           </section>
 
           {/* Products */}
-          <section className="space-y-5">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
-              Products
-            </h2>
+          <section className="rounded-2xl border border-zinc-200 bg-white p-6">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold text-zinc-900">Products</h2>
+              <button
+                type="button"
+                onClick={() => setCustomOpen((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-[13px] font-medium text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
+              >
+                <PackagePlus className="h-3.5 w-3.5" />
+                Add custom item
+              </button>
+            </div>
+
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
               <Input
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search products to add…"
-                className="pl-9"
+                className="h-11 pl-10"
               />
             </div>
 
-            {searching && <p className="text-sm text-slate-500">Searching…</p>}
+            {searching && <p className="pt-3 text-sm text-zinc-500">Searching…</p>}
             {!searching && searchTerm.trim() && results.length === 0 && (
-              <p className="text-sm text-slate-500">No products found for “{searchTerm}”.</p>
+              <p className="pt-3 text-sm text-zinc-500">No products found for “{searchTerm}”.</p>
             )}
             {results.length > 0 && (
-              <div className="max-h-64 divide-y divide-slate-100 overflow-y-auto">
+              <div className="max-h-72 divide-y divide-zinc-100 overflow-y-auto">
                 {results.map((product) => (
-                  <div key={product.id} className="py-3 first:pt-0">
-                    <p className="text-sm font-medium text-slate-900">{product.name}</p>
+                  <div key={product.id} className="py-3.5">
+                    <p className="text-sm font-medium text-zinc-900">{product.name}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {(product.variants || []).map((variant) => {
                         const v = variant as any;
@@ -462,7 +492,7 @@ export default function OrderForm() {
                             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs transition-colors ${
                               added
                                 ? "bg-emerald-100/70 font-medium text-emerald-800"
-                                : "bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+                                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900"
                             }`}
                           >
                             {added ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
@@ -477,74 +507,71 @@ export default function OrderForm() {
               </div>
             )}
 
-            <div>
-              <button
-                type="button"
-                onClick={() => setCustomOpen((v) => !v)}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900"
-              >
-                <PackagePlus className="h-4 w-4" />
-                Add Custom Item
-              </button>
-              {customOpen && (
-                <div className="mt-3 flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-4">
-                  <div className="min-w-44 flex-1 space-y-1">
-                    <label className="text-xs font-medium text-slate-600">Item name</label>
-                    <Input
-                      value={customName}
-                      onChange={(e) => setCustomName(e.target.value)}
-                      placeholder="e.g. Gift wrapping"
-                      className="h-9 bg-white"
-                    />
-                  </div>
-                  <div className="w-28 space-y-1">
-                    <label className="text-xs font-medium text-slate-600">Price (Rs)</label>
-                    <Input
-                      type="number"
-                      min={0}
-                      value={customPrice}
-                      onChange={(e) => setCustomPrice(e.target.value)}
-                      placeholder="500"
-                      className="h-9 bg-white"
-                    />
-                  </div>
-                  <div className="w-20 space-y-1">
-                    <label className="text-xs font-medium text-slate-600">Qty</label>
-                    <Input
-                      type="number"
-                      min={1}
-                      value={customQty}
-                      onChange={(e) => setCustomQty(e.target.value)}
-                      className="h-9 bg-white"
-                    />
-                  </div>
-                  <Button type="button" size="sm" onClick={addCustomLine} className="h-9">
-                    Add Item
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setCustomOpen(false)}
-                    className="h-9"
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
+            {customOpen && (
+              <div className="mt-4 flex flex-wrap items-end gap-2 rounded-xl bg-zinc-50 p-4">
+                <div className="min-w-44 flex-1 space-y-1">
+                  <label className="text-xs font-medium text-zinc-600">Item name</label>
+                  <Input
+                    value={customName}
+                    onChange={(e) => setCustomName(e.target.value)}
+                    placeholder="e.g. Gift wrapping"
+                    className="h-9 bg-white"
+                  />
                 </div>
-              )}
-            </div>
+                <div className="w-28 space-y-1">
+                  <label className="text-xs font-medium text-zinc-600">Price (Rs)</label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={customPrice}
+                    onChange={(e) => setCustomPrice(e.target.value)}
+                    placeholder="500"
+                    className="h-9 bg-white"
+                  />
+                </div>
+                <div className="w-20 space-y-1">
+                  <label className="text-xs font-medium text-zinc-600">Qty</label>
+                  <Input
+                    type="number"
+                    min={1}
+                    value={customQty}
+                    onChange={(e) => setCustomQty(e.target.value)}
+                    className="h-9 bg-white"
+                  />
+                </div>
+                <Button type="button" size="sm" onClick={addCustomLine} className="h-9 bg-zinc-900 text-white hover:bg-zinc-800">
+                  Add item
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setCustomOpen(false)}
+                  className="h-9"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
 
             {lines.length === 0 ? (
-              <p className="py-6 text-center text-sm text-slate-400">
-                No products yet — search above and tap a size to add it.
-              </p>
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100">
+                  <Package className="h-5 w-5 text-zinc-400" />
+                </span>
+                <p className="mt-3 text-sm font-medium text-zinc-900">No products added yet</p>
+                <p className="mt-1 max-w-xs text-[13px] text-zinc-500">
+                  Search above and tap a size to add it, or add a custom item that is not in the
+                  catalog.
+                </p>
+              </div>
             ) : (
               <>
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-zinc-100">
                   {lines.map((line) => (
-                    <div key={line.key} className="py-4 first:pt-0">
+                    <div key={line.key} className="py-4">
                       <div className="flex items-center gap-4">
-                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-slate-50">
+                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-50">
                           {line.image ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
@@ -554,12 +581,12 @@ export default function OrderForm() {
                             />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center">
-                              <Package className="h-5 w-5 text-slate-300" />
+                              <Package className="h-4 w-4 text-zinc-300" />
                             </div>
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-slate-900">
+                          <p className="truncate text-sm font-medium text-zinc-900" title={line.productName}>
                             {line.productName}
                             {line.custom && (
                               <span className="ml-2 align-middle text-[10px] font-bold uppercase tracking-wider text-violet-500">
@@ -568,7 +595,7 @@ export default function OrderForm() {
                             )}
                           </p>
                           {line.custom ? (
-                            <p className="mt-0.5 text-xs text-slate-400">
+                            <p className="mt-0.5 text-xs text-zinc-400">
                               Not in catalog — no stock change
                             </p>
                           ) : line.quantity > line.stock ? (
@@ -576,13 +603,31 @@ export default function OrderForm() {
                               {line.variantLabel} · only {line.stock} in stock
                             </p>
                           ) : (
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 truncate text-xs text-zinc-500" title={line.variantLabel}>
                               {line.variantLabel} · {line.stock} in stock
                             </p>
                           )}
+                          {lineDiscount(line) > 0 && !discountOpen.has(line.key) && (
+                            <button
+                              type="button"
+                              onClick={() => toggleDiscount(line.key)}
+                              className="mt-1 text-xs font-medium text-emerald-600 hover:underline"
+                            >
+                              Discount − Rs {lineDiscount(line).toLocaleString()} · Edit
+                            </button>
+                          )}
+                          {lineDiscount(line) === 0 && !discountOpen.has(line.key) && (
+                            <button
+                              type="button"
+                              onClick={() => toggleDiscount(line.key)}
+                              className="mt-1 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-700"
+                            >
+                              Add discount
+                            </button>
+                          )}
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs text-slate-400">Rs</span>
+                          <span className="text-xs text-zinc-400">Rs</span>
                           <Input
                             type="number"
                             min={0}
@@ -592,17 +637,17 @@ export default function OrderForm() {
                                 unitPrice: Math.max(0, Number(e.target.value) || 0),
                               })
                             }
-                            className="h-9 w-24 text-right"
+                            className="h-9 w-[92px] text-right"
                             aria-label="Unit price"
                           />
                         </div>
-                        <div className="flex items-center">
+                        <div className="flex items-center rounded-lg border border-zinc-200">
                           <button
                             type="button"
                             onClick={() =>
                               updateLine(line.key, { quantity: Math.max(1, line.quantity - 1) })
                             }
-                            className="flex h-9 w-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30"
+                            className="flex h-9 w-8 items-center justify-center text-zinc-400 transition-colors hover:text-zinc-900 disabled:opacity-30"
                             disabled={line.quantity <= 1}
                             aria-label="Decrease quantity"
                           >
@@ -617,71 +662,80 @@ export default function OrderForm() {
                                 quantity: Math.max(1, Number(e.target.value) || 1),
                               })
                             }
-                            className="h-9 w-10 text-center text-sm font-medium focus:outline-none"
+                            className="h-9 w-9 text-center text-sm font-medium focus:outline-none"
                             aria-label="Quantity"
                           />
                           <button
                             type="button"
                             onClick={() => updateLine(line.key, { quantity: line.quantity + 1 })}
-                            className="flex h-9 w-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                            className="flex h-9 w-8 items-center justify-center text-zinc-400 transition-colors hover:text-zinc-900"
                             aria-label="Increase quantity"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <span className="w-24 text-right text-sm font-bold text-slate-900">
+                        <span className="w-[92px] text-right text-sm font-semibold text-zinc-900">
                           Rs {(lineGross(line) - lineDiscount(line)).toLocaleString()}
                         </span>
                         <button
                           type="button"
                           onClick={() => removeLine(line.key)}
-                          className="flex h-9 w-8 shrink-0 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-red-50 hover:text-red-500"
+                          className="flex h-9 w-8 shrink-0 items-center justify-center rounded-lg text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500"
                           aria-label="Remove item"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
-                      <div className="mt-2 flex items-center justify-end gap-2.5 text-xs text-slate-400">
-                        <span>Discount</span>
-                        <div className="flex gap-2">
-                          {(["flat", "percent"] as const).map((t) => (
-                            <button
-                              key={t}
-                              type="button"
-                              onClick={() => updateLine(line.key, { discountType: t })}
-                              className={
-                                line.discountType === t
-                                  ? "font-semibold text-slate-900 underline underline-offset-4"
-                                  : "text-slate-400 transition-colors hover:text-slate-700"
-                              }
-                            >
-                              {t === "flat" ? "Rs" : "%"}
-                            </button>
-                          ))}
+                      {discountOpen.has(line.key) && (
+                        <div className="mt-3 flex items-center justify-end gap-2.5 rounded-lg bg-zinc-50 px-3 py-2.5 text-xs text-zinc-500">
+                          <span className="font-medium">Item discount</span>
+                          <div className="flex rounded-md border border-zinc-200 bg-white p-0.5">
+                            {(["flat", "percent"] as const).map((t) => (
+                              <button
+                                key={t}
+                                type="button"
+                                onClick={() => updateLine(line.key, { discountType: t })}
+                                className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
+                                  line.discountType === t
+                                    ? "bg-zinc-900 text-white"
+                                    : "text-zinc-500 hover:text-zinc-900"
+                                }`}
+                              >
+                                {t === "flat" ? "Rs" : "%"}
+                              </button>
+                            ))}
+                          </div>
+                          <Input
+                            type="number"
+                            min={0}
+                            value={line.discountValue || ""}
+                            onChange={(e) =>
+                              updateLine(line.key, {
+                                discountValue: Math.max(0, Number(e.target.value) || 0),
+                              })
+                            }
+                            placeholder="0"
+                            className="h-8 w-24 bg-white text-right text-xs"
+                          />
+                          {lineDiscount(line) > 0 && (
+                            <span className="font-semibold text-emerald-600">
+                              − Rs {lineDiscount(line).toLocaleString()}
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => toggleDiscount(line.key)}
+                            className="font-medium text-zinc-600 hover:text-zinc-900"
+                          >
+                            Done
+                          </button>
                         </div>
-                        <Input
-                          type="number"
-                          min={0}
-                          value={line.discountValue || ""}
-                          onChange={(e) =>
-                            updateLine(line.key, {
-                              discountValue: Math.max(0, Number(e.target.value) || 0),
-                            })
-                          }
-                          placeholder="0"
-                          className="h-7 w-20 text-right text-xs"
-                        />
-                        {lineDiscount(line) > 0 && (
-                          <span className="font-semibold text-emerald-600">
-                            − Rs {lineDiscount(line).toLocaleString()}
-                          </span>
-                        )}
-                      </div>
+                      )}
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-sm">
-                  <span className="text-slate-500">
+                <div className="flex items-center justify-between border-t border-zinc-100 pt-4 text-sm">
+                  <span className="text-zinc-500">
                     {lines.length} item{lines.length === 1 ? "" : "s"}
                     {itemDiscounts > 0 && (
                       <span className="text-emerald-600">
@@ -690,7 +744,7 @@ export default function OrderForm() {
                       </span>
                     )}
                   </span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-zinc-900">
                     Subtotal Rs {(subtotal - itemDiscounts).toLocaleString()}
                   </span>
                 </div>
@@ -699,64 +753,64 @@ export default function OrderForm() {
           </section>
         </div>
 
-        {/* Payment & Delivery */}
-        <div className="lg:sticky lg:top-6 lg:self-start">
-          <section className="space-y-5">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
-              Payment &amp; Delivery
-            </h2>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Payment Method</label>
-              <select
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value)}
-                className={selectClass}
-              >
-                <option value="cod">Cash on Delivery</option>
-                <option value="cash">Cash (in hand)</option>
-                <option value="khalti">Khalti</option>
-              </select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Payment Status</label>
-              <select
-                value={paymentStatus}
-                onChange={(e) => setPaymentStatus(e.target.value)}
-                className={selectClass}
-              >
-                <option value="pending">Pending</option>
-                <option value="paid">Paid</option>
-              </select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Delivery Charge (Rs)</label>
-              <Input
-                type="number"
-                min={0}
-                value={deliveryCharge}
-                onChange={(e) => setDeliveryCharge(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Coupon Code (optional)</label>
-              <Input
-                value={couponCode}
-                onChange={(e) => setCouponCode(e.target.value)}
-                placeholder="e.g. SAVE10"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Manual Discount (Rs)</label>
-              <Input
-                type="number"
-                min={0}
-                value={manualDiscount}
-                onChange={(e) => setManualDiscount(e.target.value)}
-              />
+        {/* Payment & summary rail */}
+        <div className="space-y-6 lg:sticky lg:top-6">
+          <section className="rounded-2xl border border-zinc-200 bg-white p-6">
+            <h2 className="mb-5 text-[15px] font-semibold text-zinc-900">Payment</h2>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-zinc-700">Payment method</label>
+                <select
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  className={selectClass}
+                >
+                  <option value="cod">Cash on Delivery</option>
+                  <option value="cash">Cash (in hand)</option>
+                  <option value="khalti">Khalti</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-zinc-700">Payment status</label>
+                <select
+                  value={paymentStatus}
+                  onChange={(e) => setPaymentStatus(e.target.value)}
+                  className={selectClass}
+                >
+                  <option value="pending">Pending</option>
+                  <option value="paid">Paid</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-zinc-700">Delivery charge (Rs)</label>
+                <Input
+                  type="number"
+                  min={0}
+                  value={deliveryCharge}
+                  onChange={(e) => setDeliveryCharge(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-zinc-700">Coupon code (optional)</label>
+                <Input
+                  value={couponCode}
+                  onChange={(e) => setCouponCode(e.target.value)}
+                  placeholder="e.g. SAVE10"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-zinc-700">Manual discount (Rs)</label>
+                <Input
+                  type="number"
+                  min={0}
+                  value={manualDiscount}
+                  onChange={(e) => setManualDiscount(e.target.value)}
+                />
+              </div>
             </div>
 
-            <div className="space-y-1.5 border-t border-slate-100 pt-5 text-sm">
-              <div className="flex justify-between text-slate-600">
+            <div className="mt-6 space-y-2 border-t border-zinc-100 pt-5 text-sm">
+              <div className="flex justify-between text-zinc-600">
                 <span>Subtotal</span>
                 <span>Rs {subtotal.toLocaleString()}</span>
               </div>
@@ -772,18 +826,18 @@ export default function OrderForm() {
                   <span>− Rs {manualDisc.toLocaleString()}</span>
                 </div>
               )}
-              <div className="flex justify-between text-slate-600">
+              <div className="flex justify-between text-zinc-600">
                 <span>Delivery</span>
                 <span>Rs {delivery.toLocaleString()}</span>
               </div>
               {couponCode.trim() && (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-zinc-400">
                   Coupon discount is calculated when the order is saved.
                 </p>
               )}
-              <div className="flex items-baseline justify-between pt-2">
-                <span className="font-medium text-slate-900">Total</span>
-                <span className="text-xl font-bold text-slate-900">
+              <div className="flex items-baseline justify-between border-t border-zinc-100 pt-3">
+                <span className="font-medium text-zinc-900">Total</span>
+                <span className="text-lg font-semibold text-zinc-900">
                   Rs {total.toLocaleString()}
                 </span>
               </div>
@@ -791,14 +845,14 @@ export default function OrderForm() {
 
             <Button
               type="submit"
-              className="w-full"
+              className="mt-6 w-full bg-zinc-900 text-white hover:bg-zinc-800"
               size="lg"
               disabled={createMutation.isPending || lines.length === 0}
             >
               {createMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {createMutation.isPending ? "Creating Order…" : "Create Order"}
+              {createMutation.isPending ? "Creating order…" : "Create order"}
             </Button>
-            <p className="text-center text-xs text-slate-400">
+            <p className="mt-3 text-center text-xs text-zinc-400">
               Stock is reduced automatically, exactly like a website order.
             </p>
           </section>
