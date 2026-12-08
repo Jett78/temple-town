@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, Check, Loader2, Minus, Package, PackagePlus, Plus, Search, Trash2, User, UserCheck, Wallet, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, Loader2, Minus, Package, PackagePlus, Plus, Search, Trash2, UserCheck, X } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
 import { API_ROUTES } from "@/config/api-routes";
 import { getImageUrl } from "@/lib/utils";
@@ -12,7 +12,6 @@ import { showError, showSuccess } from "@/lib/toast-helper";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Product, ProductVariant } from "@/types/product";
 
 const selectClass =
@@ -270,312 +269,282 @@ export default function OrderForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="mx-auto max-w-6xl space-y-10 pb-10">
       <div className="flex items-center gap-4">
         <Link
           href="/dashboard/orders"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
           aria-label="Back to orders"
         >
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Create Order</h1>
-          <p className="text-slate-500 mt-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Create Order</h1>
+          <p className="mt-0.5 text-sm text-slate-500">
             Manually create an order — for phone, walk-in or social-media customers
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1">
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white">1</span>
-              Customer
-            </span>
-            <span className="text-slate-300">→</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1">
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white">2</span>
-              Products
-            </span>
-            <span className="text-slate-300">→</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1">
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white">3</span>
-              Payment &amp; Delivery
-            </span>
-          </div>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                  <User className="h-4 w-4" />
-                </span>
-                Customer
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Full Name *</label>
+      <div className="grid gap-12 lg:grid-cols-3">
+        <div className="space-y-12 lg:col-span-2">
+          {/* Customer */}
+          <section className="space-y-5">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+              Customer
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Full Name *</label>
+                <Input
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="e.g. Ram Sharma"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Phone</label>
+                <div className="flex gap-2">
                   <Input
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="e.g. Ram Sharma"
+                    value={customerPhone}
+                    onChange={(e) => {
+                      setCustomerPhone(e.target.value);
+                      setLookup(null);
+                    }}
+                    placeholder="e.g. 9800000000"
                   />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Phone</label>
-                  <div className="flex gap-2">
-                    <Input
-                      value={customerPhone}
-                      onChange={(e) => {
-                        setCustomerPhone(e.target.value);
-                        setLookup(null);
-                      }}
-                      placeholder="e.g. 9800000000"
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={searchCustomer}
-                      disabled={lookingUp}
-                      className="shrink-0"
-                    >
-                      {lookingUp ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Search className="mr-1.5 h-4 w-4" />
-                      )}
-                      Search
-                    </Button>
-                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={searchCustomer}
+                    disabled={lookingUp}
+                    className="shrink-0"
+                  >
+                    {lookingUp ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Search className="mr-1.5 h-4 w-4" />
+                    )}
+                    Search
+                  </Button>
                 </div>
               </div>
+            </div>
 
-              {lookup && !lookup.found && (
-                <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-                  New customer — no previous orders on this number.
-                </p>
-              )}
-              {lookup?.found && (
-                <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5">
-                    <div className="flex items-start gap-2.5">
-                      <UserCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                      <div className="text-sm">
-                        <p className="font-medium text-emerald-900">
-                          {lookup.name} · {lookup.phone}
-                        </p>
-                        <p className="text-xs text-emerald-700">
-                          {lookup.totalOrders} order{lookup.totalOrders === 1 ? "" : "s"} ·{" "}
-                          {lookup.deliveredOrders} delivered ({lookup.successRate}% delivery
-                          success)
-                          {lookup.customerSince
-                            ? ` · customer since ${new Date(lookup.customerSince).toLocaleDateString()}`
-                            : ""}
-                        </p>
-                        <p className="mt-0.5 text-xs text-emerald-600">
-                          Name and address filled from the last order — edit if changed.
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setLookup(null)}
-                      className="shrink-0 text-xs font-medium text-emerald-700 underline-offset-2 hover:underline"
-                    >
-                      Change
-                    </button>
-                  </div>
-                  {(lookup.totalOrders ?? 0) >= 3 && (lookup.successRate ?? 100) < 60 && (
-                    <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
-                      <p className="text-xs text-red-700">
-                        <span className="font-semibold">CAUTION:</span> this customer is likely to
-                        cancel — only {lookup.deliveredOrders} of {lookup.totalOrders} orders were
-                        delivered ({lookup.successRate}%). Confirm the order before dispatching;
-                        for COD, consider collecting an advance payment first.
+            {lookup && !lookup.found && (
+              <p className="rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-500">
+                New customer — no previous orders on this number.
+              </p>
+            )}
+            {lookup?.found && (
+              <div className="space-y-2">
+                <div className="flex items-start justify-between gap-3 rounded-xl bg-emerald-50 px-4 py-3">
+                  <div className="flex items-start gap-2.5">
+                    <UserCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    <div className="text-sm">
+                      <p className="font-medium text-emerald-900">
+                        {lookup.name} · {lookup.phone}
+                      </p>
+                      <p className="text-xs text-emerald-700">
+                        {lookup.totalOrders} order{lookup.totalOrders === 1 ? "" : "s"} ·{" "}
+                        {lookup.deliveredOrders} delivered ({lookup.successRate}% delivery success)
+                        {lookup.customerSince
+                          ? ` · customer since ${new Date(lookup.customerSince).toLocaleDateString()}`
+                          : ""}
+                      </p>
+                      <p className="mt-0.5 text-xs text-emerald-600">
+                        Name and address filled from the last order — edit if changed.
                       </p>
                     </div>
-                  )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLookup(null)}
+                    className="shrink-0 text-xs font-medium text-emerald-700 underline-offset-2 hover:underline"
+                  >
+                    Change
+                  </button>
                 </div>
-              )}
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Email (optional)</label>
-                <Input
-                  type="email"
-                  value={customerEmail}
-                  onChange={(e) => setCustomerEmail(e.target.value)}
-                  placeholder="customer@example.com"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Shipping Address *</label>
-                <Textarea
-                  value={shippingAddress}
-                  onChange={(e) => setShippingAddress(e.target.value)}
-                  placeholder="Street, city, province, Nepal"
-                  rows={2}
-                />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Landmark</label>
-                  <Input
-                    value={landmark}
-                    onChange={(e) => setLandmark(e.target.value)}
-                    placeholder="Near…"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">District</label>
-                  <Input
-                    value={district}
-                    onChange={(e) => setDistrict(e.target.value)}
-                    placeholder="e.g. Kathmandu"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Order Notes</label>
-                <Textarea
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Anything the delivery team should know"
-                  rows={2}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
-                  <Package className="h-4 w-4" />
-                </span>
-                Products
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search products to add…"
-                  className="pl-9"
-                />
-              </div>
-
-              {searching && <p className="text-sm text-slate-500">Searching…</p>}
-              {!searching && searchTerm.trim() && results.length === 0 && (
-                <p className="text-sm text-slate-500">No products found for “{searchTerm}”.</p>
-              )}
-              {results.length > 0 && (
-                <div className="max-h-64 space-y-3 overflow-y-auto rounded-lg border border-slate-200 p-3">
-                  {results.map((product) => (
-                    <div key={product.id}>
-                      <p className="text-sm font-medium text-slate-900">{product.name}</p>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {(product.variants || []).map((variant) => {
-                          const v = variant as any;
-                          const added = lines.some((l) => l.variantId === variant.id);
-                          return (
-                            <button
-                              key={variant.id}
-                              type="button"
-                              onClick={() => addLine(product, variant)}
-                              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors ${
-                                added
-                                  ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-                                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-                              }`}
-                            >
-                              {added ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
-                              {variantLabel(variant)} · Rs {Number(v.price ?? 0).toLocaleString()} ·{" "}
-                              {Number(v.stockQuantity ?? 0)} in stock
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setCustomOpen((v) => !v)}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
-                >
-                  <PackagePlus className="h-4 w-4" />
-                  Add Custom Item
-                </button>
-                {customOpen && (
-                  <div className="mt-3 flex flex-wrap items-end gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
-                    <div className="min-w-44 flex-1 space-y-1">
-                      <label className="text-xs font-medium text-slate-600">Item name</label>
-                      <Input
-                        value={customName}
-                        onChange={(e) => setCustomName(e.target.value)}
-                        placeholder="e.g. Gift wrapping"
-                        className="h-9 bg-white"
-                      />
-                    </div>
-                    <div className="w-28 space-y-1">
-                      <label className="text-xs font-medium text-slate-600">Price (Rs)</label>
-                      <Input
-                        type="number"
-                        min={0}
-                        value={customPrice}
-                        onChange={(e) => setCustomPrice(e.target.value)}
-                        placeholder="500"
-                        className="h-9 bg-white"
-                      />
-                    </div>
-                    <div className="w-20 space-y-1">
-                      <label className="text-xs font-medium text-slate-600">Qty</label>
-                      <Input
-                        type="number"
-                        min={1}
-                        value={customQty}
-                        onChange={(e) => setCustomQty(e.target.value)}
-                        className="h-9 bg-white"
-                      />
-                    </div>
-                    <Button type="button" size="sm" onClick={addCustomLine} className="h-9">
-                      Add Item
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setCustomOpen(false)}
-                      className="h-9"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
+                {(lookup.totalOrders ?? 0) >= 3 && (lookup.successRate ?? 100) < 60 && (
+                  <div className="flex items-start gap-2.5 rounded-xl bg-red-50 px-4 py-3">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+                    <p className="text-xs text-red-700">
+                      <span className="font-semibold">CAUTION:</span> this customer is likely to
+                      cancel — only {lookup.deliveredOrders} of {lookup.totalOrders} orders were
+                      delivered ({lookup.successRate}%). Confirm the order before dispatching; for
+                      COD, consider collecting an advance payment first.
+                    </p>
                   </div>
                 )}
               </div>
+            )}
 
-              {lines.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">
-                  No products yet — search above and tap a size to add it.
-                </p>
-              ) : (
-                <>
-                <div className="space-y-3">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Email (optional)</label>
+              <Input
+                type="email"
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+                placeholder="customer@example.com"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Shipping Address *</label>
+              <Textarea
+                value={shippingAddress}
+                onChange={(e) => setShippingAddress(e.target.value)}
+                placeholder="Street, city, province, Nepal"
+                rows={2}
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Landmark</label>
+                <Input
+                  value={landmark}
+                  onChange={(e) => setLandmark(e.target.value)}
+                  placeholder="Near…"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">District</label>
+                <Input
+                  value={district}
+                  onChange={(e) => setDistrict(e.target.value)}
+                  placeholder="e.g. Kathmandu"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Order Notes</label>
+              <Textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Anything the delivery team should know"
+                rows={2}
+              />
+            </div>
+          </section>
+
+          {/* Products */}
+          <section className="space-y-5">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+              Products
+            </h2>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Input
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search products to add…"
+                className="pl-9"
+              />
+            </div>
+
+            {searching && <p className="text-sm text-slate-500">Searching…</p>}
+            {!searching && searchTerm.trim() && results.length === 0 && (
+              <p className="text-sm text-slate-500">No products found for “{searchTerm}”.</p>
+            )}
+            {results.length > 0 && (
+              <div className="max-h-64 divide-y divide-slate-100 overflow-y-auto">
+                {results.map((product) => (
+                  <div key={product.id} className="py-3 first:pt-0">
+                    <p className="text-sm font-medium text-slate-900">{product.name}</p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {(product.variants || []).map((variant) => {
+                        const v = variant as any;
+                        const added = lines.some((l) => l.variantId === variant.id);
+                        return (
+                          <button
+                            key={variant.id}
+                            type="button"
+                            onClick={() => addLine(product, variant)}
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs transition-colors ${
+                              added
+                                ? "bg-emerald-100/70 font-medium text-emerald-800"
+                                : "bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+                            }`}
+                          >
+                            {added ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                            {variantLabel(variant)} · Rs {Number(v.price ?? 0).toLocaleString()} ·{" "}
+                            {Number(v.stockQuantity ?? 0)} in stock
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div>
+              <button
+                type="button"
+                onClick={() => setCustomOpen((v) => !v)}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900"
+              >
+                <PackagePlus className="h-4 w-4" />
+                Add Custom Item
+              </button>
+              {customOpen && (
+                <div className="mt-3 flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-4">
+                  <div className="min-w-44 flex-1 space-y-1">
+                    <label className="text-xs font-medium text-slate-600">Item name</label>
+                    <Input
+                      value={customName}
+                      onChange={(e) => setCustomName(e.target.value)}
+                      placeholder="e.g. Gift wrapping"
+                      className="h-9 bg-white"
+                    />
+                  </div>
+                  <div className="w-28 space-y-1">
+                    <label className="text-xs font-medium text-slate-600">Price (Rs)</label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={customPrice}
+                      onChange={(e) => setCustomPrice(e.target.value)}
+                      placeholder="500"
+                      className="h-9 bg-white"
+                    />
+                  </div>
+                  <div className="w-20 space-y-1">
+                    <label className="text-xs font-medium text-slate-600">Qty</label>
+                    <Input
+                      type="number"
+                      min={1}
+                      value={customQty}
+                      onChange={(e) => setCustomQty(e.target.value)}
+                      className="h-9 bg-white"
+                    />
+                  </div>
+                  <Button type="button" size="sm" onClick={addCustomLine} className="h-9">
+                    Add Item
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setCustomOpen(false)}
+                    className="h-9"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {lines.length === 0 ? (
+              <p className="py-6 text-center text-sm text-slate-400">
+                No products yet — search above and tap a size to add it.
+              </p>
+            ) : (
+              <>
+                <div className="divide-y divide-slate-100">
                   {lines.map((line) => (
-                    <div
-                      key={line.key}
-                      className="rounded-xl border border-slate-200 bg-white p-3.5 transition-shadow hover:shadow-sm"
-                    >
-                      <div className="flex items-center gap-3.5">
-                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                    <div key={line.key} className="py-4 first:pt-0">
+                      <div className="flex items-center gap-4">
+                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-slate-50">
                           {line.image ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
@@ -593,7 +562,7 @@ export default function OrderForm() {
                           <p className="truncate text-sm font-semibold text-slate-900">
                             {line.productName}
                             {line.custom && (
-                              <span className="ml-2 rounded-full bg-violet-50 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wider text-violet-600">
+                              <span className="ml-2 align-middle text-[10px] font-bold uppercase tracking-wider text-violet-500">
                                 Custom
                               </span>
                             )}
@@ -627,15 +596,13 @@ export default function OrderForm() {
                             aria-label="Unit price"
                           />
                         </div>
-                        <div className="flex items-center rounded-lg border border-slate-200">
+                        <div className="flex items-center">
                           <button
                             type="button"
                             onClick={() =>
-                              updateLine(line.key, {
-                                quantity: Math.max(1, line.quantity - 1),
-                              })
+                              updateLine(line.key, { quantity: Math.max(1, line.quantity - 1) })
                             }
-                            className="flex h-9 w-8 items-center justify-center text-slate-500 transition-colors hover:text-slate-900 disabled:opacity-30"
+                            className="flex h-9 w-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30"
                             disabled={line.quantity <= 1}
                             aria-label="Decrease quantity"
                           >
@@ -650,15 +617,13 @@ export default function OrderForm() {
                                 quantity: Math.max(1, Number(e.target.value) || 1),
                               })
                             }
-                            className="h-9 w-10 border-x border-slate-200 text-center text-sm font-medium focus:outline-none"
+                            className="h-9 w-10 text-center text-sm font-medium focus:outline-none"
                             aria-label="Quantity"
                           />
                           <button
                             type="button"
-                            onClick={() =>
-                              updateLine(line.key, { quantity: line.quantity + 1 })
-                            }
-                            className="flex h-9 w-8 items-center justify-center text-slate-500 transition-colors hover:text-slate-900"
+                            onClick={() => updateLine(line.key, { quantity: line.quantity + 1 })}
+                            className="flex h-9 w-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900"
                             aria-label="Increase quantity"
                           >
                             <Plus className="h-3.5 w-3.5" />
@@ -667,30 +632,28 @@ export default function OrderForm() {
                         <span className="w-24 text-right text-sm font-bold text-slate-900">
                           Rs {(lineGross(line) - lineDiscount(line)).toLocaleString()}
                         </span>
-                        <Button
+                        <button
                           type="button"
-                          variant="ghost"
-                          size="icon"
                           onClick={() => removeLine(line.key)}
-                          className="shrink-0 text-slate-300 hover:bg-red-50 hover:text-red-600"
+                          className="flex h-9 w-8 shrink-0 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-red-50 hover:text-red-500"
                           aria-label="Remove item"
                         >
                           <Trash2 className="h-4 w-4" />
-                        </Button>
+                        </button>
                       </div>
-                      <div className="mt-3 flex items-center justify-end gap-2 border-t border-dashed border-slate-100 pt-2.5 text-xs text-slate-500">
+                      <div className="mt-2 flex items-center justify-end gap-2.5 text-xs text-slate-400">
                         <span>Discount</span>
-                        <div className="flex rounded-md border border-slate-200 p-0.5">
+                        <div className="flex gap-2">
                           {(["flat", "percent"] as const).map((t) => (
                             <button
                               key={t}
                               type="button"
                               onClick={() => updateLine(line.key, { discountType: t })}
-                              className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
+                              className={
                                 line.discountType === t
-                                  ? "bg-slate-900 text-white"
-                                  : "text-slate-500 hover:text-slate-900"
-                              }`}
+                                  ? "font-semibold text-slate-900 underline underline-offset-4"
+                                  : "text-slate-400 transition-colors hover:text-slate-700"
+                              }
                             >
                               {t === "flat" ? "Rs" : "%"}
                             </button>
@@ -717,7 +680,7 @@ export default function OrderForm() {
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3.5 py-2.5 text-sm">
+                <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-sm">
                   <span className="text-slate-500">
                     {lines.length} item{lines.length === 1 ? "" : "s"}
                     {itemDiscounts > 0 && (
@@ -731,119 +694,114 @@ export default function OrderForm() {
                     Subtotal Rs {(subtotal - itemDiscounts).toLocaleString()}
                   </span>
                 </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
+              </>
+            )}
+          </section>
         </div>
 
-        <div className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                  <Wallet className="h-4 w-4" />
-                </span>
-                Payment &amp; Delivery
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Payment Method</label>
-                <select
-                  value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value)}
-                  className={selectClass}
-                >
-                  <option value="cod">Cash on Delivery</option>
-                  <option value="cash">Cash (in hand)</option>
-                  <option value="khalti">Khalti</option>
-                </select>
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Payment Status</label>
-                <select
-                  value={paymentStatus}
-                  onChange={(e) => setPaymentStatus(e.target.value)}
-                  className={selectClass}
-                >
-                  <option value="pending">Pending</option>
-                  <option value="paid">Paid</option>
-                </select>
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Delivery Charge (Rs)</label>
-                <Input
-                  type="number"
-                  min={0}
-                  value={deliveryCharge}
-                  onChange={(e) => setDeliveryCharge(e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Coupon Code (optional)</label>
-                <Input
-                  value={couponCode}
-                  onChange={(e) => setCouponCode(e.target.value)}
-                  placeholder="e.g. SAVE10"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Manual Discount (Rs)</label>
-                <Input
-                  type="number"
-                  min={0}
-                  value={manualDiscount}
-                  onChange={(e) => setManualDiscount(e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-1.5 border-t border-slate-100 pt-4 text-sm">
-                <div className="flex justify-between text-slate-600">
-                  <span>Subtotal</span>
-                  <span>Rs {subtotal.toLocaleString()}</span>
-                </div>
-                {itemDiscounts > 0 && (
-                  <div className="flex justify-between text-emerald-600">
-                    <span>Item discounts</span>
-                    <span>− Rs {itemDiscounts.toLocaleString()}</span>
-                  </div>
-                )}
-                {manualDisc > 0 && (
-                  <div className="flex justify-between text-emerald-600">
-                    <span>Manual discount</span>
-                    <span>− Rs {manualDisc.toLocaleString()}</span>
-                  </div>
-                )}
-                <div className="flex justify-between text-slate-600">
-                  <span>Delivery</span>
-                  <span>Rs {delivery.toLocaleString()}</span>
-                </div>
-                {couponCode.trim() && (
-                  <p className="text-xs text-slate-400">
-                    Coupon discount is calculated when the order is saved.
-                  </p>
-                )}
-                <div className="flex items-center justify-between rounded-lg bg-slate-900 px-3.5 py-3 text-white">
-                  <span className="text-sm font-medium">Total</span>
-                  <span className="text-lg font-bold">Rs {total.toLocaleString()}</span>
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                className="w-full"
-                size="lg"
-                disabled={createMutation.isPending || lines.length === 0}
+        {/* Payment & Delivery */}
+        <div className="lg:sticky lg:top-6 lg:self-start">
+          <section className="space-y-5">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+              Payment &amp; Delivery
+            </h2>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Payment Method</label>
+              <select
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+                className={selectClass}
               >
-                {createMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {createMutation.isPending ? "Creating Order…" : "Create Order"}
-              </Button>
-              <p className="text-center text-xs text-slate-400">
-                Stock is reduced automatically, exactly like a website order.
-              </p>
-            </CardContent>
-          </Card>
+                <option value="cod">Cash on Delivery</option>
+                <option value="cash">Cash (in hand)</option>
+                <option value="khalti">Khalti</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Payment Status</label>
+              <select
+                value={paymentStatus}
+                onChange={(e) => setPaymentStatus(e.target.value)}
+                className={selectClass}
+              >
+                <option value="pending">Pending</option>
+                <option value="paid">Paid</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Delivery Charge (Rs)</label>
+              <Input
+                type="number"
+                min={0}
+                value={deliveryCharge}
+                onChange={(e) => setDeliveryCharge(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Coupon Code (optional)</label>
+              <Input
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+                placeholder="e.g. SAVE10"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Manual Discount (Rs)</label>
+              <Input
+                type="number"
+                min={0}
+                value={manualDiscount}
+                onChange={(e) => setManualDiscount(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5 border-t border-slate-100 pt-5 text-sm">
+              <div className="flex justify-between text-slate-600">
+                <span>Subtotal</span>
+                <span>Rs {subtotal.toLocaleString()}</span>
+              </div>
+              {itemDiscounts > 0 && (
+                <div className="flex justify-between text-emerald-600">
+                  <span>Item discounts</span>
+                  <span>− Rs {itemDiscounts.toLocaleString()}</span>
+                </div>
+              )}
+              {manualDisc > 0 && (
+                <div className="flex justify-between text-emerald-600">
+                  <span>Manual discount</span>
+                  <span>− Rs {manualDisc.toLocaleString()}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-slate-600">
+                <span>Delivery</span>
+                <span>Rs {delivery.toLocaleString()}</span>
+              </div>
+              {couponCode.trim() && (
+                <p className="text-xs text-slate-400">
+                  Coupon discount is calculated when the order is saved.
+                </p>
+              )}
+              <div className="flex items-baseline justify-between pt-2">
+                <span className="font-medium text-slate-900">Total</span>
+                <span className="text-xl font-bold text-slate-900">
+                  Rs {total.toLocaleString()}
+                </span>
+              </div>
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full"
+              size="lg"
+              disabled={createMutation.isPending || lines.length === 0}
+            >
+              {createMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {createMutation.isPending ? "Creating Order…" : "Create Order"}
+            </Button>
+            <p className="text-center text-xs text-slate-400">
+              Stock is reduced automatically, exactly like a website order.
+            </p>
+          </section>
         </div>
       </div>
     </form>
