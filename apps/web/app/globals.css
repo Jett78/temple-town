@@ -206,12 +206,13 @@
 
 @theme inline {
   --font-heading: var(--font-sans);
-  /* Secondary brand font: SF Display — real SF on Apple devices via the
-     system stack, Inter as the designed fallback everywhere else. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display",
-    "SF Display", var(--font-inter), "Segoe UI", Roboto, "Helvetica Neue",
+  /* Primary font: SF Display, self-hosted via next/font/local (see
+     layout.tsx) so it renders on Windows/Android too, not just Apple
+     devices. System SF names follow for platforms that ship it natively. */
+  --font-sans: var(--font-sf-display), "SF Pro Display", "SF Display",
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, sans-serif;
-  /* Primary brand font: Aura Regular (loaded as Anton — see layout.tsx). */
+  /* Display brand font: Aura Regular (loaded as Anton — see layout.tsx). */
   --font-serif: var(--font-display-face), "Aura", "Anton", sans-serif;
   --font-display: var(--font-display-face), "Aura", "Anton", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Anton, Inter } from "next/font/google";
+import { Anton } from "next/font/google";
+import localFont from "next/font/local";
 import { GoogleTagManager } from "@next/third-parties/google";
 import Script from "next/script";
 import { QueryProvider } from "@/providers/query-provider";
@@ -13,7 +14,19 @@ import { Toaster } from "@/components/ui/toast";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// Primary font per Jeet (2026-12-09): SF Display, self-hosted so it
+// renders on every platform — the old system stack silently fell back to
+// Inter on Windows/Android. Weights 400/500/600/700, verified SF Pro Display.
+const sfDisplay = localFont({
+  src: [
+    { path: "./fonts/sf-pro-display-regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/sf-pro-display-medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/sf-pro-display-semibold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/sf-pro-display-bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-sf-display",
+  display: "swap",
+});
 // Primary brand font per Jeet's updated typography sheet: "Aura Regular",
 // a heavy condensed display sans. The fonts sold as "Aura" online are
 // different designs (and personal-use only), so Anton (Google Fonts, OFL)
@@ -59,7 +72,7 @@ export default async function RootLayout({
   const seo = await getPublicSeoSettings();
 
   return (
-    <html lang="en" className={cn("scroll-smooth", inter.variable, aura.variable)}>
+    <html lang="en" className={cn("scroll-smooth", sfDisplay.variable, aura.variable)}>
       <body className="antialiased">
         {seo?.gtmContainerId && (
           <GoogleTagManager gtmId={seo.gtmContainerId} />
