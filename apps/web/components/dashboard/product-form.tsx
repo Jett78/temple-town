@@ -223,6 +223,26 @@ export function ProductForm({ product }: ProductFormProps) {
   const [tiers, setTiers] = useState<{ minQty: string; price: string }[]>(() =>
     (product?.quantityTiers ?? []).map((t) => ({ minQty: String(t.minQty), price: String(t.price) })),
   );
+  // Highest price any variant of this product actually sells at — a bulk
+  // tier at or above it can never apply (customers always pay the lower
+  // price), so the form warns about such dead tiers.
+  const maxSellingPrice = (() => {
+    const nums: number[] = [];
+    if (variantMode === "options") {
+      const base = parseInt(basePrice, 10);
+      if (Number.isFinite(base) && base > 0) nums.push(base);
+      Object.values(optGrid).forEach((r) => {
+        const n = parseInt(r.price, 10);
+        if (Number.isFinite(n) && n > 0) nums.push(n);
+      });
+    } else {
+      variants.forEach((r) => {
+        const n = parseInt(r.price, 10);
+        if (Number.isFinite(n) && n > 0) nums.push(n);
+      });
+    }
+    return nums.length > 0 ? Math.max(...nums) : null;
+  })();
   const [bulkCompareAt, setBulkCompareAt] = useState("");
   const [bulkStock, setBulkStock] = useState("");
   const [customSize, setCustomSize] = useState("");
@@ -1255,6 +1275,16 @@ export function ProductForm({ product }: ProductFormProps) {
                 >
                   Remove
                 </button>
+                {maxSellingPrice !== null &&
+                  tier.price !== "" &&
+                  parseInt(tier.price, 10) >= maxSellingPrice && (
+                    <p className="w-full text-[11px] leading-relaxed text-amber-600">
+                      This tier will never apply — Rs {parseInt(tier.price, 10).toLocaleString()} is not
+                      lower than your selling price (Rs {maxSellingPrice.toLocaleString()}). Customers
+                      always pay the lower price, so set the tier below Rs{" "}
+                      {maxSellingPrice.toLocaleString()} to make it work.
+                    </p>
+                  )}
               </div>
             ))}
           </div>

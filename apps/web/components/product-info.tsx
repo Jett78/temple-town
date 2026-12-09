@@ -184,14 +184,16 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
         )}
       </div>
 
-      {/* Quantity price breaks */}
-      {product.quantityTiers && product.quantityTiers.length > 0 && (
+      {/* Quantity price breaks — only tiers that actually beat the
+          currently selected variant's price are shown */}
+      {product.quantityTiers && product.quantityTiers.some((t) => t.price < displayPrice) && (
         <div className="mt-6 border border-gray-200">
           <p className="border-b border-gray-200 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-900">
             Buy more, pay less
           </p>
           <ul>
             {[...product.quantityTiers]
+              .filter((t) => t.price < displayPrice)
               .sort((a, b) => a.minQty - b.minQty)
               .map((tier) => (
                 <li
