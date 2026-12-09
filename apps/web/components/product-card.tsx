@@ -20,7 +20,7 @@ interface ProductCardProps {
 
 /** Card price format, matching the reference design: RS1,550.00 */
 function formatCardPrice(value: number): string {
-  return `RS${value.toLocaleString("en-IN", {
+  return `RS ${value.toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
