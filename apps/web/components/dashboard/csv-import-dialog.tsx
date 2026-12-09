@@ -14,8 +14,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useCrud } from "@/hooks/useCRUD";
 import { API_ROUTES } from "@/config/api-routes";
+import { apiClient } from "@/lib/api-client";
 import {
   parseCsvToProducts,
+  isSimpleParsedProduct,
   buildNameToIdMap,
   autoMapFields,
   remapCsvData,
@@ -78,9 +80,10 @@ export default function CsvImportDialog({
   const [importProgress, setImportProgress] = useState({ current: 0, total: 0 });
   const [importResult, setImportResult] = useState<ImportResult | null>(null);
   const [fileName, setFileName] = useState<string>("");
+  const [importMode, setImportMode] = useState<"create" | "update">("create");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { create } = useCrud<Record<string, any>>({
+  const { create, put } = useCrud<Record<string, any>>({
     endpoint: API_ROUTES.PRODUCT,
     queryKey: "products",
     isAuthenticated: true,
@@ -96,6 +99,7 @@ export default function CsvImportDialog({
     setImportProgress({ current: 0, total: 0 });
     setImportResult(null);
     setFileName("");
+    setImportMode("create");
     if (fileInputRef.current) fileInputRef.current.value = "";
   }, []);
 
@@ -187,7 +191,11 @@ export default function CsvImportDialog({
         tags: product.tags.length > 0 ? product.tags : undefined,
       };
 
-      const hasVariants = product.variants.length > 0 && product.variants.some(
+      if (product.images.length > 0) {
+        payload.images = product.images;
+      }
+
+      const hasVariants = !isSimpleParsedProduct(product) && product.variants.length > 0 && product.variants.some(
         (v) => v.sku || v.price !== null || v.stockQuantity !== null
       );
 
@@ -227,7 +235,27 @@ export default function CsvImportDialog({
       }
 
       try {
-        await create.mutateAsync(payload);
+        if (importMode === "update") {
+          // Upsert by slug: update the existing product when the slug is
+          // already in the store, otherwise create it.
+          let existingId: string | null = null;
+          try {
+            const res: any = await apiClient(
+              `${API_ROUTES.PRODUCT}/slug/${product.slug}`,
+              { isAuthenticated: true }
+            );
+            existingId = (res?.data ?? res)?.id ?? null;
+          } catch {
+            existingId = null;
+          }
+          if (existingId) {
+            await put.mutateAsync({ id: existingId, data: payload });
+          } else {
+            await create.mutateAsync(payload);
+          }
+        } else {
+          await create.mutateAsync(payload);
+        }
         result.succeeded++;
       } catch (err: any) {
         result.failed++;
@@ -386,6 +414,36 @@ export default function CsvImportDialog({
                 onChange={handleFileSelect}
                 className="hidden"
               />
+              {rawCsvData.length > 0 && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setImportMode("create")}
+                    className={`rounded-lg border p-3.5 text-left transition-colors ${importMode === "create" ? "border-slate-900 bg-slate-50" : "border-slate-200 hover:border-slate-300"}`}
+                  >
+                    <span className="flex items-center justify-between text-sm font-semibold text-slate-800">
+                      Create new products
+                      {importMode === "create" && <Check className="size-4 text-slate-900" />}
+                    </span>
+                    <span className="mt-1 block text-xs leading-relaxed text-slate-500">
+                      Fails for any product whose slug already exists in the store.
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setImportMode("update")}
+                    className={`rounded-lg border p-3.5 text-left transition-colors ${importMode === "update" ? "border-slate-900 bg-slate-50" : "border-slate-200 hover:border-slate-300"}`}
+                  >
+                    <span className="flex items-center justify-between text-sm font-semibold text-slate-800">
+                      Update existing products
+                      {importMode === "update" && <Check className="size-4 text-slate-900" />}
+                    </span>
+                    <span className="mt-1 block text-xs leading-relaxed text-slate-500">
+                      Matches by slug and updates price, stock and details. New slugs are created. Use this to re-import an edited export.
+                    </span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -629,7 +687,7 @@ export default function CsvImportDialog({
                           <td className="px-3 py-2 text-slate-500">{i + 1}</td>
                           <td className="px-3 py-2 font-medium text-slate-700">{product.name}</td>
                           <td className="px-3 py-2 text-slate-600">
-                            {product.variants.length > 0 ? product.variants.length : "—"}
+                            {isSimpleParsedProduct(product) ? "Simple" : product.variants.length}
                           </td>
                           <td className="px-3 py-2">
                             <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${

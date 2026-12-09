@@ -18,6 +18,7 @@ export interface CsvExportRow {
   isFeatured: string;
   tags: string;
   isActive: string;
+  images: string;
   variantSku: string;
   variantPrice: string;
   variantCompareAtPrice: string;
@@ -32,6 +33,13 @@ export interface CsvExportRow {
 
 // ─── Export ──────────────────────────────────────────────────────────────────
 
+function formatImageKeys(product: Product): string {
+  return (product.images || [])
+    .map((img) => img.imageKey)
+    .filter(Boolean)
+    .join(" | ");
+}
+
 function formatVariantAttributes(variant: ProductVariant): string {
   if (!variant.attributes || variant.attributes.length === 0) return "";
   return variant.attributes
@@ -44,8 +52,14 @@ export function productsToCsvRows(products: Product[]): CsvExportRow[] {
 
   for (const product of products) {
     const hasVariants = product.variants && product.variants.length > 0;
+    // A product whose only variant has no attributes is a simple product
+    // wearing its auto-created default variant — export it in simple shape
+    // (product-level price/stock, no variant SKU) so a re-import restores it
+    // as a simple product instead of a 1-variant product.
+    const onlyVariant = hasVariants && product.variants!.length === 1 ? product.variants![0] : undefined;
+    const isDefaultVariantOnly = !!onlyVariant && (!onlyVariant.attributes || onlyVariant.attributes.length === 0);
 
-    if (hasVariants) {
+    if (hasVariants && !isDefaultVariantOnly) {
       for (const variant of product.variants!) {
         rows.push({
           name: product.name,
@@ -62,6 +76,7 @@ export function productsToCsvRows(products: Product[]): CsvExportRow[] {
           isFeatured: String(product.isFeatured),
           tags: product.tags?.join(", ") || "",
           isActive: String(product.isActive),
+          images: formatImageKeys(product),
           variantSku: variant.sku || "",
           variantPrice: String(variant.price ?? ""),
           variantCompareAtPrice: String(variant.compareAtPrice ?? ""),
@@ -90,13 +105,14 @@ export function productsToCsvRows(products: Product[]): CsvExportRow[] {
         isFeatured: String(product.isFeatured),
         tags: product.tags?.join(", ") || "",
         isActive: String(product.isActive),
+        images: formatImageKeys(product),
         variantSku: "",
-        variantPrice: String(product.price ?? ""),
-        variantCompareAtPrice: String(product.compareAtPrice ?? ""),
-        variantCostPrice: String(product.costPrice ?? ""),
-        variantStockQuantity: String(product.stockQuantity ?? ""),
-        variantWeight: String(product.weight ?? ""),
-        variantBarcode: product.barcode || "",
+        variantPrice: String(product.price ?? onlyVariant?.price ?? ""),
+        variantCompareAtPrice: String(product.compareAtPrice ?? onlyVariant?.compareAtPrice ?? ""),
+        variantCostPrice: String(product.costPrice ?? onlyVariant?.costPrice ?? ""),
+        variantStockQuantity: String(product.stockQuantity ?? onlyVariant?.stockQuantity ?? ""),
+        variantWeight: String(product.weight ?? onlyVariant?.weight ?? ""),
+        variantBarcode: product.barcode || onlyVariant?.barcode || "",
         variantAllowBackorder: String(product.allowBackorder ?? false),
         variantLowStockThreshold: String(product.lowStockThreshold ?? ""),
         variantAttributes: "",
@@ -136,6 +152,7 @@ export interface ParsedVariant {
 }
 
 export interface ParsedProduct {
+  images: string[];
   name: string;
   slug: string;
   description: string;
@@ -170,6 +187,7 @@ export const IMPORT_FIELDS: { key: string; label: string; required: boolean; gro
   { key: "isFeatured", label: "Is Featured", required: false, group: "product", hint: "true/false" },
   { key: "tags", label: "Tags", required: false, group: "product", hint: "Comma-separated" },
   { key: "isActive", label: "Is Active", required: false, group: "product", hint: "true/false" },
+  { key: "images", label: "Images", required: false, group: "product", hint: "Image keys separated by |" },
   { key: "price", label: "Price (Rs)", required: false, group: "product", hint: "Product-level price" },
   { key: "compareAtPrice", label: "Compare At Price", required: false, group: "product" },
   { key: "costPrice", label: "Cost Price", required: false, group: "product" },
@@ -303,6 +321,20 @@ function resolveId(
   return id;
 }
 
+/**
+ * A parsed product counts as "simple" (no real variants) when it has at most
+ * one variant row and that row carries no attributes and no variant SKU of
+ * its own (or the SKU just repeats the product SKU — the shape older exports
+ * produced for simple products). Simple products must be imported with
+ * product-level price/stock, not as a 1-variant product.
+ */
+export function isSimpleParsedProduct(product: ParsedProduct): boolean {
+  if (product.variants.length > 1) return false;
+  return product.variants.every(
+    (v) => v.attributes.length === 0 && (!v.sku || v.sku === product.sku)
+  );
+}
+
 export function parseCsvToProducts(
   data: Record<string, string>[],
   nameMap: NameToIdMap
@@ -356,7 +388,9 @@ export function parseCsvToProducts(
       existing._errors.push(...errors);
     } else {
       const tags = (row.tags || "").split(",").map((t) => t.trim()).filter(Boolean);
+      const images = (row.images || "").split("|").map((t) => t.trim()).filter(Boolean);
       const product: ParsedProduct = {
+        images,
         name: productName,
         slug: (row.slug || "").trim() || generateSlug(productName),
         description: (row.description || "").trim(),
