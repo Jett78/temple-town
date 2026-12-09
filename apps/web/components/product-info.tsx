@@ -8,6 +8,7 @@ import { dispatchOpenCart } from "@/components/cart/cart-icon";
 import { useCartStore } from "@/stores/cart-store";
 import { showSuccess, showError } from "@/lib/toast-helper";
 import CountdownTimer from "@/components/countdown-timer";
+import { SizeFinderModal } from "@/components/size-finder-modal";
 import { normalizeAttributeName, getAttributeDisplayName, cn } from "@/lib/utils";
 
 interface ProductInfoProps {
@@ -32,6 +33,7 @@ function formatDetailPrice(price: number): string {
 export default function ProductInfo({ product, selectedVariant, onSelectVariant, flashSale, onAddToCart, showStickyBar }: ProductInfoProps) {
   const hasVariants = product.variants && product.variants.length > 0;
   const [quantity, setQuantity] = React.useState(1);
+  const [sizeFinderOpen, setSizeFinderOpen] = React.useState(false);
   const [descOpen, setDescOpen] = React.useState(false);
   const atcButtonRef = React.useRef<HTMLButtonElement>(null);
   const [atcInView, setAtcInView] = React.useState(true);
@@ -103,6 +105,9 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedVariant?.id]);
+
+  const sizeGroupKey = Object.keys(attributeGroups).find((k) => k.toLowerCase() === "size");
+  const sizeGroup = sizeGroupKey ? attributeGroups[sizeGroupKey] : undefined;
 
   const handleSelectValue = (attrName: string, value: string) => {
     if (!hasVariants) return;
@@ -222,10 +227,21 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
             const selectedValue = selectedAttrs[attrName];
             return (
               <div key={attrName}>
-                <h3 className="text-xs uppercase tracking-[0.15em] text-gray-900">
-                  {group.displayName}:{" "}
-                  <span className="text-gray-500">{selectedValue ?? ""}</span>
-                </h3>
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="text-xs uppercase tracking-[0.15em] text-gray-900">
+                    {group.displayName}:{" "}
+                    <span className="text-gray-500">{selectedValue ?? ""}</span>
+                  </h3>
+                  {attrName === sizeGroupKey && (
+                    <button
+                      type="button"
+                      onClick={() => setSizeFinderOpen(true)}
+                      className="shrink-0 text-xs text-gray-500 underline underline-offset-4 transition-colors hover:text-gray-900"
+                    >
+                      Know your size
+                    </button>
+                  )}
+                </div>
                 <div className="mt-3.5 flex flex-wrap gap-2">
                   {Array.from(group.values).map((value) => {
                     const isSelected = selectedValue === value;
@@ -363,6 +379,18 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
             {canAdd ? "Add to Cart" : "Out of Stock"}
           </button>
         </div>
+      )}
+
+      {sizeFinderOpen && sizeGroupKey && sizeGroup && (
+        <SizeFinderModal
+          sizes={Array.from(sizeGroup.values)}
+          onClose={() => setSizeFinderOpen(false)}
+          onSelect={(label) => {
+            handleSelectValue(sizeGroupKey, label);
+            setSizeFinderOpen(false);
+            showSuccess(`Size ${label} selected`);
+          }}
+        />
       )}
     </div>
   );
