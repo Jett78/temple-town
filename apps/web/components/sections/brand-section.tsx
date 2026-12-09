@@ -27,7 +27,6 @@ export default async function BrandSection() {
 
   return (
     <ProductTabs
-      title="Shop by Brand"
       tabs={tabs}
       flashSaleProducts={flashSaleProducts}
       viewAllParam="brandId"

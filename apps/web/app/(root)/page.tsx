@@ -12,7 +12,6 @@ import CollectionSection from "@/components/sections/collection-section";
 import TrustFeatures from "@/components/sections/trust-features";
 import WhyChooseUs from "@/components/sections/why-choose-us";
 import FlashSaleSection from "@/components/sections/flash-sale-section";
-import { BottomBanner } from "@/components/sections/bottom-banner";
 export default async function Home() {
   // const posts = await getBlogs({ take: 3, isActive: true });
 
@@ -26,7 +25,6 @@ export default async function Home() {
       {/* <WhyChooseUs /> */}
       <BrandSection />
       <CollectionSection />
-      <BottomBanner />
       <FeaturedProducts />
       {/* <BlogSection posts={posts} />
       <TrustFeatures />

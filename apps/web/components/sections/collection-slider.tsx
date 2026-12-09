@@ -27,7 +27,7 @@ function Tile({ collection }: { collection: CollectionTile }) {
           alt={collection.name}
           fill
           className="object-cover transition-transform duration-700 group-hover:scale-105"
-          sizes="(max-width: 1024px) 50vw, 25vw"
+          sizes="(max-width: 1024px) 50vw, 33vw"
         />
       ) : (
         <div className="flex h-full items-center justify-center bg-linear-to-br from-gray-700 to-gray-900 text-6xl font-bold text-white/20">
@@ -38,10 +38,7 @@ function Tile({ collection }: { collection: CollectionTile }) {
       {/* Soft shade at the bottom so the text stays readable */}
       <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/70 to-transparent" />
       <div className="absolute bottom-0 left-0 p-5 sm:p-7">
-        <h3 className="text-sm font-semibold uppercase tracking-[0.08em] text-white sm:text-lg">
-          {collection.name}
-        </h3>
-        <span className="mt-4 whitespace-nowrap inline-block border border-white sm:px-6 px-4 py-3 text-[8px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-300 group-hover:bg-white group-hover:text-black sm:text-xs">
+        <span className="whitespace-nowrap inline-block border border-white sm:px-6 px-4 py-3 text-[8px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-300 group-hover:bg-white group-hover:text-black sm:text-xs">
           View Collection
         </span>
       </div>
@@ -50,8 +47,8 @@ function Tile({ collection }: { collection: CollectionTile }) {
 }
 
 /**
- * Collection tiles: a plain grid up to four collections; beyond that a
- * slider showing four at a time, same behaviour as the product sliders.
+ * Collection tiles: a plain grid up to three collections; beyond that a
+ * slider showing three at a time, same behaviour as the product sliders.
  */
 export default function CollectionSlider({
   collections,
@@ -60,9 +57,9 @@ export default function CollectionSlider({
 }) {
   const sliderRef = React.useRef<Slider>(null);
 
-  if (collections.length <= 4) {
+  if (collections.length <= 3) {
     return (
-      <div className="grid grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3">
         {collections.map((collection) => (
           <Tile key={collection.id} collection={collection} />
         ))}
@@ -73,7 +70,7 @@ export default function CollectionSlider({
   const settings = {
     dots: true,
     infinite: true,
-    slidesToShow: 4,
+    slidesToShow: 3,
     slidesToScroll: 1,
     speed: 500,
     autoplay: false,

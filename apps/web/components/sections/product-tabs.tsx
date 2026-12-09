@@ -17,13 +17,16 @@ export interface ProductTab {
 }
 
 interface ProductTabsProps {
-  title: string;
+  /** Section heading; omit to render the section without a title. */
+  title?: string;
   tabs: ProductTab[];
   flashSaleProducts: ActiveFlashSaleProduct[];
   /** Query param the View All button filters by; null = plain /products. */
   viewAllParam: "categoryId" | "brandId" | null;
   /** Shown when the active tab has no products (e.g. a brand with none yet). */
   emptyText?: string;
+  /** Products per row in the grid; more than this becomes a slider. Default 4. */
+  columns?: 3 | 4;
 }
 
 /**
@@ -37,6 +40,7 @@ export default function ProductTabs({
   flashSaleProducts,
   viewAllParam,
   emptyText,
+  columns = 4,
 }: ProductTabsProps) {
   const sliderRef = useRef<Slider | null>(null);
   const [activeId, setActiveId] = useState(tabs[0]?.id);
@@ -52,14 +56,16 @@ export default function ProductTabs({
   return (
     <section className="py-14 sm:py-20">
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
-        <div className="text-center">
-          <h2 className="font-display text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
-            {title}
-          </h2>
-        </div>
+        {title ? (
+          <div className="text-center">
+            <h2 className="font-display text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
+              {title}
+            </h2>
+          </div>
+        ) : null}
 
         {/* Tabs */}
-        <div className="mt-9 flex flex-wrap justify-start border-b border-gray-200">
+        <div className="mt-9 flex flex-wrap justify-center border-b border-gray-200">
           {tabs.map((tab) => {
             const isActive = tab.id === active.id;
             return (
@@ -81,15 +87,15 @@ export default function ProductTabs({
           })}
         </div>
 
-        {/* Products of the active tab: 4 in a grid; more than 4 becomes a slider */}
+        {/* Products of the active tab: up to `columns` in a grid; more becomes a slider */}
         {active.products.length > 0 ? (
-          active.products.length > 4 ? (
+          active.products.length > columns ? (
             <div key={active.id} className="relative mt-10">
               <Slider
                 ref={sliderRef}
                 dots
                 infinite
-                slidesToShow={4}
+                slidesToShow={columns}
                 slidesToScroll={1}
                 speed={500}
                 arrows={false}
@@ -138,7 +144,7 @@ export default function ProductTabs({
           ) : (
             <div
               key={active.id}
-              className="mt-10 grid grid-cols-2 gap-5 lg:grid-cols-3 xl:grid-cols-4"
+              className={`mt-10 grid grid-cols-2 gap-5 lg:grid-cols-3 ${columns === 4 ? "xl:grid-cols-4" : ""}`}
             >
               {active.products.map((product, index) => {
                 const productVariantIds = product.variants?.map((v) => v.id) || [];

@@ -20,9 +20,9 @@ export class CreateBannerDto {
   @MaxLength(500)
   videoUrl?: string;
 
-  @ApiProperty({ example: 'hero', enum: ['hero', 'mid', 'bottom'] })
+  @ApiProperty({ example: 'hero', enum: ['hero', 'mid'] })
   @IsString()
-  @IsIn(['hero', 'mid', 'bottom'])
+  @IsIn(['hero', 'mid'])
   type: string;
 
   @ApiPropertyOptional({ example: '/products/summer-collection' })

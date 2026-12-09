@@ -42,10 +42,10 @@ export default async function CategoryProducts() {
 
   return (
     <ProductTabs
-      title="Shop by Category"
       tabs={tabs}
       flashSaleProducts={flashSaleProducts}
       viewAllParam="categoryId"
+      columns={3}
     />
   );
 }

@@ -7,9 +7,10 @@ import type { ActiveFlashSaleProduct } from "@/types/flash-sale";
 import { ChevronLeft } from "lucide-react";
 import ProductImages from "@/components/product-images";
 import ProductInfo from "@/components/product-info";
-import RatingSummary from "@/components/rating-summary";
-import ReviewList from "@/components/review-list";
-import ReviewForm from "@/components/review-form";
+// Reviews section commented out (2026-12-09) — imports kept for re-enable:
+// import RatingSummary from "@/components/rating-summary";
+// import ReviewList from "@/components/review-list";
+// import ReviewForm from "@/components/review-form";
 interface ProductDetailClientProps {
   product: Product;
   /** Server-rendered related-products section, streamed in behind Suspense. */
@@ -21,7 +22,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
     product.variants?.[0] ?? null
   );
-  const [ratingFilter, setRatingFilter] = useState<number | null>(null);
+  // const [ratingFilter, setRatingFilter] = useState<number | null>(null); // reviews commented out
 
   const displayImages = product.images || [];
   const currentStock = selectedVariant?.stockQuantity ?? product.stockQuantity ?? 0;
@@ -62,9 +63,10 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
           </div>
         </div>
 
-        {/* Reviews Section */}
+        {/* Reviews Section — commented out 2026-12-09 per Jeet
+        
         <div className="mt-16 max-w-350 mx-auto pt-12 border-t border-gray-200">
-          {/* Section Header */}
+          
           <div className="mb-10">
             <p className="text-[11px] font-bold tracking-widest text-gray-400 uppercase mb-2">
               Reviews
@@ -80,7 +82,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
           </div>
 
           <div className="grid lg:grid-cols-3 gap-10">
-            {/* Rating Summary + Form - Left Side */}
+            
             <div className="lg:col-span-1 space-y-6">
               <RatingSummary
                 productId={product.id}
@@ -90,7 +92,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
               <ReviewForm productId={product.id} />
             </div>
 
-            {/* Reviews List - Right Side */}
+            
             <div className="lg:col-span-2">
               <ReviewList
                 productId={product.id}
@@ -100,6 +102,8 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
             </div>
           </div>
         </div>
+
+        */}
 
         {relatedSlot}
       </div>
