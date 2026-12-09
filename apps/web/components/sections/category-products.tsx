@@ -45,7 +45,7 @@ export default async function CategoryProducts() {
       tabs={tabs}
       flashSaleProducts={flashSaleProducts}
       viewAllParam="categoryId"
-      columns={3}
+      disableSlider
     />
   );
 }

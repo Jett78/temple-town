@@ -27,6 +27,8 @@ interface ProductTabsProps {
   emptyText?: string;
   /** Products per row in the grid; more than this becomes a slider. Default 4. */
   columns?: 3 | 4;
+  /** Never switch to a slider — always render the grid (products are capped by the caller). */
+  disableSlider?: boolean;
 }
 
 /**
@@ -41,6 +43,7 @@ export default function ProductTabs({
   viewAllParam,
   emptyText,
   columns = 4,
+  disableSlider = false,
 }: ProductTabsProps) {
   const sliderRef = useRef<Slider | null>(null);
   const [activeId, setActiveId] = useState(tabs[0]?.id);
@@ -89,7 +92,7 @@ export default function ProductTabs({
 
         {/* Products of the active tab: up to `columns` in a grid; more becomes a slider */}
         {active.products.length > 0 ? (
-          active.products.length > columns ? (
+          active.products.length > columns && !disableSlider ? (
             <div key={active.id} className="relative mt-10">
               <Slider
                 ref={sliderRef}

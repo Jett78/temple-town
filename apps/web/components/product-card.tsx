@@ -18,9 +18,9 @@ interface ProductCardProps {
   activeFlashSaleProduct?: ActiveFlashSaleProduct;
 }
 
-/** Card price format, matching the reference design: Rs1,550.00 */
+/** Card price format, matching the reference design: RS1,550.00 */
 function formatCardPrice(value: number): string {
-  return `Rs${value.toLocaleString("en-IN", {
+  return `RS${value.toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -83,13 +83,6 @@ function getDiscountPercent(product: Product): number | null {
   return null;
 }
 
-/** "NEW" badge: products added within the last 30 days. */
-function isNewProduct(product: Product): boolean {
-  const created = new Date(product.createdAt).getTime();
-  if (Number.isNaN(created)) return false;
-  const age = Date.now() - created;
-  return age >= 0 && age <= 30 * 24 * 60 * 60 * 1000;
-}
 
 const BADGE_CLASS =
   "px-2 py-1 text-[10px] font-semibold tracking-[0.12em] z-10";
@@ -110,7 +103,6 @@ export default function ProductCard({
   const outOfStock = product ? isOutOfStock(product) : false;
   const discountPercent = product ? getDiscountPercent(product) : null;
   const compareAtPrice = product ? getCompareAtPriceValue(product) : null;
-  const showNew = product ? isNewProduct(product) : false;
 
   const salePrice = activeFlashSaleProduct?.salePrice ?? flashSalePrice;
   const originalPrice = activeFlashSaleProduct?.originalPrice ?? flashSaleOriginalPrice;
@@ -161,11 +153,6 @@ export default function ProductCard({
 
         {/* Badges, top-left */}
         <div className="absolute left-3 top-3 z-10 flex flex-col items-start gap-1.5">
-          {showNew && (
-            <span className={`${BADGE_CLASS} border border-gray-200 bg-white text-gray-900`}>
-              NEW
-            </span>
-          )}
           {hasFlashSale && flashSaleDiscount ? (
             <span className={`${BADGE_CLASS} bg-black text-white`}>
               FLASH SALE · {flashSaleDiscount}% OFF
