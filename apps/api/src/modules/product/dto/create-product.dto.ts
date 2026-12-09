@@ -1,7 +1,19 @@
-import { IsString, IsOptional, IsBoolean, IsNumber, IsEnum, IsArray, MaxLength, MinLength, Min, ValidateNested } from 'class-validator';
+import { IsString, IsOptional, IsBoolean, IsNumber, IsEnum, IsArray, MaxLength, MinLength, Min, IsInt, ValidateNested } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { CreateVariantDto } from './create-variant.dto';
+
+export class QuantityTierDto {
+  @ApiProperty({ example: 10, description: 'Pooled quantity of the product at which this price kicks in' })
+  @IsInt()
+  @Min(2)
+  minQty: number;
+
+  @ApiProperty({ example: 1000, description: 'Unit price (Rs) at this quantity' })
+  @IsNumber()
+  @Min(1)
+  price: number;
+}
 
 export class CreateProductSeoMetaDto {
   @ApiPropertyOptional({ example: 'iPhone 15 Pro - Best Price' })
@@ -105,6 +117,13 @@ export class CreateProductDto {
   @IsArray()
   @IsString({ each: true })
   tags?: string[];
+
+  @ApiPropertyOptional({ type: [QuantityTierDto], description: 'Quantity price breaks; pooled across variants of the product' })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => QuantityTierDto)
+  quantityTiers?: QuantityTierDto[];
 
   @ApiPropertyOptional({ default: true })
   @IsOptional()

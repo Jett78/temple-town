@@ -2,6 +2,7 @@
 
 import { ShoppingCart, Plus, Minus, X } from "lucide-react";
 import { useCartStore } from "@/stores/cart-store";
+import { priceCartItems } from "@/lib/cart-pricing";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ export function POSCart({ onCheckout }: POSCartProps) {
   const subtotal = useCartStore((s) => s.subtotal());
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  const pricedItems = priceCartItems(items);
 
   return (
     <div className="flex flex-col h-full">
@@ -44,7 +46,7 @@ export function POSCart({ onCheckout }: POSCartProps) {
             <p className="text-sm">Add products to start a sale</p>
           </div>
         ) : (
-          items.map((item) => (
+          pricedItems.map((item) => (
             <div
               key={item.variantId}
               className="bg-slate-50 rounded-lg p-3 space-y-2"
@@ -68,7 +70,12 @@ export function POSCart({ onCheckout }: POSCartProps) {
                     <p className="text-xs text-slate-500">{item.variantName}</p>
                   )}
                   <p className="text-sm font-bold text-primary mt-1">
-                    Rs. {item.priceAtAdd.toLocaleString()}
+                    Rs. {item.effectivePrice.toLocaleString()}
+                    {item.tierApplied && (
+                      <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
+                        Bulk price
+                      </span>
+                    )}
                   </p>
                 </div>
                 <button
@@ -99,7 +106,7 @@ export function POSCart({ onCheckout }: POSCartProps) {
                   </button>
                 </div>
                 <p className="font-bold text-slate-900">
-                  Rs. {(item.priceAtAdd * item.quantity).toLocaleString()}
+                  Rs. {(item.effectivePrice * item.quantity).toLocaleString()}
                 </p>
               </div>
             </div>

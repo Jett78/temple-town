@@ -511,6 +511,10 @@ export const products = pgTable('products', {
   lowStockThreshold: integer('low_stock_threshold').default(5),
   weight: integer('weight'),
   barcode: varchar('barcode', { length: 100 }),
+  // Quantity price breaks: [{ minQty, price }] — when the pooled cart
+  // quantity of this product reaches minQty, the unit price drops to
+  // price. Null/empty = no bulk pricing.
+  quantityTiers: jsonb('quantity_tiers').$type<{ minQty: number; price: number }[]>(),
   // Rating fields (denormalized for performance)
   averageRating: integer('average_rating').default(0).notNull(),
   reviewCount: integer('review_count').default(0).notNull(),

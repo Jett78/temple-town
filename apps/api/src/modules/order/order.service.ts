@@ -71,6 +71,11 @@ export class OrderService {
           attributes: { attributeName: string; attributeValue: string }[];
         }[] = [];
 
+        // Quantity-tier (bulk) pricing: pooled per product across all
+        // lines of this order, sizes/colours mixed (Step 60).
+        const productTiers = new Map<string, { minQty: number; price: number }[] | null>();
+        const pooledQty = new Map<string, number>();
+
         for (const item of dto.items) {
           const lineGross = item.priceAtAdd * item.quantity;
           const lineDiscount =
@@ -117,7 +122,14 @@ export class OrderService {
           }
 
           const product = await this.variantRepository.findProductByVariantId(item.variantId, trx);
-          
+
+          if (product) {
+            if (!productTiers.has(product.id)) {
+              productTiers.set(product.id, (product as any).quantityTiers ?? null);
+            }
+            pooledQty.set(product.id, (pooledQty.get(product.id) ?? 0) + item.quantity);
+          }
+
           const variantAttributes = variant.attributes || [];
           const variantName = variantAttributes.length > 0
             ? variantAttributes.map(a => `${a.attributeName}: ${a.attributeValue}`).join(', ')
@@ -142,6 +154,22 @@ export class OrderService {
               attributeValue: a.attributeValue,
             })),
           });
+        }
+
+        if (dto.source !== 'dashboard') {
+          for (const line of orderItems) {
+            if (!line.productId) continue;
+            const tiers = productTiers.get(line.productId);
+            if (!tiers || tiers.length === 0) continue;
+            const qty = pooledQty.get(line.productId) ?? line.quantity;
+            let best: number | null = null;
+            for (const t of tiers) {
+              if (qty >= t.minQty && (best === null || t.price < best)) best = t.price;
+            }
+            if (best !== null && best < line.unitPrice) {
+              line.unitPrice = best;
+            }
+          }
         }
 
         // Calculate totals

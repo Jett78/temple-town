@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, User, Mail, Phone, Loader2, Banknote, Wallet, CreditCard, Tag, X, Search } from "lucide-react";
 import { useCartStore } from "@/stores/cart-store";
+import { priceCartItems } from "@/lib/cart-pricing";
 import { usePOSModeStore } from "@/stores/pos-mode-store";
 import { useCrud } from "@/hooks/useCRUD";
 import { API_ROUTES } from "@/config/api-routes";
@@ -79,10 +80,10 @@ export function POSCheckout({ onBack }: POSCheckoutProps) {
         body: JSON.stringify({
           code: couponCode.trim(),
           subtotal: rawSubtotal,
-          items: items.map((i) => ({
+          items: priceCartItems(items).map((i) => ({
             variantId: i.variantId,
             quantity: i.quantity,
-            priceAtAdd: i.priceAtAdd,
+            priceAtAdd: i.effectivePrice,
             productId: i.productId,
             categoryId: i.categoryId || "",
             brandId: i.brandId || "",
@@ -151,10 +152,10 @@ export function POSCheckout({ onBack }: POSCheckoutProps) {
 
     try {
       const payload = {
-        items: items.map((item) => ({
+        items: priceCartItems(items).map((item) => ({
           variantId: item.variantId,
           quantity: item.quantity,
-          priceAtAdd: item.priceAtAdd,
+          priceAtAdd: item.effectivePrice,
         })),
         paymentMethod: form.paymentMethod,
         customerName: form.customerName,

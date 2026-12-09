@@ -35,9 +35,9 @@ function Tile({ collection }: { collection: CollectionTile }) {
         </div>
       )}
 
-      {/* Soft shade over the tile so the centred button stays readable */}
-      <div className="absolute inset-0 bg-black/25" />
-      <div className="absolute inset-0 flex items-center justify-center">
+      {/* Soft shade at the bottom so the button stays readable */}
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/70 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 flex justify-center p-5 sm:p-7">
         <span className="whitespace-nowrap inline-block border border-white sm:px-6 px-4 py-3 text-[8px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-300 group-hover:bg-white group-hover:text-black sm:text-xs">
           View Collection
         </span>

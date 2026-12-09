@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CartItem, CartStore } from "@/types/cart";
+import { pricedSubtotal } from "@/lib/cart-pricing";
 import type { AppliedCoupon } from "@/types/coupon";
 
 export type { CartItem, AppliedCoupon };
@@ -97,7 +98,7 @@ export const useCartStore = create<CartStore>()(
       },
 
       subtotal: () => {
-        return get().items.reduce((sum, i) => sum + i.priceAtAdd * i.quantity, 0);
+        return pricedSubtotal(get().items);
       },
 
       setCoupon: (coupon) => {

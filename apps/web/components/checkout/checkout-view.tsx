@@ -25,6 +25,7 @@ import {
 import { useCrud } from "@/hooks/useCRUD";
 import { useForm } from "@/hooks/useForm";
 import { useCartStore } from "@/stores/cart-store";
+import { priceCartItems } from "@/lib/cart-pricing";
 import { useDeliveryCharge } from "@/hooks/use-delivery-charge";
 import { showSuccess, showError } from "@/lib/toast-helper";
 import { useSession } from "@/lib/auth-client";
@@ -72,11 +73,12 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
   const removeCoupon = useCartStore((s) => s.removeCoupon);
   const deliveryCharge = useCartStore((s) => s.deliveryCharge);
   const setDeliveryCharge = useCartStore((s) => s.setDeliveryCharge);
+  const pricedItems = React.useMemo(() => priceCartItems(items), [items]);
   const subtotal = React.useMemo(() => {
-    const raw = items.reduce((sum, i) => sum + i.priceAtAdd * i.quantity, 0);
+    const raw = pricedItems.reduce((sum, i) => sum + i.effectivePrice * i.quantity, 0);
     const discount = appliedCoupon?.discountAmount || 0;
     return Math.max(0, raw - discount);
-  }, [items, appliedCoupon]);
+  }, [pricedItems, appliedCoupon]);
   const totalWithDelivery = subtotal + deliveryCharge;
   const { rate: deliveryRate, isLoading: deliveryLoading, error: deliveryError, calculateCharge, reset: resetDelivery } = useDeliveryCharge();
 
@@ -167,10 +169,10 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
         body: JSON.stringify({
           code: couponCode.trim(),
           subtotal,
-          items: items.map((i) => ({
+          items: pricedItems.map((i) => ({
             variantId: i.variantId,
             quantity: i.quantity,
-            priceAtAdd: i.priceAtAdd,
+            priceAtAdd: i.effectivePrice,
             productId: i.productId,
             categoryId: i.categoryId || "",
             brandId: i.brandId,
@@ -247,10 +249,10 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 
     create.mutate(
       {
-        items: items.map((i) => ({
+        items: pricedItems.map((i) => ({
           variantId: i.variantId,
           quantity: i.quantity,
-          priceAtAdd: i.priceAtAdd,
+          priceAtAdd: i.effectivePrice,
         })),
         paymentMethod,
         customerName: form.customerName,
@@ -560,7 +562,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                   </div>
 
                   <div className="max-h-64 space-y-3 overflow-y-auto pr-1 mb-4">
-                    {items.map((item) => (
+                    {pricedItems.map((item) => (
                       <div key={item.variantId} className="flex items-center gap-3">
                         <div className="h-12 w-12 flex-shrink-0 overflow-hidden bg-gray-50 border border-gray-100">
                           {item.imageUrl ? (
@@ -576,10 +578,10 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                               {item.attributes.map((a) => a.attributeValue).join(", ")}
                             </p>
                           )}
-                          <p className="text-[11px] text-gray-300 mt-0.5">Qty: {item.quantity} × Rs. {item.priceAtAdd.toLocaleString()}</p>
+                          <p className="text-[11px] text-gray-300 mt-0.5">Qty: {item.quantity} × Rs. {item.effectivePrice.toLocaleString()}{item.tierApplied ? " · Bulk price" : ""}</p>
                         </div>
                         <p className="text-sm font-semibold text-gray-900">
-                          Rs. {(item.priceAtAdd * item.quantity).toLocaleString()}
+                          Rs. {(item.effectivePrice * item.quantity).toLocaleString()}
                         </p>
                       </div>
                     ))}

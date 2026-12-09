@@ -12,6 +12,9 @@ export interface CartItem {
   allowBackorder: boolean;
   imageUrl?: string;
   productId: string;
+  // Snapshot of the product's quantity price breaks at add time; the
+  // cart re-prices pooled quantities against these (server re-checks).
+  quantityTiers?: { minQty: number; price: number }[] | null;
   categoryId?: string;
   brandId?: string;
   attributes?: { attributeName: string; attributeValue: string }[];

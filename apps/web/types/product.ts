@@ -21,6 +21,9 @@ export interface Product extends BaseEntity {
   lowStockThreshold?: number;
   weight?: number;
   barcode?: string;
+  // Quantity price breaks: at minQty+ pcs of this product in the cart
+  // (sizes/colours pooled), the unit price drops to price. Null = off.
+  quantityTiers?: { minQty: number; price: number }[] | null;
   averageRating: number;
   reviewCount: number;
   category?: {

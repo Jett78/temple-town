@@ -219,6 +219,10 @@ export function ProductForm({ product }: ProductFormProps) {
   const [removedCombos, setRemovedCombos] = useState<string[]>([]);
   const [expandedCombo, setExpandedCombo] = useState<string | null>(null);
   const [bulkPrice, setBulkPrice] = useState("");
+  // Quantity price breaks (Step 60): pooled per product across variants.
+  const [tiers, setTiers] = useState<{ minQty: string; price: string }[]>(() =>
+    (product?.quantityTiers ?? []).map((t) => ({ minQty: String(t.minQty), price: String(t.price) })),
+  );
   const [bulkCompareAt, setBulkCompareAt] = useState("");
   const [bulkStock, setBulkStock] = useState("");
   const [customSize, setCustomSize] = useState("");
@@ -446,6 +450,10 @@ export function ProductForm({ product }: ProductFormProps) {
         ? values.tags.split(",").map((t: string) => t.trim()).filter(Boolean)
         : undefined,
       images: values.images.map((img) => img.key),
+      quantityTiers: tiers
+        .map((t) => ({ minQty: parseInt(t.minQty, 10), price: parseInt(t.price, 10) }))
+        .filter((t) => Number.isFinite(t.minQty) && Number.isFinite(t.price) && t.minQty >= 2 && t.price > 0)
+        .sort((a, b) => a.minQty - b.minQty),
     };
 
     const rowToPayload = (v: VariantRow, i: number) => {
@@ -1198,6 +1206,68 @@ export function ProductForm({ product }: ProductFormProps) {
           </div>
         </div>
       )}
+
+      {/* Bulk pricing — quantity price breaks */}
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-5">
+        <div>
+          <h3 className="text-sm font-bold text-slate-900">Bulk Pricing (optional)</h3>
+          <p className="text-xs text-slate-500 mt-1">
+            Give a lower per-piece price when a customer buys more of this product in one order.
+            Quantities are pooled across all sizes and colours — e.g. 6 pcs of size M + 4 pcs of
+            size L counts as 10 pcs. Leave empty for no bulk pricing.
+          </p>
+        </div>
+
+        {tiers.length === 0 ? (
+          <p className="text-xs text-slate-400 border border-dashed border-slate-200 rounded-md px-4 py-3">
+            No bulk tiers yet. Add one — for example: 10 pcs or more → Rs 1,000 per piece.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {tiers.map((tier, i) => (
+              <div key={i} className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-slate-500">Buy</span>
+                <input
+                  type="number"
+                  min={2}
+                  value={tier.minQty}
+                  onChange={(e) =>
+                    setTiers((prev) => prev.map((t, ti) => (ti === i ? { ...t, minQty: e.target.value } : t)))
+                  }
+                  placeholder="10"
+                  className="w-24 rounded-md border border-slate-300 px-3 py-2 text-sm text-right focus:border-slate-500 focus:outline-none"
+                />
+                <span className="text-xs text-slate-500">or more pcs → price per piece (Rs)</span>
+                <input
+                  type="number"
+                  min={1}
+                  value={tier.price}
+                  onChange={(e) =>
+                    setTiers((prev) => prev.map((t, ti) => (ti === i ? { ...t, price: e.target.value } : t)))
+                  }
+                  placeholder="1000"
+                  className="w-32 rounded-md border border-slate-300 px-3 py-2 text-sm text-right focus:border-slate-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setTiers((prev) => prev.filter((_, ti) => ti !== i))}
+                  className="text-xs font-medium text-red-500 hover:text-red-700 px-2"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setTiers((prev) => [...prev, { minQty: "", price: "" }])}
+          className="text-xs font-semibold text-slate-700 border border-slate-300 rounded-md px-3 py-2 hover:bg-slate-50"
+        >
+          + Add tier
+        </button>
+      </div>
 
       {/* Product Images */}
       <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">

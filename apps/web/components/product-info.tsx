@@ -146,6 +146,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       allowBackorder: selectedVariant?.allowBackorder ?? product.allowBackorder ?? false,
       imageUrl: primaryImage?.url,
       productId: product.id,
+      quantityTiers: product.quantityTiers ?? null,
       categoryId: product.categoryId,
       brandId: product.brandId,
       attributes: selectedVariant?.attributes?.map((a) => ({ attributeName: a.attributeName, attributeValue: a.attributeValue })),
@@ -182,6 +183,35 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
           </span>
         )}
       </div>
+
+      {/* Quantity price breaks */}
+      {product.quantityTiers && product.quantityTiers.length > 0 && (
+        <div className="mt-6 border border-gray-200">
+          <p className="border-b border-gray-200 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-900">
+            Buy more, pay less
+          </p>
+          <ul>
+            {[...product.quantityTiers]
+              .sort((a, b) => a.minQty - b.minQty)
+              .map((tier) => (
+                <li
+                  key={tier.minQty}
+                  className="flex items-center justify-between px-4 py-2 text-sm text-gray-600 [&:not(:last-child)]:border-b [&:not(:last-child)]:border-gray-100"
+                >
+                  <span>
+                    Buy {tier.minQty}+ pcs
+                  </span>
+                  <span className="font-medium text-gray-900">
+                    {formatDetailPrice(tier.price)} / pc
+                  </span>
+                </li>
+              ))}
+          </ul>
+          <p className="px-4 py-2.5 text-[11px] leading-relaxed text-gray-400">
+            Sizes and colours can be mixed — the total quantity of this product in your cart counts. The lower price applies automatically in the cart.
+          </p>
+        </div>
+      )}
 
       {/* Variant selectors */}
       {hasVariants && Object.keys(attributeGroups).length > 0 && (

@@ -53,6 +53,7 @@ export class VariantRepository {
         slug: schema.products.slug,
         categoryId: schema.products.categoryId,
         brandId: schema.products.brandId,
+        quantityTiers: schema.products.quantityTiers,
       })
       .from(schema.productVariants)
       .innerJoin(schema.products, eq(schema.productVariants.productId, schema.products.id))

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { X, Plus, Minus, Truck, Check } from "lucide-react";
 import { useCartStore } from "@/stores/cart-store";
 import type { CartItem } from "@/types/cart";
+import { priceCartItems, type PricedCartItem } from "@/lib/cart-pricing";
 import { cn } from "@/lib/utils";
 
 function CartItemRow({
@@ -12,7 +13,7 @@ function CartItemRow({
   selected,
   onToggle,
 }: {
-  item: CartItem;
+  item: PricedCartItem;
   selected: boolean;
   onToggle: () => void;
 }) {
@@ -86,8 +87,13 @@ function CartItemRow({
       {/* Price + remove */}
       <div className="flex flex-col items-end gap-1">
         <p className="text-sm font-semibold text-gray-900 whitespace-nowrap">
-          Rs {(item.priceAtAdd * item.quantity).toLocaleString()}
+          Rs {(item.effectivePrice * item.quantity).toLocaleString()}
         </p>
+        {item.tierApplied && (
+          <p className="text-[11px] font-medium text-emerald-600">
+            Bulk price · Rs {item.effectivePrice.toLocaleString()}/pc
+          </p>
+        )}
         <button
           onClick={() => useCartStore.getState().removeItem(item.variantId)}
           className="text-[11px] text-gray-400 hover:text-red-500 transition-colors"
@@ -113,7 +119,9 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
   const deselectAllVariants = useCartStore((s) => s.deselectAllVariants);
 
   const selectedItems = items.filter((i) => selectedVariantIds.includes(i.variantId));
-  const total = selectedItems.reduce((sum, i) => sum + i.priceAtAdd * i.quantity, 0);
+  const pricedSelected = priceCartItems(selectedItems);
+  const pricedByVariant = new Map(pricedSelected.map((i) => [i.variantId, i]));
+  const total = pricedSelected.reduce((sum, i) => sum + i.effectivePrice * i.quantity, 0);
   const totalQty = selectedItems.reduce((sum, i) => sum + i.quantity, 0);
   const allSelected = items.length > 0 && selectedVariantIds.length === items.length;
 
@@ -198,7 +206,7 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
               {items.map((item) => (
                 <CartItemRow
                   key={item.variantId}
-                  item={item}
+                  item={pricedByVariant.get(item.variantId) ?? { ...item, effectivePrice: item.priceAtAdd, tierApplied: false }}
                   selected={selectedVariantIds.includes(item.variantId)}
                   onToggle={() => toggleSelectedVariant(item.variantId)}
                 />

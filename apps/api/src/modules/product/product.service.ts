@@ -18,6 +18,27 @@ export class ProductService {
 
   private readonly variantFields = ['price', 'compareAtPrice', 'costPrice', 'stockQuantity', 'allowBackorder', 'lowStockThreshold', 'weight', 'barcode'];
 
+  // Normalise admin-entered quantity tiers: integers only, minQty >= 2,
+  // price > 0, one entry per minQty (the cheapest wins), sorted ascending,
+  // capped at 10 tiers. Empty result is stored as null (feature off).
+  private sanitizeQuantityTiers(raw?: { minQty: number; price: number }[] | null) {
+    if (!raw || !Array.isArray(raw) || raw.length === 0) return null;
+    const byQty = new Map<number, number>();
+    for (const t of raw) {
+      const minQty = Math.floor(Number(t?.minQty));
+      const price = Math.floor(Number(t?.price));
+      if (!Number.isFinite(minQty) || !Number.isFinite(price)) continue;
+      if (minQty < 2 || price <= 0) continue;
+      const prev = byQty.get(minQty);
+      if (prev === undefined || price < prev) byQty.set(minQty, price);
+    }
+    const tiers = [...byQty.entries()]
+      .map(([minQty, price]) => ({ minQty, price }))
+      .sort((a, b) => a.minQty - b.minQty)
+      .slice(0, 10);
+    return tiers.length > 0 ? tiers : null;
+  }
+
   private cleanProduct(product: any) {
     if (product.variants && product.variants.length > 0) {
       const cleaned = { ...product };
@@ -61,6 +82,7 @@ export class ProductService {
         isFeatured: dto.isFeatured ?? false,
         sortOrder: dto.sortOrder ?? 0,
         tags: dto.tags,
+        quantityTiers: this.sanitizeQuantityTiers(dto.quantityTiers),
         isActive: dto.isActive ?? true,
         // Store variant fields directly on product (for no-variant products)
         price: dto.price ?? 0,
@@ -251,6 +273,8 @@ export class ProductService {
         isFeatured: dto.isFeatured,
         sortOrder: dto.sortOrder,
         tags: dto.tags,
+        quantityTiers:
+          dto.quantityTiers === undefined ? undefined : this.sanitizeQuantityTiers(dto.quantityTiers),
         isActive: dto.isActive,
         // With variants, the product-level price/compare-at are kept as the
         // product's BASE price (new variants inherit it in the dashboard

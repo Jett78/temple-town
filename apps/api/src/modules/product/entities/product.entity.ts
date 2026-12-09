@@ -40,6 +40,8 @@ export class ProductEntity {
   @ApiPropertyOptional()
   tags?: string[];
 
+  quantityTiers?: { minQty: number; price: number }[] | null;
+
   @ApiProperty()
   isActive: boolean;
 
@@ -110,6 +112,7 @@ export class ProductEntity {
     this.isFeatured = partial.isFeatured;
     this.sortOrder = partial.sortOrder;
     this.tags = partial.tags ?? undefined;
+    this.quantityTiers = partial.quantityTiers ?? null;
     this.isActive = partial.isActive;
     this.price = partial.price ?? undefined;
     this.compareAtPrice = partial.compareAtPrice ?? undefined;
