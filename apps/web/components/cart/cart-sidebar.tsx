@@ -5,7 +5,14 @@ import Link from "next/link";
 import { X, Plus, Minus, ShoppingBag, Check } from "lucide-react";
 import { useCartStore } from "@/stores/cart-store";
 import { priceCartItems, type PricedCartItem } from "@/lib/cart-pricing";
+import { apiClient } from "@/lib/api-client";
+import { API_ROUTES } from "@/config/api-routes";
 import { cn } from "@/lib/utils";
+
+type Tier = { minQty: number; price: number };
+
+/** Short-lived cache so reopening the cart does not refetch every product. */
+const tierCache = new Map<string, { tiers: Tier[] | null; at: number }>();
 
 const fmt = (n: number) => `Rs ${n.toLocaleString()}`;
 
@@ -27,7 +34,7 @@ function CartItemRow({
       : 0;
 
   return (
-    <div className="flex items-start gap-3 py-5">
+    <div className="flex items-start gap-4 py-6">
       {/* Checkbox */}
       <button
         onClick={onToggle}
@@ -43,7 +50,7 @@ function CartItemRow({
       </button>
 
       {/* Image */}
-      <div className="h-20 w-20 flex-shrink-0 overflow-hidden border border-gray-100 bg-gray-50">
+      <div className="h-24 w-24 flex-shrink-0 overflow-hidden border border-gray-100 bg-gray-50">
         {item.imageUrl ? (
           <img
             src={item.imageUrl}
@@ -59,19 +66,19 @@ function CartItemRow({
 
       {/* Info + quantity */}
       <div className="min-w-0 flex-1">
-        <h3 className="line-clamp-2 text-sm font-medium leading-snug text-gray-900">
+        <h3 className="line-clamp-2 text-[15px] font-medium leading-snug text-gray-900">
           {item.productName}
         </h3>
         {item.attributes && item.attributes.length > 0 ? (
-          <p className="mt-1 text-[11px] text-gray-500">
+          <p className="mt-1.5 text-xs text-gray-500">
             {item.attributes.map((a) => `${a.attributeName}: ${a.attributeValue}`).join(" · ")}
           </p>
         ) : item.variantSku ? (
-          <p className="mt-1 text-[11px] text-gray-500">{item.variantSku}</p>
+          <p className="mt-1.5 text-xs text-gray-500">{item.variantSku}</p>
         ) : null}
 
         {/* Per-piece price */}
-        <p className="mt-1.5 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-gray-500">
           {item.quantity} ×{" "}
           <span className={cn("font-medium", item.tierApplied ? "text-emerald-600" : "text-gray-700")}>
             {fmt(item.effectivePrice)}
@@ -84,24 +91,24 @@ function CartItemRow({
           )}
         </p>
 
-        <div className="mt-2.5 flex items-center gap-3">
+        <div className="mt-3.5 flex items-center gap-3">
           <div className="inline-flex items-center border border-gray-300">
             <button
               onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
               disabled={item.quantity <= 1}
               aria-label="Decrease quantity"
-              className="flex h-8 w-8 items-center justify-center text-gray-500 transition-colors hover:bg-gray-50 disabled:opacity-30"
+              className="flex h-9 w-9 items-center justify-center text-gray-500 transition-colors hover:bg-gray-50 disabled:opacity-30"
             >
               <Minus className="h-3 w-3" />
             </button>
-            <span className="w-8 text-center text-xs font-semibold text-gray-900">
+            <span className="w-9 text-center text-[13px] font-semibold text-gray-900">
               {item.quantity}
             </span>
             <button
               onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
               disabled={item.quantity >= item.stockQuantity}
               aria-label="Increase quantity"
-              className="flex h-8 w-8 items-center justify-center text-gray-500 transition-colors hover:bg-gray-50 disabled:opacity-30"
+              className="flex h-9 w-9 items-center justify-center text-gray-500 transition-colors hover:bg-gray-50 disabled:opacity-30"
             >
               <Plus className="h-3 w-3" />
             </button>
@@ -141,7 +148,49 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
   const deselectAllVariants = useCartStore((s) => s.deselectAllVariants);
   const clearCart = useCartStore((s) => s.clearCart);
 
-  const selectedItems = items.filter((i) => selectedVariantIds.includes(i.variantId));
+  // Bulk tiers are refreshed live from the API when the cart opens, so a
+  // cart saved before the tiers were set (or edited since) still prices
+  // correctly — the add-to-cart snapshot alone goes stale.
+  const [liveTiers, setLiveTiers] = React.useState<Record<string, Tier[] | null>>({});
+  React.useEffect(() => {
+    if (!open || items.length === 0) return;
+    let cancelled = false;
+    (async () => {
+      const slugs = [...new Set(items.map((i) => i.productSlug).filter(Boolean))];
+      const updates: Record<string, Tier[] | null> = {};
+      await Promise.all(
+        slugs.map(async (slug) => {
+          const cached = tierCache.get(slug);
+          if (cached && Date.now() - cached.at < 60_000) {
+            updates[slug] = cached.tiers;
+            return;
+          }
+          try {
+            const res = await apiClient<any>(`${API_ROUTES.PRODUCT}/slug/${slug}`);
+            const product = (res as any)?.data ?? res;
+            const tiers = (product?.quantityTiers ?? null) as Tier[] | null;
+            tierCache.set(slug, { tiers, at: Date.now() });
+            updates[slug] = tiers;
+          } catch {
+            // Keep the add-to-cart snapshot when the fetch fails.
+          }
+        })
+      );
+      if (!cancelled && Object.keys(updates).length > 0) {
+        setLiveTiers((prev) => ({ ...prev, ...updates }));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, items]);
+
+  const effectiveItems = items.map((i) =>
+    liveTiers[i.productSlug] !== undefined
+      ? { ...i, quantityTiers: liveTiers[i.productSlug] }
+      : i
+  );
+  const selectedItems = effectiveItems.filter((i) => selectedVariantIds.includes(i.variantId));
   const pricedSelected = priceCartItems(selectedItems);
   const pricedByVariant = new Map(pricedSelected.map((i) => [i.variantId, i]));
   const total = pricedSelected.reduce((sum, i) => sum + i.effectivePrice * i.quantity, 0);
@@ -175,12 +224,12 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
       {/* Sidebar */}
       <div
         className={cn(
-          "fixed top-0 right-0 z-[70] flex h-full w-full max-w-md flex-col border-l border-gray-100 bg-white shadow-xl transition-transform duration-300 ease-out",
+          "fixed top-0 right-0 z-[70] flex h-full w-full max-w-[480px] flex-col border-l border-gray-100 bg-white shadow-xl transition-transform duration-300 ease-out",
           open ? "translate-x-0" : "translate-x-full"
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center bg-gray-900 text-white">
               <ShoppingBag className="h-4 w-4" />
@@ -203,7 +252,7 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
 
         {/* Select All */}
         {items.length > 0 && (
-          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-3">
+          <div className="flex items-center justify-between border-b border-gray-100 px-6 py-3">
             <button
               onClick={handleSelectAll}
               className="flex items-center gap-2 text-sm font-medium text-gray-600 transition-colors hover:text-gray-900"
@@ -230,7 +279,7 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
         )}
 
         {/* Items */}
-        <div className="flex flex-1 flex-col overflow-y-auto px-5">
+        <div className="flex flex-1 flex-col overflow-y-auto px-6">
           {items.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
               <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-50 text-gray-300">
@@ -248,7 +297,7 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
             </div>
           ) : (
             <div className="divide-y divide-gray-100">
-              {items.map((item) => (
+              {effectiveItems.map((item) => (
                 <CartItemRow
                   key={item.variantId}
                   item={pricedByVariant.get(item.variantId) ?? { ...item, effectivePrice: item.priceAtAdd, tierApplied: false }}
@@ -262,7 +311,7 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="space-y-3 border-t border-gray-100 px-5 py-4">
+          <div className="space-y-3 border-t border-gray-100 px-6 py-5">
             {totalSavings > 0 && (
               <div className="flex justify-between text-sm">
                 <span className="font-medium text-emerald-600">Bulk savings</span>
