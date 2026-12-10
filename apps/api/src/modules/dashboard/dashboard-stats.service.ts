@@ -13,7 +13,7 @@ export class DashboardStatsService {
 
   async getStats() {
     const [
-      totalRevenue,
+      totalRevenueResult,
       totalOrders,
       pendingOrders,
       activeProducts,
@@ -26,15 +26,18 @@ export class DashboardStatsService {
       posStats,
     ] = await Promise.all([
       this.db
-        .select({ revenue: sql<number>`coalesce(sum(${schema.orders.totalAmount}), 0)` })
+        .select({
+          revenue: sql<number>`coalesce(sum(${schema.orders.totalAmount}), 0)`,
+          paidCount: sql<number>`count(*)`,
+        })
         .from(schema.orders)
         .where(eq(schema.orders.paymentStatus, 'completed'))
-        .then((result) => Number(result[0].revenue)),
-      
+        .then((result) => ({ revenue: Number(result[0].revenue), paidCount: Number(result[0].paidCount) })),
+
+      // Order COUNTS cover every order (Step 72) — only revenue is paid-only.
       this.db
         .select({ count: sql<number>`count(*)` })
         .from(schema.orders)
-        .where(eq(schema.orders.paymentStatus, 'completed'))
         .then((result) => Number(result[0].count)),
       
       this.db
@@ -69,12 +72,7 @@ export class DashboardStatsService {
       this.db
         .select({ count: sql<number>`count(*)` })
         .from(schema.orders)
-        .where(
-          and(
-            eq(schema.orders.paymentStatus, 'completed'),
-            gte(schema.orders.createdAt, sql`NOW() - INTERVAL '7 days'`)
-          )
-        )
+        .where(gte(schema.orders.createdAt, sql`NOW() - INTERVAL '7 days'`))
         .then((result) => Number(result[0].count)),
 
       this.db
@@ -82,7 +80,6 @@ export class DashboardStatsService {
         .from(schema.orders)
         .where(
           and(
-            eq(schema.orders.paymentStatus, 'completed'),
             gte(schema.orders.createdAt, sql`CURRENT_DATE`),
             lt(schema.orders.createdAt, sql`CURRENT_DATE + INTERVAL '1 day'`)
           )
@@ -104,15 +101,10 @@ export class DashboardStatsService {
       this.db
         .select({
           count: sql<number>`count(*)`,
-          revenue: sql<number>`coalesce(sum(${schema.orders.totalAmount}), 0)`,
+          revenue: sql<number>`coalesce(sum(CASE WHEN ${schema.orders.paymentStatus} = 'completed' THEN ${schema.orders.totalAmount} ELSE 0 END), 0)`,
         })
         .from(schema.orders)
-        .where(
-          and(
-            eq(schema.orders.paymentStatus, 'completed'),
-            eq(schema.orders.source, 'web')
-          )
-        )
+        .where(eq(schema.orders.source, 'web'))
         .then((result) => ({
           count: Number(result[0].count),
           revenue: Number(result[0].revenue),
@@ -121,22 +113,19 @@ export class DashboardStatsService {
       this.db
         .select({
           count: sql<number>`count(*)`,
-          revenue: sql<number>`coalesce(sum(${schema.orders.totalAmount}), 0)`,
+          revenue: sql<number>`coalesce(sum(CASE WHEN ${schema.orders.paymentStatus} = 'completed' THEN ${schema.orders.totalAmount} ELSE 0 END), 0)`,
         })
         .from(schema.orders)
-        .where(
-          and(
-            eq(schema.orders.paymentStatus, 'completed'),
-            eq(schema.orders.source, 'pos')
-          )
-        )
+        .where(eq(schema.orders.source, 'pos'))
         .then((result) => ({
           count: Number(result[0].count),
           revenue: Number(result[0].revenue),
         })),
     ]);
 
-    const averageOrderValue = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
+    const totalRevenue = totalRevenueResult.revenue;
+    const averageOrderValue =
+      totalRevenueResult.paidCount > 0 ? Math.round(totalRevenue / totalRevenueResult.paidCount) : 0;
 
     return {
       totalRevenue,
@@ -170,7 +159,7 @@ export class DashboardStatsService {
       .select({
         date: sql<string>`DATE_TRUNC('${sql.raw(truncate)}', ${schema.orders.createdAt})`,
         revenue: sql<number>`coalesce(sum(CASE WHEN ${schema.orders.paymentStatus} = 'completed' THEN ${schema.orders.totalAmount} ELSE 0 END), 0)`,
-        orders: sql<number>`count(CASE WHEN ${schema.orders.paymentStatus} = 'completed' THEN 1 END)`,
+        orders: sql<number>`count(*)`,
         customers: sql<number>`count(DISTINCT ${schema.orders.userId})`,
       })
       .from(schema.orders)
@@ -199,16 +188,11 @@ export class DashboardStatsService {
     const results = await this.db
       .select({
         source: schema.orders.source,
-        revenue: sql<number>`coalesce(sum(${schema.orders.totalAmount}), 0)`,
+        revenue: sql<number>`coalesce(sum(CASE WHEN ${schema.orders.paymentStatus} = 'completed' THEN ${schema.orders.totalAmount} ELSE 0 END), 0)`,
         orders: sql<number>`count(*)`,
       })
       .from(schema.orders)
-      .where(
-        and(
-          eq(schema.orders.paymentStatus, 'completed'),
-          gte(schema.orders.createdAt, sql`NOW() - INTERVAL '${sql.raw(interval)}'`)
-        )
-      )
+      .where(gte(schema.orders.createdAt, sql`NOW() - INTERVAL '${sql.raw(interval)}'`))
       .groupBy(schema.orders.source);
 
     return results.map((row) => ({

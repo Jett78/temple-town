@@ -479,9 +479,11 @@ export class OrderRepository {
   }
 
   async getOrderStats() {
-    const [stats] = await this.db
+    // Total Orders counts EVERY order (Step 72) — it previously counted
+    // only paid orders, so COD orders vanished from the card until their
+    // payment was marked completed. Revenue stays paid-only, per Jeet.
+    const [revenueStats] = await this.db
       .select({
-        totalOrders: count(),
         totalRevenue: sql<number>`coalesce(sum(${schema.orders.totalAmount}), 0)`,
       })
       .from(schema.orders)
@@ -506,9 +508,25 @@ export class OrderRepository {
       .from(schema.orders)
       .where(eq(schema.orders.status, 'shipped'));
 
+    // Source counts cover ALL orders (they sit under Total Orders);
+    // source revenues stay paid-only (they sit under Total Revenue).
+    const [webCount] = await this.db
+      .select({ count: count() })
+      .from(schema.orders)
+      .where(eq(schema.orders.source, 'web'));
+
+    const [posCount] = await this.db
+      .select({ count: count() })
+      .from(schema.orders)
+      .where(eq(schema.orders.source, 'pos'));
+
+    const [dashboardCount] = await this.db
+      .select({ count: count() })
+      .from(schema.orders)
+      .where(eq(schema.orders.source, 'dashboard'));
+
     const [webStats] = await this.db
       .select({
-        count: count(),
         revenue: sql<number>`coalesce(sum(${schema.orders.totalAmount}), 0)`,
       })
       .from(schema.orders)
@@ -519,7 +537,6 @@ export class OrderRepository {
 
     const [posStats] = await this.db
       .select({
-        count: count(),
         revenue: sql<number>`coalesce(sum(${schema.orders.totalAmount}), 0)`,
       })
       .from(schema.orders)
@@ -529,16 +546,17 @@ export class OrderRepository {
       ));
 
     return {
-      totalOrders: stats.totalOrders,
-      totalRevenue: stats.totalRevenue,
+      totalOrders: allOrdersCount.count,
+      totalRevenue: revenueStats.totalRevenue,
       allOrders: allOrdersCount.count,
       pendingOrders: pendingCount.count,
       confirmedOrders: confirmedCount.count,
       shippedOrders: shippedCount.count,
-      webOrders: webStats.count,
+      webOrders: webCount.count,
       webRevenue: webStats.revenue,
-      posOrders: posStats.count,
+      posOrders: posCount.count,
       posRevenue: posStats.revenue,
+      dashboardOrders: dashboardCount.count,
     };
   }
 }

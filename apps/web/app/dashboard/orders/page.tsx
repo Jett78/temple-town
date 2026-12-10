@@ -349,6 +349,7 @@ export default function AdminOrdersPage() {
             {stats.webOrders !== undefined && stats.posOrders !== undefined && (
               <p className="mt-1 text-xs text-gray-500">
                 Web: {stats.webOrders} · POS: {stats.posOrders}
+                {stats.dashboardOrders !== undefined && <> · Dashboard: {stats.dashboardOrders}</>}
               </p>
             )}
           </div>

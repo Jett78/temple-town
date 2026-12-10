@@ -131,5 +131,6 @@ export interface OrderStats {
   webOrders?: number;
   webRevenue?: number;
   posOrders?: number;
+  dashboardOrders?: number;
   posRevenue?: number;
 }
