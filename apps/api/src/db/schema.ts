@@ -515,6 +515,15 @@ export const products = pgTable('products', {
   // quantity of this product reaches minQty, the unit price drops to
   // price. Null/empty = no bulk pricing.
   quantityTiers: jsonb('quantity_tiers').$type<{ minQty: number; price: number }[]>(),
+  // Know-Your-Size guide rows set by admin: for each size, the body
+  // measurement ranges that fit it. Chest in inches, height in cm,
+  // weight in kg; any range may be left unset. Null = standard chart.
+  sizeGuide: jsonb('size_guide').$type<{
+    size: string;
+    chestMin?: number; chestMax?: number;
+    heightMin?: number; heightMax?: number;
+    weightMin?: number; weightMax?: number;
+  }[]>(),
   // Rating fields (denormalized for performance)
   averageRating: integer('average_rating').default(0).notNull(),
   reviewCount: integer('review_count').default(0).notNull(),
@@ -700,6 +709,30 @@ export const orderItems = pgTable('order_items', {
 // ============================================================
 // RELATIONS
 // ============================================================
+
+export const newsletterSubscribers = pgTable('newsletter_subscribers', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  email: varchar('email', { length: 320 }).notNull().unique(),
+  status: varchar('status', { length: 20 }).default('subscribed').notNull(), // subscribed | unsubscribed
+  source: varchar('source', { length: 50 }).default('footer').notNull(),
+  unsubscribeToken: uuid('unsubscribe_token').defaultRandom().notNull().unique(),
+  subscribedAt: timestamp('subscribed_at', { withTimezone: true }).defaultNow().notNull(),
+  unsubscribedAt: timestamp('unsubscribed_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const newsletterCampaigns = pgTable('newsletter_campaigns', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  subject: varchar('subject', { length: 300 }).notNull(),
+  content: text('content').notNull(),
+  status: varchar('status', { length: 20 }).default('draft').notNull(), // draft | sending | sent | failed
+  sentCount: integer('sent_count').default(0).notNull(),
+  failedCount: integer('failed_count').default(0).notNull(),
+  sentAt: timestamp('sent_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
 
 export const productsRelations = relations(products, ({ one, many }) => ({
   category: one(categories, {

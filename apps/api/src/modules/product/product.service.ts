@@ -39,6 +39,41 @@ export class ProductService {
     return tiers.length > 0 ? tiers : null;
   }
 
+  // Normalise the admin's size guide: keep rows with a size label and at
+  // least one valid range; numbers floored to 1 decimal; an inverted
+  // range (min > max) is dropped, not the whole row. Empty -> null.
+  private sanitizeSizeGuide(raw?: any[] | null) {
+    if (!raw || !Array.isArray(raw) || raw.length === 0) return null;
+    const num = (v: any) => {
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0 ? Math.round(n * 10) / 10 : undefined;
+    };
+    const range = (min: any, max: any) => {
+      const lo = num(min);
+      const hi = num(max);
+      if (lo !== undefined && hi !== undefined && lo > hi) return [undefined, undefined] as const;
+      return [lo, hi] as const;
+    };
+    const rows: any[] = [];
+    for (const r of raw.slice(0, 12)) {
+      const size = typeof r?.size === 'string' ? r.size.trim().slice(0, 20) : '';
+      if (!size) continue;
+      const [chestMin, chestMax] = range(r.chestMin, r.chestMax);
+      const [heightMin, heightMax] = range(r.heightMin, r.heightMax);
+      const [weightMin, weightMax] = range(r.weightMin, r.weightMax);
+      if ([chestMin, chestMax, heightMin, heightMax, weightMin, weightMax].every((v) => v === undefined)) continue;
+      const row: Record<string, any> = { size };
+      if (chestMin !== undefined) row.chestMin = chestMin;
+      if (chestMax !== undefined) row.chestMax = chestMax;
+      if (heightMin !== undefined) row.heightMin = heightMin;
+      if (heightMax !== undefined) row.heightMax = heightMax;
+      if (weightMin !== undefined) row.weightMin = weightMin;
+      if (weightMax !== undefined) row.weightMax = weightMax;
+      rows.push(row);
+    }
+    return rows.length > 0 ? rows : null;
+  }
+
   private cleanProduct(product: any) {
     if (product.variants && product.variants.length > 0) {
       const cleaned = { ...product };
@@ -83,6 +118,7 @@ export class ProductService {
         sortOrder: dto.sortOrder ?? 0,
         tags: dto.tags,
         quantityTiers: this.sanitizeQuantityTiers(dto.quantityTiers),
+        sizeGuide: this.sanitizeSizeGuide(dto.sizeGuide),
         isActive: dto.isActive ?? true,
         // Store variant fields directly on product (for no-variant products)
         price: dto.price ?? 0,
@@ -275,6 +311,8 @@ export class ProductService {
         tags: dto.tags,
         quantityTiers:
           dto.quantityTiers === undefined ? undefined : this.sanitizeQuantityTiers(dto.quantityTiers),
+        sizeGuide:
+          dto.sizeGuide === undefined ? undefined : this.sanitizeSizeGuide(dto.sizeGuide),
         isActive: dto.isActive,
         // With variants, the product-level price/compare-at are kept as the
         // product's BASE price (new variants inherit it in the dashboard

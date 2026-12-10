@@ -384,6 +384,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       {sizeFinderOpen && sizeGroupKey && sizeGroup && (
         <SizeFinderModal
           sizes={Array.from(sizeGroup.values)}
+          sizeGuide={product.sizeGuide ?? null}
           onClose={() => setSizeFinderOpen(false)}
           onSelect={(label) => {
             handleSelectValue(sizeGroupKey, label);

@@ -42,6 +42,16 @@ export class ProductEntity {
 
   quantityTiers?: { minQty: number; price: number }[] | null;
 
+  sizeGuide?: {
+    size: string;
+    chestMin?: number;
+    chestMax?: number;
+    heightMin?: number;
+    heightMax?: number;
+    weightMin?: number;
+    weightMax?: number;
+  }[] | null;
+
   @ApiProperty()
   isActive: boolean;
 
@@ -113,6 +123,7 @@ export class ProductEntity {
     this.sortOrder = partial.sortOrder;
     this.tags = partial.tags ?? undefined;
     this.quantityTiers = partial.quantityTiers ?? null;
+    this.sizeGuide = partial.sizeGuide ?? null;
     this.isActive = partial.isActive;
     this.price = partial.price ?? undefined;
     this.compareAtPrice = partial.compareAtPrice ?? undefined;

@@ -4,91 +4,23 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-export const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "2XL", "3XL"] as const;
-
-/** Map the many ways a size can be labelled onto the canonical order. */
-export function normalizeSize(label: string): string {
-  const u = label.trim().toUpperCase().replace(/\s+/g, "");
-  if (u === "XXL" || u === "2X" || u === "XLL" || u === "X-LARGE" || u === "EXTRA-LARGE") return u === "XXL" || u === "2X" || u === "XLL" ? "2XL" : "XL";
-  if (u === "XXXL" || u === "3X") return "3XL";
-  if (u === "X-SMALL" || u === "EXTRA-SMALL") return "XS";
-  if (u === "SMALL") return "S";
-  if (u === "MEDIUM") return "M";
-  if (u === "LARGE") return "L";
-  return u;
-}
-
-export interface SizeRecommendation {
-  /** The product's own size label to select. */
-  size: string;
-  notes: string[];
-}
-
-/**
- * Recommends a size from chest (primary), adjusted by build (BMI from
- * height + weight) and height, then snapped to the nearest size the
- * product actually sells (ties go to the larger size — relaxed fit).
- */
-export function recommendSize(input: {
-  weightKg: number;
-  heightCm: number;
-  chestIn: number;
-  availableSizes: string[];
-}): SizeRecommendation | null {
-  const { weightKg, heightCm, chestIn, availableSizes } = input;
-  if (!(weightKg > 0) || !(heightCm > 0) || !(chestIn > 0) || availableSizes.length === 0) {
-    return null;
-  }
-
-  // Base size from chest inches — standard men's top chart.
-  let idx =
-    chestIn < 35 ? 0 : chestIn < 38 ? 1 : chestIn < 40 ? 2 : chestIn < 42 ? 3 : chestIn < 44 ? 4 : chestIn < 46 ? 5 : 6;
-  const notes: string[] = [`Your chest (${chestIn}") fits ${SIZE_ORDER[idx]}`];
-
-  const bmi = weightKg / Math.pow(heightCm / 100, 2);
-  if (bmi >= 28 && idx < 6) {
-    idx += 1;
-    notes.push("Moved up a size for your build, for a comfortable fit");
-  } else if (bmi <= 18 && idx > 0) {
-    idx -= 1;
-    notes.push("Moved down a size for your slim build");
-  }
-  if (heightCm >= 188 && idx <= 2) {
-    idx += 1;
-    notes.push("Moved up a size for your height");
-  }
-
-  const avail = availableSizes
-    .map((label) => ({ label, canon: normalizeSize(label) }))
-    .filter((a) => (SIZE_ORDER as readonly string[]).includes(a.canon));
-  if (avail.length === 0) return null;
-
-  let best = avail[0]!;
-  let bestDist = Math.abs(SIZE_ORDER.indexOf(best.canon as (typeof SIZE_ORDER)[number]) - idx);
-  for (const a of avail.slice(1)) {
-    const ai = SIZE_ORDER.indexOf(a.canon as (typeof SIZE_ORDER)[number]);
-    const d = Math.abs(ai - idx);
-    if (d < bestDist || (d === bestDist && ai > SIZE_ORDER.indexOf(best.canon as (typeof SIZE_ORDER)[number]))) {
-      best = a;
-      bestDist = d;
-    }
-  }
-  if (best.canon !== SIZE_ORDER[idx]) {
-    notes.push(`${SIZE_ORDER[idx]} is not available in this product — showing the nearest size`);
-  }
-  return { size: best.label, notes };
-}
+import {
+  matchSizeGuide,
+  recommendFromChart,
+  type SizeGuideRow,
+} from "@/lib/size-guide";
 
 const STORAGE_KEY = "tt-size-finder-v1";
 
 interface SizeFinderModalProps {
   sizes: string[];
+  /** Admin-defined guide from the dashboard; null = standard chart. */
+  sizeGuide?: SizeGuideRow[] | null;
   onClose: () => void;
   onSelect: (size: string) => void;
 }
 
-export function SizeFinderModal({ sizes, onClose, onSelect }: SizeFinderModalProps) {
+export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFinderModalProps) {
   const [weight, setWeight] = React.useState("");
   const [heightMode, setHeightMode] = React.useState<"cm" | "ft">("cm");
   const [heightCm, setHeightCm] = React.useState("");
@@ -127,8 +59,11 @@ export function SizeFinderModal({ sizes, onClose, onSelect }: SizeFinderModalPro
     chestInValue >= 26 &&
     chestInValue <= 65;
 
+  const guideRows = (sizeGuide ?? []).filter((r) => r && r.size);
   const recommendation = valid
-    ? recommendSize({ weightKg, heightCm: heightCmValue, chestIn: chestInRounded, availableSizes: sizes })
+    ? guideRows.length > 0
+      ? matchSizeGuide(guideRows, { weightKg, heightCm: heightCmValue, chestIn: chestInRounded, availableSizes: sizes })
+      : recommendFromChart({ weightKg, heightCm: heightCmValue, chestIn: chestInRounded, availableSizes: sizes })
     : null;
 
   // Switching units converts the typed value instead of silently

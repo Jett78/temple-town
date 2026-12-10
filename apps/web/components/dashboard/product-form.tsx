@@ -16,6 +16,38 @@ import { TiptapEditor } from "@/components/ui/tiptap-editor";
 import type { ProductFormProps } from "@/types/components";
 import type { ProductVariant } from "@/types/product";
 
+interface GuideRowState {
+  size: string;
+  chestMin: string;
+  chestMax: string;
+  heightMin: string;
+  heightMax: string;
+  weightMin: string;
+  weightMax: string;
+}
+
+const emptyGuideRow = (size = ""): GuideRowState => ({
+  size,
+  chestMin: "",
+  chestMax: "",
+  heightMin: "",
+  heightMax: "",
+  weightMin: "",
+  weightMax: "",
+});
+
+// Standard chest ranges (inches) used to prefill the size guide editor.
+const STANDARD_GUIDE_CHEST: Record<string, [string, string]> = {
+  XS: ["32", "35"],
+  S: ["35", "38"],
+  M: ["38", "40"],
+  L: ["40", "42"],
+  XL: ["42", "44"],
+  "2XL": ["44", "46"],
+  XXL: ["44", "46"],
+  "3XL": ["46", "48"],
+};
+
 interface VariantRow {
   sku: string;
   price: string;
@@ -223,6 +255,45 @@ export function ProductForm({ product }: ProductFormProps) {
   const [tiers, setTiers] = useState<{ minQty: string; price: string }[]>(() =>
     (product?.quantityTiers ?? []).map((t) => ({ minQty: String(t.minQty), price: String(t.price) })),
   );
+  // Know-Your-Size guide (Step 63): admin-defined measurement ranges.
+  const [sizeGuide, setSizeGuide] = useState<GuideRowState[]>(() =>
+    (product?.sizeGuide ?? []).map((r) => ({
+      size: r.size,
+      chestMin: r.chestMin?.toString() ?? "",
+      chestMax: r.chestMax?.toString() ?? "",
+      heightMin: r.heightMin?.toString() ?? "",
+      heightMax: r.heightMax?.toString() ?? "",
+      weightMin: r.weightMin?.toString() ?? "",
+      weightMax: r.weightMax?.toString() ?? "",
+    })),
+  );
+  const [guideOpen, setGuideOpen] = useState(false);
+  // Sizes this product currently sells (for guide prefill).
+  const productSizes = (() => {
+    if (variantMode === "options") return optSizes;
+    const found = new Set<string>();
+    variants.forEach((r) =>
+      r.attributes.forEach((a) => {
+        if (a.attributeName.toLowerCase() === "size" && a.attributeValue) found.add(a.attributeValue);
+      }),
+    );
+    return [...found];
+  })();
+  const fillStandardGuide = () => {
+    const sizes = productSizes.length > 0 ? productSizes : ["S", "M", "L", "XL", "2XL"];
+    setSizeGuide(
+      sizes.map((sz) => {
+        const row = emptyGuideRow(sz);
+        const std = STANDARD_GUIDE_CHEST[sz.toUpperCase()];
+        if (std) {
+          row.chestMin = std[0];
+          row.chestMax = std[1];
+        }
+        return row;
+      }),
+    );
+  };
+
   // Highest price any variant of this product actually sells at — a bulk
   // tier at or above it can never apply (customers always pay the lower
   // price), so the form warns about such dead tiers.
@@ -474,6 +545,29 @@ export function ProductForm({ product }: ProductFormProps) {
         .map((t) => ({ minQty: parseInt(t.minQty, 10), price: parseInt(t.price, 10) }))
         .filter((t) => Number.isFinite(t.minQty) && Number.isFinite(t.price) && t.minQty >= 2 && t.price > 0)
         .sort((a, b) => a.minQty - b.minQty),
+      sizeGuide: sizeGuide
+        .map((r) => {
+          const n = (v: string) => {
+            const x = parseFloat(v);
+            return Number.isFinite(x) && x > 0 ? x : undefined;
+          };
+          return {
+            size: r.size.trim(),
+            chestMin: n(r.chestMin),
+            chestMax: n(r.chestMax),
+            heightMin: n(r.heightMin),
+            heightMax: n(r.heightMax),
+            weightMin: n(r.weightMin),
+            weightMax: n(r.weightMax),
+          };
+        })
+        .filter(
+          (r) =>
+            r.size &&
+            [r.chestMin, r.chestMax, r.heightMin, r.heightMax, r.weightMin, r.weightMax].some(
+              (v) => v !== undefined,
+            ),
+        ),
     };
 
     const rowToPayload = (v: VariantRow, i: number) => {
@@ -1299,6 +1393,44 @@ export function ProductForm({ product }: ProductFormProps) {
         </button>
       </div>
 
+      {/* Size guide — Know Your Size */}
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">Size Guide — Know Your Size (optional)</h3>
+            <p className="text-xs text-slate-500 mt-1 max-w-xl">
+              Set the body measurements for each size and the product page's "Know your size" finder
+              will recommend from <span className="font-medium text-slate-700">your chart</span> instead
+              of the standard one — e.g. chest 40–42 and height 165–180 → size L. Leave empty to use
+              the standard chart.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setGuideOpen(true)}
+            className="text-xs font-semibold text-slate-700 border border-slate-300 rounded-md px-3 py-2 hover:bg-slate-50"
+          >
+            {sizeGuide.length > 0 ? "Edit size guide" : "Set size guide"}
+          </button>
+        </div>
+        {sizeGuide.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {sizeGuide.map((r, i) => (
+              <span key={i} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                {r.size}
+                {r.chestMin || r.chestMax ? ` · chest ${r.chestMin || "…"}–${r.chestMax || "…"}"` : ""}
+                {r.heightMin || r.heightMax ? ` · ${r.heightMin || "…"}–${r.heightMax || "…"} cm` : ""}
+                {r.weightMin || r.weightMax ? ` · ${r.weightMin || "…"}–${r.weightMax || "…"} kg` : ""}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-400 border border-dashed border-slate-200 rounded-md px-4 py-3">
+            No custom size guide — shoppers currently get recommendations from the standard size chart.
+          </p>
+        )}
+      </div>
+
       {/* Product Images */}
       <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
         <div>
@@ -1360,6 +1492,119 @@ export function ProductForm({ product }: ProductFormProps) {
           </div>
         )}
       </div>
+
+      {guideOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setGuideOpen(false)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-md bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Size guide</h3>
+                <p className="text-xs text-slate-500 mt-1 max-w-lg">
+                  One row per size. A shopper is recommended the size whose ranges fit ALL their
+                  measurements; a range left blank doesn't matter. Chest in{" "}
+                  <span className="font-medium">inches</span>, height in{" "}
+                  <span className="font-medium">cm</span>, weight in{" "}
+                  <span className="font-medium">kg</span>.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGuideOpen(false)}
+                className="text-slate-400 hover:text-slate-700 text-lg leading-none px-2"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-2">
+              {sizeGuide.length === 0 && (
+                <p className="text-xs text-slate-400 border border-dashed border-slate-200 rounded-md px-4 py-3">
+                  No rows yet. Add a row per size, or fill the standard chart and adjust it.
+                </p>
+              )}
+              {sizeGuide.map((row, i) => {
+                const set = (field: keyof GuideRowState) => (e: React.ChangeEvent<HTMLInputElement>) =>
+                  setSizeGuide((prev) => prev.map((r, ri) => (ri === i ? { ...r, [field]: e.target.value } : r)));
+                const numCls =
+                  "w-16 rounded-md border border-slate-300 px-2 py-1.5 text-sm text-right focus:border-slate-500 focus:outline-none";
+                return (
+                  <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-slate-200 px-3 py-2.5">
+                    <input
+                      value={row.size}
+                      onChange={set("size")}
+                      placeholder="L"
+                      className="w-16 rounded-md border border-slate-300 px-2 py-1.5 text-sm font-semibold uppercase focus:border-slate-500 focus:outline-none"
+                    />
+                    <label className="flex items-center gap-1 text-xs text-slate-500">
+                      Chest
+                      <input type="number" value={row.chestMin} onChange={set("chestMin")} placeholder="40" className={numCls} />
+                      –
+                      <input type="number" value={row.chestMax} onChange={set("chestMax")} placeholder="42" className={numCls} />
+                      in
+                    </label>
+                    <label className="flex items-center gap-1 text-xs text-slate-500">
+                      Height
+                      <input type="number" value={row.heightMin} onChange={set("heightMin")} placeholder="165" className={numCls} />
+                      –
+                      <input type="number" value={row.heightMax} onChange={set("heightMax")} placeholder="180" className={numCls} />
+                      cm
+                    </label>
+                    <label className="flex items-center gap-1 text-xs text-slate-500">
+                      Weight
+                      <input type="number" value={row.weightMin} onChange={set("weightMin")} placeholder="60" className={numCls} />
+                      –
+                      <input type="number" value={row.weightMax} onChange={set("weightMax")} placeholder="75" className={numCls} />
+                      kg
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setSizeGuide((prev) => prev.filter((_, ri) => ri !== i))}
+                      className="text-xs font-medium text-red-500 hover:text-red-700"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSizeGuide((prev) => [...prev, emptyGuideRow()])}
+                className="text-xs font-semibold text-slate-700 border border-slate-300 rounded-md px-3 py-2 hover:bg-slate-50"
+              >
+                + Add size row
+              </button>
+              <button
+                type="button"
+                onClick={fillStandardGuide}
+                className="text-xs font-semibold text-slate-700 border border-slate-300 rounded-md px-3 py-2 hover:bg-slate-50"
+              >
+                Fill standard chart
+              </button>
+              <button
+                type="button"
+                onClick={() => setGuideOpen(false)}
+                className="ml-auto rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                Done
+              </button>
+            </div>
+            <p className="mt-3 text-[11px] text-slate-400">
+              The guide is saved together with the product when you press{" "}
+              {isEditing ? "Update Product" : "Create Product"} below.
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="flex gap-4">
         <PrimaryButton

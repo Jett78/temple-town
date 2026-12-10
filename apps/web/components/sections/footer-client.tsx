@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CompanyProfile } from "@/types/company-profile";
+import { API_ROUTES } from "@/config/api-routes";
 import type { Category } from "@/types/category";
 
 interface SocialLink {
@@ -41,6 +42,80 @@ function LinkList({ links }: { links: { label: string; href: string }[] }) {
   );
 }
 
+/** Newsletter subscribe strip (Step 64) — posts to the public
+ *  /newsletter/subscribe endpoint; subscribers are managed in the
+ *  dashboard under Newsletter. */
+function NewsletterSubscribe() {
+  const [email, setEmail] = React.useState("");
+  const [state, setState] = React.useState<
+    { kind: "idle" } | { kind: "busy" } | { kind: "done"; message: string } | { kind: "error"; message: string }
+  >({ kind: "idle" });
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      setState({ kind: "error", message: "Please enter a valid email address." });
+      return;
+    }
+    setState({ kind: "busy" });
+    try {
+      const res = await fetch(API_ROUTES.NEWSLETTER_SUBSCRIBE, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: value, source: "footer" }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(json?.message || "Something went wrong. Please try again.");
+      }
+      setState({ kind: "done", message: json?.message || "Subscribed successfully. Welcome aboard!" });
+      setEmail("");
+    } catch (err: any) {
+      setState({ kind: "error", message: err?.message || "Something went wrong. Please try again." });
+    }
+  };
+
+  return (
+    <div className="mb-14 flex flex-col gap-6 border-b border-gray-200 pb-12 lg:flex-row lg:items-center lg:justify-between">
+      <div className="max-w-md">
+        <h3 className="font-sans text-[18px] font-semibold uppercase leading-tight tracking-wider text-gray-900">
+          Subscribe to our newsletter
+        </h3>
+        <p className="mt-2 text-[15px] leading-relaxed text-gray-500">
+          New drops, special offers and stories — straight to your inbox. No spam, unsubscribe anytime.
+        </p>
+      </div>
+      <div className="w-full max-w-md">
+        <form onSubmit={submit} className="flex">
+          <input
+            type="text"
+            inputMode="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (state.kind !== "idle" && state.kind !== "busy") setState({ kind: "idle" });
+            }}
+            placeholder="Your email address"
+            aria-label="Email address for newsletter"
+            className="h-12 min-w-0 flex-1 border border-gray-300 bg-white px-4 text-[15px] text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-900"
+          />
+          <button
+            type="submit"
+            disabled={state.kind === "busy"}
+            className="h-12 shrink-0 bg-black px-6 text-xs font-medium uppercase tracking-[0.18em] text-white transition-colors hover:bg-gray-900 disabled:opacity-50"
+          >
+            {state.kind === "busy" ? "Joining…" : "Subscribe"}
+          </button>
+        </form>
+        {state.kind === "done" && <p className="mt-2.5 text-sm text-emerald-600">{state.message}</p>}
+        {state.kind === "error" && <p className="mt-2.5 text-sm text-red-500">{state.message}</p>}
+      </div>
+    </div>
+  );
+}
+
 /**
  * Dior-style footer: serif link columns over a bottom row with
  * "Follow Us" text socials on the left, the big logo centred, and
@@ -70,6 +145,7 @@ export function FooterClient({
   return (
     <footer className="border-t border-gray-200 bg-zinc-50 text-gray-900">
       <div className=" pb-10 pt-16 mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
+        <NewsletterSubscribe />
         {/* Link columns */}
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Shop — live categories */}

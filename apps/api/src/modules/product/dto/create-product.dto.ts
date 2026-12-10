@@ -15,6 +15,49 @@ export class QuantityTierDto {
   price: number;
 }
 
+export class SizeGuideRowDto {
+  @ApiProperty({ example: 'L' })
+  @IsString()
+  @MaxLength(20)
+  size: string;
+
+  @ApiPropertyOptional({ example: 40, description: 'Chest range start, inches' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  chestMin?: number;
+
+  @ApiPropertyOptional({ example: 42 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  chestMax?: number;
+
+  @ApiPropertyOptional({ example: 165, description: 'Height range start, cm' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  heightMin?: number;
+
+  @ApiPropertyOptional({ example: 180 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  heightMax?: number;
+
+  @ApiPropertyOptional({ example: 60, description: 'Weight range start, kg' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  weightMin?: number;
+
+  @ApiPropertyOptional({ example: 75 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  weightMax?: number;
+}
+
 export class CreateProductSeoMetaDto {
   @ApiPropertyOptional({ example: 'iPhone 15 Pro - Best Price' })
   @IsOptional()
@@ -124,6 +167,13 @@ export class CreateProductDto {
   @ValidateNested({ each: true })
   @Type(() => QuantityTierDto)
   quantityTiers?: QuantityTierDto[];
+
+  @ApiPropertyOptional({ type: [SizeGuideRowDto], description: 'Know-Your-Size measurement ranges per size (chest inches, height cm, weight kg)' })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => SizeGuideRowDto)
+  sizeGuide?: SizeGuideRowDto[];
 
   @ApiPropertyOptional({ default: true })
   @IsOptional()

@@ -24,6 +24,17 @@ export interface Product extends BaseEntity {
   // Quantity price breaks: at minQty+ pcs of this product in the cart
   // (sizes/colours pooled), the unit price drops to price. Null = off.
   quantityTiers?: { minQty: number; price: number }[] | null;
+  // Admin-defined Know-Your-Size ranges per size (Step 63). Null = the
+  // storefront uses the standard chart.
+  sizeGuide?: {
+    size: string;
+    chestMin?: number;
+    chestMax?: number;
+    heightMin?: number;
+    heightMax?: number;
+    weightMin?: number;
+    weightMax?: number;
+  }[] | null;
   averageRating: number;
   reviewCount: number;
   category?: {

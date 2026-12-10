@@ -28,6 +28,7 @@ import {
   Tags,
   Tag,
   Boxes,
+  Mail,
   Truck,
   MapPin,
   Plug,
@@ -175,6 +176,12 @@ const navigation: NavItem[] = [
         href: "/dashboard/collections",
         icon: Boxes,
         permission: "collection.read",
+      },
+      {
+        name: "Newsletter",
+        href: "/dashboard/newsletter",
+        icon: Mail,
+        permission: "newsletter.read",
       },
       {
         name: "Reviews",
