@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { X, Plus, Minus, Package } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
@@ -18,10 +18,39 @@ export function VariantSelectionModal({
   onClose,
   onAddToCart,
 }: VariantSelectionModalProps) {
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(
-    product.variants?.[0] || ({} as ProductVariant)
-  );
   const [quantity, setQuantity] = useState(1);
+
+  const attrsOf = (variant: ProductVariant | undefined): Record<string, string> => {
+    const map: Record<string, string> = {};
+    variant?.attributes?.forEach((attr) => {
+      map[normalizeAttributeName(attr.attributeName)] = attr.attributeValue;
+    });
+    return map;
+  };
+
+  // Color, Size and any other axes are independent selections. The POS
+  // modal previously replaced the whole variant with the first one that
+  // matched only the clicked value, so choosing a Size reset the Color
+  // (and vice versa). Keep every axis and resolve the exact combination.
+  const [selectedAttrs, setSelectedAttrs] = useState<Record<string, string>>(
+    () => attrsOf(product.variants?.[0])
+  );
+
+  useEffect(() => {
+    setSelectedAttrs(attrsOf(product.variants?.[0]));
+    setQuantity(1);
+  }, [product.id]);
+
+  const selectedVariant = useMemo<ProductVariant>(() => {
+    const variants = product.variants ?? [];
+    const exact = variants.find((variant) => {
+      const variantAttrs = attrsOf(variant);
+      return Object.entries(selectedAttrs).every(
+        ([name, value]) => variantAttrs[name] === value
+      );
+    });
+    return exact || variants[0] || ({} as ProductVariant);
+  }, [product.variants, selectedAttrs]);
 
   const attributeGroups: Record<string, { displayName: string; values: Set<string> }> = useMemo(() => {
     if (!product.variants) return {};
@@ -39,20 +68,38 @@ export function VariantSelectionModal({
   }, [product.variants]);
 
   const currentStock = selectedVariant?.stockQuantity || 0;
-  const isInStock = currentStock > 0;
-  const maxQuantity = Math.min(currentStock, 99);
+  const isInStock = currentStock > 0 || !!selectedVariant?.allowBackorder;
+  const maxQuantity = currentStock > 0 ? Math.min(currentStock, 99) : 99;
+
+  useEffect(() => {
+    setQuantity((current) =>
+      isInStock ? Math.min(Math.max(1, current), maxQuantity) : 1
+    );
+  }, [selectedVariant?.id, isInStock, maxQuantity]);
 
   const handleSelectVariant = (attributeName: string, attributeValue: string) => {
-    const normalizedName = normalizeAttributeName(attributeName);
-    const variant = product.variants?.find((v) =>
-      v.attributes?.some(
-        (a) => normalizeAttributeName(a.attributeName) === normalizedName && a.attributeValue === attributeValue
-      )
-    );
+    const variants = product.variants ?? [];
+    const nextAttrs = { ...selectedAttrs, [attributeName]: attributeValue };
+    const matchesAttrs = (
+      variant: ProductVariant,
+      attrs: Record<string, string>
+    ) => {
+      const variantAttrs = attrsOf(variant);
+      return Object.entries(attrs).every(
+        ([name, value]) => variantAttrs[name] === value
+      );
+    };
 
-    if (variant) {
-      setSelectedVariant(variant);
-      setQuantity(Math.min(quantity, variant.stockQuantity));
+    // Prefer the exact Color + Size combination. If that combination is
+    // not sold, land on a real variant carrying the value just clicked
+    // and adopt its complete attribute set.
+    const exact = variants.find((variant) => matchesAttrs(variant, nextAttrs));
+    const fallback =
+      exact ??
+      variants.find((variant) => attrsOf(variant)[attributeName] === attributeValue);
+
+    if (fallback) {
+      setSelectedAttrs(attrsOf(fallback));
     }
   };
 
@@ -130,14 +177,18 @@ export function VariantSelectionModal({
                   <span
                     className={cn(
                       "text-sm font-bold",
-                      currentStock === 0
+                      currentStock === 0 && !selectedVariant?.allowBackorder
                         ? "text-red-600"
                         : currentStock <= 5
                         ? "text-orange-600"
                         : "text-green-600"
                     )}
                   >
-                    {currentStock === 0 ? "Out of Stock" : `${currentStock} available`}
+                    {currentStock > 0
+                      ? `${currentStock} available`
+                      : selectedVariant?.allowBackorder
+                        ? "Available on backorder"
+                        : "Out of Stock"}
                   </span>
                 </div>
 
@@ -157,16 +208,14 @@ export function VariantSelectionModal({
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {Array.from(group.values).map((value) => {
-                      const variant = product.variants?.find((v) =>
-                        v.attributes?.some(
-                          (a) => normalizeAttributeName(a.attributeName) === attrName && a.attributeValue === value
-                        )
-                      );
-                      const isSelected =
-                        selectedVariant?.attributes?.some(
-                          (a) => normalizeAttributeName(a.attributeName) === attrName && a.attributeValue === value
-                        ) || false;
-                      const isAvailable = variant && variant.stockQuantity > 0;
+                      const isSelected = selectedAttrs[attrName] === value;
+                      const isAvailable = product.variants?.some((variant) => {
+                        const variantAttrs = attrsOf(variant);
+                        return (
+                          variantAttrs[attrName] === value &&
+                          (variant.stockQuantity > 0 || variant.allowBackorder)
+                        );
+                      });
 
                       return (
                         <button
