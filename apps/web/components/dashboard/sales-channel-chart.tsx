@@ -41,7 +41,7 @@ export function SalesChannelChart() {
   const totalOrders = chartData.reduce((sum, d) => sum + d.orders, 0);
 
   return (
-    <div className="bg-white p-6 rounded-xl border border-zinc-200 shadow-xs">
+    <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs transition-all duration-300 hover:-translate-y-0.5">
       <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
         <div className="flex items-center gap-2">
           <Monitor className="size-5 text-primary" />

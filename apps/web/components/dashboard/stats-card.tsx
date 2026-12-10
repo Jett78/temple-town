@@ -12,9 +12,9 @@ interface StatsCardProps {
 export function StatsCard({ label, value, icon: Icon, isLoading, iconClassName }: StatsCardProps) {
   if (isLoading) {
     return (
-      <div className="bg-white p-6 rounded-xl border border-zinc-200 shadow-xs animate-pulse">
+      <div className="rounded-2xl border border-white/60 bg-white/70 p-6 shadow-[0_18px_45px_rgba(24,24,27,0.06)] backdrop-blur-xl animate-pulse">
         <div className="flex items-center justify-between mb-4">
-          <div className="p-2 bg-slate-200 rounded-lg size-10" />
+          <div className="p-2 bg-slate-200 rounded-xl size-10" />
         </div>
         <div>
           <div className="h-4 bg-slate-200 rounded w-20 mb-2" />
@@ -25,9 +25,9 @@ export function StatsCard({ label, value, icon: Icon, isLoading, iconClassName }
   }
 
   return (
-    <div className="bg-white p-6 rounded-lg border border-zinc-200">
+    <div className="rounded-2xl border border-white/60 bg-white/70 p-6 shadow-[0_18px_45px_rgba(24,24,27,0.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white/85 hover:shadow-[0_26px_55px_rgba(24,24,27,0.10)]">
       <div className="flex items-center justify-between mb-4">
-        <div className={cn("p-2 rounded-lg", iconClassName ?? "bg-zinc-900 text-white")}>
+        <div className={cn("p-2 rounded-xl shadow-inner", iconClassName ?? "bg-zinc-900 text-white")}>
           <Icon className="size-6" />
         </div>
       </div>

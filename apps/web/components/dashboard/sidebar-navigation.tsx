@@ -390,13 +390,18 @@ export function Sidebar() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-950 text-zinc-300 relative group/sidebar">
-      <div className="p-4.5 overflow-hidden border-b border-white/10">
+    <div className="group/sidebar relative flex h-full flex-col overflow-hidden bg-zinc-950/95 bg-gradient-to-b from-zinc-900 via-zinc-950 to-black text-zinc-300 backdrop-blur-xl">
+      {/* Glass sheen + soft colour glows, echoing the overview hero */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/25" />
+      <div className="pointer-events-none absolute -top-24 -right-20 size-56 rounded-full bg-indigo-600/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-28 -left-16 size-56 rounded-full bg-emerald-500/10 blur-3xl" />
+
+      <div className="relative p-4 overflow-hidden border-b border-white/10">
         <Link
           href="/dashboard"
-          className="flex items-center gap-3 px-1 whitespace-nowrap"
+          className="flex items-center gap-3 whitespace-nowrap rounded-2xl border border-white/10 bg-white/5 px-3 py-3 backdrop-blur transition-all duration-300 hover:bg-white/10"
         >
-          <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden bg-white text-[13px] font-black tracking-tight text-zinc-950">
+          <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-[13px] font-black tracking-tight text-zinc-950 shadow-lg shadow-black/30">
             {brandMark && !brandMarkError ? (
               <NextImage
                 src={brandMark}
@@ -421,7 +426,7 @@ export function Sidebar() {
         </Link>
       </div>
 
-      <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto scrollbar-hide">
+      <nav className="relative flex-1 px-4 py-4 space-y-1 overflow-y-auto scrollbar-hide">
         {filteredNavigation.map((item) => {
           const hasChildren = !!item.children;
           const isActive = isPathActive(item.href);
@@ -436,10 +441,10 @@ export function Sidebar() {
                     setOpenDropdown(isDropdownOpen ? null : item.name)
                   }
                   className={cn(
-                    "group flex w-full items-center gap-3 p-3 text-xs font-medium rounded-lg transition-colors",
+                    "group flex w-full items-center gap-3 p-3 text-xs font-medium rounded-xl transition-all duration-300 hover:translate-x-0.5",
                     isChildActive
-                      ? "bg-white text-zinc-950"
-                      : "text-zinc-300 hover:bg-white/5 hover:text-white",
+                      ? "bg-white text-zinc-950 shadow-lg shadow-black/40"
+                      : "text-zinc-300 hover:bg-white/10 hover:text-white",
                   )}
                 >
                   <item.icon
@@ -480,10 +485,10 @@ export function Sidebar() {
                           key={child.name}
                           href={child.href}
                           className={cn(
-                            "flex items-center gap-3 px-3 py-2.5 text-xs font-medium rounded-lg transition-colors",
+                            "flex items-center gap-3 px-3 py-2.5 text-xs font-medium rounded-xl transition-all duration-300 hover:translate-x-0.5",
                             isChildItemActive
-                              ? "bg-white/10 text-white"
-                              : "text-zinc-400 hover:bg-white/5 hover:text-white",
+                              ? "bg-white/15 text-white shadow-inner shadow-white/5"
+                              : "text-zinc-400 hover:bg-white/10 hover:text-white",
                           )}
                         >
                           <child.icon className="size-4 shrink-0" />
@@ -503,10 +508,10 @@ export function Sidebar() {
               key={item.name}
               href={item.href!}
               className={cn(
-                "flex items-center justify-between p-3 text-xs font-medium rounded-lg transition-colors group",
+                "flex items-center justify-between p-3 text-xs font-medium rounded-xl transition-all duration-300 hover:translate-x-0.5 group",
                 isActive
-                  ? "bg-white text-zinc-950"
-                  : "text-zinc-300 hover:bg-white/5 hover:text-white",
+                  ? "bg-white text-zinc-950 shadow-lg shadow-black/40"
+                  : "text-zinc-300 hover:bg-white/10 hover:text-white",
               )}
             >
               <div className="flex items-center gap-3 overflow-hidden">
@@ -528,10 +533,10 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="p-4 border-t border-white/10 space-y-2">
+      <div className="relative p-4 border-t border-white/10 space-y-2">
         <Link
           href="/"
-          className="flex items-center gap-3 px-3 py-2 w-full text-xs font-medium rounded-lg text-zinc-400 hover:bg-white/5 hover:text-white transition-colors overflow-hidden"
+          className="flex items-center gap-3 px-3 py-2 w-full text-xs font-medium rounded-xl text-zinc-400 hover:bg-white/10 hover:text-white transition-all duration-300 overflow-hidden"
         >
           <ExternalLink className="size-5 shrink-0" />
           <span className="truncate opacity-100  transition-opacity duration-100">
@@ -541,7 +546,7 @@ export function Sidebar() {
         <AlertDialog>
           <AlertDialogTrigger
             render={
-              <button className="flex items-center gap-3 px-3 py-2 w-full text-sm font-medium rounded-lg text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors overflow-hidden" />
+              <button className="flex items-center gap-3 px-3 py-2 w-full text-sm font-medium rounded-xl text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all duration-300 overflow-hidden" />
             }
           >
             <LogOut className="size-5 shrink-0" />

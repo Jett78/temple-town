@@ -43,10 +43,10 @@ export function Header({ onToggleSidebar }: HeaderProps) {
   const initials = getInitials(profileData?.name);
 
   return (
-    <header className="h-16 border-b border-zinc-200 bg-white flex items-center justify-between px-6 sticky top-0 z-10">
+    <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-white/60 bg-white/70 px-6 shadow-[0_10px_36px_rgba(24,24,27,0.06)] backdrop-blur-xl">
       <button
         onClick={onToggleSidebar}
-        className="p-2 -ml-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors active:scale-95"
+        className="p-2 -ml-2 text-slate-500 hover:text-slate-900 hover:bg-white/80 rounded-xl shadow-sm shadow-transparent transition-all duration-300 hover:shadow-zinc-950/10 active:scale-95"
         title="Toggle Sidebar"
       >
         <Menu className="size-6" />
@@ -56,10 +56,10 @@ export function Header({ onToggleSidebar }: HeaderProps) {
         <button
           onClick={togglePOSMode}
           className={cn(
-            "relative p-2 rounded-full transition-colors",
+            "relative p-2 rounded-full transition-all duration-300 active:scale-95",
             isPOSMode
-              ? "bg-green-100 text-green-700 hover:bg-green-200"
-              : "text-slate-500 hover:bg-slate-50"
+              ? "bg-emerald-100/80 text-emerald-700 shadow-inner hover:bg-emerald-200/80"
+              : "text-slate-500 hover:bg-white/80 hover:shadow-md hover:shadow-zinc-950/10"
           )}
           aria-label="Toggle POS Mode"
           title={isPOSMode ? "Exit POS Mode" : "Enter POS Mode"}
@@ -71,7 +71,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
         </button>
 
         <button
-          className="relative p-2 text-slate-500 hover:bg-slate-50 rounded-full transition-colors"
+          className="relative p-2 text-slate-500 hover:bg-white/80 hover:shadow-md hover:shadow-zinc-950/10 rounded-full transition-all duration-300 active:scale-95"
           aria-label="Notifications"
         >
           <Bell className="size-5" />
@@ -82,7 +82,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
 
         <Link
           href="/dashboard/profile"
-          className="flex items-center gap-3 p-1 pl-2 hover:bg-slate-50 rounded-full transition-colors group"
+          className="flex items-center gap-3 rounded-full border border-white/60 bg-white/50 p-1 pl-3 shadow-sm shadow-zinc-950/5 backdrop-blur transition-all duration-300 hover:bg-white/85 hover:shadow-md hover:shadow-zinc-950/10 group"
         >
           <div className="text-right hidden sm:block">
             <p className="text-sm font-bold text-slate-900 leading-none">

@@ -42,7 +42,7 @@ export default function DataTable<T>({
 
   if (!data || data.length === 0) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 p-12">
+      <div className="rounded-2xl border border-white/60 bg-white/70 p-12 shadow-[0_18px_45px_rgba(24,24,27,0.07)] backdrop-blur-xl">
         <NoData title="Records" />
       </div>
     );
@@ -51,13 +51,13 @@ export default function DataTable<T>({
   return (
     <div
       className={cn(
-        "bg-white rounded-md border border-slate-200 shadow-xs overflow-hidden",
+        "overflow-hidden rounded-2xl border border-white/60 bg-white/75 shadow-[0_18px_45px_rgba(24,24,27,0.07)] backdrop-blur-xl",
         className
       )}
     >
       <Table>
-        <TableHeader className="bg-zinc-50">
-          <TableRow className="hover:bg-transparent border-b border-slate-100">
+        <TableHeader className="bg-white/50">
+          <TableRow className="hover:bg-transparent border-b border-white/60">
             {columns.map((col, index) => (
               <TableHead
                 key={String(col.key) + index}
@@ -92,7 +92,7 @@ export default function DataTable<T>({
                     }
                   : undefined
               }
-              className={`group border-b border-slate-50 hover:bg-slate-50/50 transition-colors duration-200 ${
+              className={`group border-b border-white/50 transition-all duration-300 hover:bg-white/85 ${
                 onRowClick ? "cursor-pointer" : ""
               }`}
             >

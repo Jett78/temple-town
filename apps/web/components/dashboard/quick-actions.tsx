@@ -66,7 +66,7 @@ const actions = [
 
 export function QuickActions() {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-semibold text-slate-900">Quick Actions</h3>
         <Plus className="h-4 w-4 text-slate-400" />
