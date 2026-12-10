@@ -24,7 +24,7 @@ export default async function StorySection() {
             <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
               About {companyName}
             </p>
-            <h1 className="font-display mt-4 text-[36px] font-semibold leading-none text-gray-900 md:text-[44px]">
+            <h1 className="font-display mt-4 text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
               Our Story
             </h1>
             <div className="mt-7 space-y-5 text-[15px] leading-relaxed text-gray-600">

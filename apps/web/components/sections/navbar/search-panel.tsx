@@ -6,37 +6,29 @@ import { X, Search, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PanelBackdrop } from "./panel-backdrop";
 import type { ProductSearch } from "./use-product-search";
-import type { Category } from "@/types/category";
 
 interface SearchPanelProps {
   open: boolean;
   onClose: () => void;
   search: ProductSearch;
-  /** Live categories, shown as Suggestions when there are no results. */
-  suggestions: Category[];
 }
 
 /**
  * The search panel — opens from the right, like Dior. Live product
- * results while typing; otherwise category suggestions, plus
- * "Discover similar product categories or collections" cards.
+ * results while typing; otherwise real product-name suggestions, plus
+ * "Discover similar product categories or collections" category cards.
  * (Deliberately no "You may also like" section.)
  */
-export function SearchPanel({
-  open,
-  onClose,
-  search,
-  suggestions,
-}: SearchPanelProps) {
+export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
   const {
     query,
     results,
+    suggestedProducts,
     isSearching,
     inputRef,
     submitSearch,
     handleSubmit,
     openProduct,
-    applySuggestion,
     discoverItems,
   } = search;
 
@@ -118,7 +110,7 @@ export function SearchPanel({
             </div>
           )}
 
-          {/* Live results while typing, otherwise category suggestions */}
+          {/* Live results while typing, otherwise real product suggestions */}
           {results.length > 0 ? (
             <div className="mt-10">
               <p className="text-[15px] text-gray-500">Products</p>
@@ -163,18 +155,19 @@ export function SearchPanel({
               </div>
             </div>
           ) : (
-            suggestions.length > 0 && (
+            !query.trim() &&
+            suggestedProducts.length > 0 && (
               <div className="mt-10">
                 <p className="text-[15px] text-gray-500">Suggestions</p>
                 <div className="mt-2">
-                  {suggestions.map((category) => (
+                  {suggestedProducts.map((product) => (
                     <button
-                      key={category.id}
+                      key={product.id}
                       type="button"
-                      onClick={() => applySuggestion(category.name)}
+                      onClick={() => openProduct(product)}
                       className="block py-2 text-left text-[15px] text-gray-800 transition-colors hover:text-black"
                     >
-                      {category.name}
+                      {product.name}
                     </button>
                   ))}
                 </div>

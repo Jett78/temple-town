@@ -64,8 +64,7 @@ export function NavbarClient({
 
   const search = useProductSearch({
     onClose: () => setSearchOpen(false),
-    categories,
-    subcategories,
+    open: searchOpen,
     sortedCategories,
   });
 
@@ -161,7 +160,6 @@ export function NavbarClient({
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         search={search}
-        suggestions={sortedCategories}
       />
 
       <CartSidebar open={cartOpen} onClose={() => setCartOpen(false)} />

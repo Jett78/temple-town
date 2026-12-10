@@ -6,31 +6,32 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { apiClient } from "@/lib/api-client";
 import { API_ROUTES } from "@/config/api-routes";
 import type { Product } from "@/types/product";
-import type { Category, Subcategory } from "@/types/category";
+import type { Category } from "@/types/category";
 import type { DiscoverItem } from "./types";
 
 interface UseProductSearchOptions {
   /** Called whenever a search action should also close the search panel. */
   onClose: () => void;
-  categories: Category[];
-  subcategories: Subcategory[];
+  /** Whether the search panel is open; product suggestions load lazily. */
+  open: boolean;
+  /** Live categories from the API, shown as Discover cards. */
   sortedCategories: Category[];
 }
 
 /**
  * All search behaviour for the navbar search panel: the debounced live
- * product lookup, submitting a search, and the "Discover similar…"
- * cards derived from the live categories/subcategories.
+ * product lookup, real product-name suggestions, submitting a search,
+ * and the "Discover similar…" cards derived from the live categories.
  */
 export function useProductSearch({
   onClose,
-  categories,
-  subcategories,
+  open,
   sortedCategories,
 }: UseProductSearchOptions) {
   const router = useRouter();
   const [query, setQuery] = React.useState("");
   const [results, setResults] = React.useState<Product[]>([]);
+  const [suggestedProducts, setSuggestedProducts] = React.useState<Product[]>([]);
   const [isSearching, setIsSearching] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const debouncedQuery = useDebounce(query, 300);
@@ -58,6 +59,38 @@ export function useProductSearch({
     fetchResults(debouncedQuery);
   }, [debouncedQuery, fetchResults]);
 
+  // Suggestions are real product names from the API — Best Sellers
+  // first, topped up with the latest active products. Loaded once,
+  // the first time the panel opens.
+  React.useEffect(() => {
+    if (!open || suggestedProducts.length > 0) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const featured = await apiClient<{ data: Product[] }>(
+          `${API_ROUTES.PRODUCT}?isFeatured=true&status=active&take=8&skip=0`,
+        );
+        let products = featured?.data || [];
+        if (products.length < 4) {
+          const latest = await apiClient<{ data: Product[] }>(
+            `${API_ROUTES.PRODUCT}?status=active&take=8&skip=0`,
+          );
+          const seen = new Set(products.map((p) => p.id));
+          products = [
+            ...products,
+            ...(latest?.data || []).filter((p) => !seen.has(p.id)),
+          ];
+        }
+        if (!cancelled) setSuggestedProducts(products.slice(0, 4));
+      } catch {
+        // No suggestions when the API is unreachable; search still works.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, suggestedProducts.length]);
+
   const submitSearch = React.useCallback(() => {
     if (query.trim()) {
       router.push(`/products?search=${encodeURIComponent(query.trim())}`);
@@ -76,53 +109,33 @@ export function useProductSearch({
     onClose();
   };
 
-  /** Fill the input with a suggestion term (used by the Suggestions list). */
-  const applySuggestion = (term: string) => {
-    setQuery(term);
-    inputRef.current?.focus();
-  };
-
   const discoverItems: DiscoverItem[] = React.useMemo(() => {
-    const categoryName = (id: string) =>
-      categories.find((c) => c.id === id)?.name || "";
-    const pool = [...subcategories]
-      .filter((s) => s.isActive)
-      .sort((a, b) => a.sortOrder - b.sortOrder)
-      .map((s) => ({
-        key: s.id,
-        title: s.name,
-        subtitle: categoryName(s.categoryId),
-        href: `/products?categoryId=${s.categoryId}&subcategoryId=${s.id}`,
-      }));
-    const fallback = sortedCategories.map((c) => ({
+    const all = sortedCategories.map((c) => ({
       key: c.id,
       title: c.name,
       subtitle: "Category",
       href: `/products?categoryId=${c.id}`,
     }));
-    const all = pool.length > 0 ? pool : fallback;
     const q = query.trim().toLowerCase();
     if (q.length >= 2) {
-      const matching = all.filter(
-        (item) =>
-          item.title.toLowerCase().includes(q) ||
-          item.subtitle.toLowerCase().includes(q),
+      const matching = all.filter((item) =>
+        item.title.toLowerCase().includes(q),
       );
       if (matching.length > 0) return matching.slice(0, 4);
     }
     return all.slice(0, 4);
-  }, [categories, subcategories, sortedCategories, query]);
+  }, [sortedCategories, query]);
 
   return {
     query,
     setQuery,
     results,
+    suggestedProducts,
     isSearching,
     inputRef,
     submitSearch,
     handleSubmit,
     openProduct,
-    applySuggestion,
     discoverItems,
   };
 }

@@ -49,7 +49,7 @@ const ContactInfo = ({ companyInfo }: ContactInfoProps) => {
 
   return (
     <div className="text-white">
-      <h2 className="font-display text-[28px] font-semibold leading-none">
+      <h2 className="font-display text-[26px] font-medium uppercase tracking-wide leading-none text-white md:text-[32px]">
         Contact Information
       </h2>
       <p className="mb-8 mt-3 text-sm leading-relaxed text-gray-400">

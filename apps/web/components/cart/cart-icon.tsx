@@ -28,7 +28,7 @@ export function CartIcon({ onClick }: { onClick?: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900"
+      className="relative inline-flex h-10 w-9 items-center justify-center rounded-lg text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900"
       aria-label={hydrated ? `Shopping cart with ${itemCount} items` : "Shopping cart"}
     >
       <ShoppingCart className="h-5 w-5" />

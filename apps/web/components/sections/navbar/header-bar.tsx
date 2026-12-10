@@ -78,10 +78,10 @@ export function HeaderBar({
           </Link>
 
           {/* Right: search, wishlist, cart */}
-          <div className="flex items-center gap-0.5 justify-self-end sm:gap-1">
+          <div className="flex items-center gap-0 justify-self-end">
             <button
               onClick={onToggleSearch}
-              className="inline-flex h-10 w-10 items-center justify-center text-gray-800 transition-colors hover:text-black"
+              className="inline-flex h-10 w-9 items-center justify-center text-gray-800 transition-colors hover:text-black"
               aria-label="Search"
               aria-expanded={searchOpen}
             >
@@ -90,7 +90,7 @@ export function HeaderBar({
 
             <button
               onClick={onOpenWishlist}
-              className="relative inline-flex h-10 w-10 items-center justify-center text-gray-800 transition-colors hover:text-black"
+              className="relative inline-flex h-10 w-9 items-center justify-center text-gray-800 transition-colors hover:text-black"
               aria-label={`Wishlist with ${wishlistCount} items`}
             >
               <Heart className="h-5 w-5" strokeWidth={1.5} />

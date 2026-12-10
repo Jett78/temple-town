@@ -8,7 +8,13 @@ import type { WishlistItem } from "@/types/wishlist";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/utils";
 
-function WishlistItemRow({ item }: { item: WishlistItem }) {
+function WishlistItemRow({
+  item,
+  onNavigate,
+}: {
+  item: WishlistItem;
+  onNavigate: () => void;
+}) {
   const removeItem = useWishlistStore((s) => s.removeItem);
 
   return (
@@ -16,6 +22,8 @@ function WishlistItemRow({ item }: { item: WishlistItem }) {
       {/* Image */}
       <Link
         href={`/products/${item.productSlug}`}
+        onClick={onNavigate}
+        aria-label={`View ${item.productName}`}
         className="h-16 w-16 flex-shrink-0 overflow-hidden bg-gray-50 border border-gray-100"
       >
         {item.imageUrl ? (
@@ -35,6 +43,7 @@ function WishlistItemRow({ item }: { item: WishlistItem }) {
       <div className="flex-1 min-w-0">
         <Link
           href={`/products/${item.productSlug}`}
+          onClick={onNavigate}
           className="text-sm font-medium text-gray-900 leading-tight line-clamp-1 hover:underline"
         >
           {item.productName}
@@ -124,7 +133,7 @@ export function WishlistSidebar({ open, onClose }: WishlistSidebarProps) {
           ) : (
             <div className="divide-y divide-gray-50">
               {items.map((item) => (
-                <WishlistItemRow key={item.variantId} item={item} />
+                <WishlistItemRow key={item.variantId} item={item} onNavigate={onClose} />
               ))}
             </div>
           )}

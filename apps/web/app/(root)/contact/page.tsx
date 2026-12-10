@@ -42,7 +42,7 @@ const ContactPage = async () => {
         <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
           Contact
         </p>
-        <h1 className="font-display mt-4 text-[36px] font-semibold leading-none text-gray-900 md:text-[44px]">
+        <h1 className="font-display mt-4 text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
           Get in Touch
         </h1>
         <p className="mt-4 max-w-md text-[15px] leading-relaxed text-gray-500">

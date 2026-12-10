@@ -154,7 +154,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         {/* More from the Journal — slim list, same column */}
         {related.length > 0 && (
           <section className="border-t border-gray-200 pb-20 pt-10">
-            <h2 className="font-display text-[28px] font-semibold leading-none text-gray-900">
+            <h2 className="font-display text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
               More from the Journal
             </h2>
 

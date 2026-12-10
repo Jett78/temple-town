@@ -20,10 +20,12 @@ function CartItemRow({
   item,
   selected,
   onToggle,
+  onNavigate,
 }: {
   item: PricedCartItem;
   selected: boolean;
   onToggle: () => void;
+  onNavigate: () => void;
 }) {
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
@@ -32,6 +34,7 @@ function CartItemRow({
     item.tierApplied && item.priceAtAdd > item.effectivePrice
       ? (item.priceAtAdd - item.effectivePrice) * item.quantity
       : 0;
+  const productHref = item.productSlug ? `/products/${item.productSlug}` : "/products";
 
   return (
     <div className="flex items-start gap-4 py-6">
@@ -50,7 +53,12 @@ function CartItemRow({
       </button>
 
       {/* Image */}
-      <div className="h-24 w-24 flex-shrink-0 overflow-hidden border border-gray-100 bg-gray-50">
+      <Link
+        href={productHref}
+        onClick={onNavigate}
+        aria-label={`View ${item.productName}`}
+        className="h-24 w-24 flex-shrink-0 overflow-hidden border border-gray-100 bg-gray-50"
+      >
         {item.imageUrl ? (
           <img
             src={item.imageUrl}
@@ -62,19 +70,21 @@ function CartItemRow({
             IMG
           </div>
         )}
-      </div>
+      </Link>
 
       {/* Info + quantity */}
       <div className="min-w-0 flex-1">
         <h3 className="line-clamp-2 text-[15px] font-medium leading-snug text-gray-900">
-          {item.productName}
+          <Link href={productHref} onClick={onNavigate} className="hover:underline">
+            {item.productName}
+          </Link>
         </h3>
         {item.attributes && item.attributes.length > 0 ? (
-          <p className="mt-1.5 text-xs text-gray-500">
+          <p className="mt-1.5 whitespace-nowrap text-[11px] text-gray-500 sm:text-xs">
             {item.attributes.map((a) => `${a.attributeName}: ${a.attributeValue}`).join(" · ")}
           </p>
         ) : item.variantSku ? (
-          <p className="mt-1.5 text-xs text-gray-500">{item.variantSku}</p>
+          <p className="mt-1.5 text-[11px] text-gray-500 sm:text-xs">{item.variantSku}</p>
         ) : null}
 
         {/* Per-piece price */}
@@ -303,6 +313,7 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
                   item={pricedByVariant.get(item.variantId) ?? { ...item, effectivePrice: item.priceAtAdd, tierApplied: false }}
                   selected={selectedVariantIds.includes(item.variantId)}
                   onToggle={() => toggleSelectedVariant(item.variantId)}
+                  onNavigate={onClose}
                 />
               ))}
             </div>
