@@ -14,7 +14,7 @@ export async function Hero() {
   if (heroBanners.length === 1 && heroBanners[0]) {
     const banner = heroBanners[0];
     return (
-      <section className="  relative w-full h-[340px] md:h-[140vh]">
+      <section className="relative h-screen w-full md:h-[140vh]">
         {banner.link ? (
           <Link href={banner.link} className="block h-full w-full">
             <BannerMedia banner={banner} className="object-cover" priority />
@@ -26,5 +26,5 @@ export async function Hero() {
     );
   }
 
-  return <HeroBannerSlider banners={heroBanners} />;
+  return <HeroBannerSlider banners={heroBanners} tall />;
 }

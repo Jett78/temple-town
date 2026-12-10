@@ -9,7 +9,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Banner } from "@/types/banner";
 import { BannerMedia } from "./banner-media";
 
-const HeroBannerSlider = ({ banners }: { banners: Banner[] }) => {
+const HeroBannerSlider = ({ banners, tall }: { banners: Banner[]; tall?: boolean }) => {
   const sliderRef = useRef<Slider | null>(null);
 
   const settings = {
@@ -27,10 +27,17 @@ const HeroBannerSlider = ({ banners }: { banners: Banner[] }) => {
   };
 
   return (
-    <div className="relative w-full  mt-10">
+    <div className={tall ? "relative w-full" : "relative mt-10 w-full"}>
       <Slider {...settings} ref={sliderRef}>
         {banners.map((banner) => (
-          <div key={banner.id} className="relative h-[340px] w-full sm:h-[340px]  md:h-[380px] lg:h-[450px]">
+          <div
+            key={banner.id}
+            className={
+              tall
+                ? "relative h-screen w-full md:h-[140vh]"
+                : "relative h-[340px] w-full sm:h-[340px] md:h-[380px] lg:h-[450px]"
+            }
+          >
             {banner.link ? (
               <Link href={banner.link} className="block h-full w-full">
                 <BannerMedia banner={banner} priority />
