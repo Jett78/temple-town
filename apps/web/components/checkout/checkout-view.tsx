@@ -366,15 +366,11 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12 pt-10 sm:pt-14 pb-20">
         {/* Header — centred */}
         <div className="mb-10 text-center">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
-            Almost There
-          </p>
-          <h1 className="font-display mt-2 text-[36px] font-semibold leading-none text-gray-900 md:text-[44px]">
+        
+          <h1 className="font-display mt-2 text-[26px] font-semibold uppercase tracking-wider leading-none text-gray-900 md:text-[36px]">
             Checkout
           </h1>
-          <p className="mt-3 text-sm text-gray-400">
-            Complete your order in just a few steps
-          </p>
+         
         </div>
 
         <form onSubmit={handleSubmit}>

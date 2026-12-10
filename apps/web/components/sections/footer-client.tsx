@@ -22,7 +22,7 @@ interface FooterClientProps {
 
 const LINK_CLASS =
   "text-[15px] text-gray-500 transition-colors hover:text-gray-900";
-const HEADING_CLASS = "font-sans font-semibold text-[18px] leading-tight tracking-wider uppercase text-gray-900";
+const HEADING_CLASS = "font-sans font-semibold text-base md:text-[18px] leading-tight tracking-wider uppercase text-gray-900";
 
 function ColumnHeading({ children }: { children: React.ReactNode }) {
   return <h3 className={HEADING_CLASS}>{children}</h3>;
@@ -144,7 +144,7 @@ export function FooterClient({
 
   return (
     <footer className="border-t border-gray-200 bg-zinc-50 text-gray-900">
-      <div className=" pb-10 pt-16 mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
+      <div className=" pb-10 pt-12 mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
         <NewsletterSubscribe />
         {/* Link columns */}
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
