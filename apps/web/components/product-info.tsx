@@ -10,6 +10,7 @@ import { showSuccess, showError } from "@/lib/toast-helper";
 import CountdownTimer from "@/components/countdown-timer";
 import { SizeFinderModal } from "@/components/size-finder-modal";
 import { normalizeAttributeName, getAttributeDisplayName, cn } from "@/lib/utils";
+import type { SizeGuideRow } from "@/lib/size-guide";
 
 interface ProductInfoProps {
   product: Product;
@@ -20,6 +21,8 @@ interface ProductInfoProps {
   /** Show a sticky bottom add-to-cart bar on small screens once the
       main button has scrolled out of view (product page only). */
   showStickyBar?: boolean;
+  /** Store-wide size guide from the company profile (Step 65). */
+  sizeGuide?: SizeGuideRow[] | null;
 }
 
 /** Atelio-style price: "Rs1,550.00" (same format as the product card). */
@@ -30,7 +33,7 @@ function formatDetailPrice(price: number): string {
   })}`;
 }
 
-export default function ProductInfo({ product, selectedVariant, onSelectVariant, flashSale, onAddToCart, showStickyBar }: ProductInfoProps) {
+export default function ProductInfo({ product, selectedVariant, onSelectVariant, flashSale, onAddToCart, showStickyBar, sizeGuide }: ProductInfoProps) {
   const hasVariants = product.variants && product.variants.length > 0;
   const [quantity, setQuantity] = React.useState(1);
   const [sizeFinderOpen, setSizeFinderOpen] = React.useState(false);
@@ -384,7 +387,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       {sizeFinderOpen && sizeGroupKey && sizeGroup && (
         <SizeFinderModal
           sizes={Array.from(sizeGroup.values)}
-          sizeGuide={product.sizeGuide ?? null}
+          sizeGuide={sizeGuide ?? null}
           onClose={() => setSizeFinderOpen(false)}
           onSelect={(label) => {
             handleSelectValue(sizeGroupKey, label);

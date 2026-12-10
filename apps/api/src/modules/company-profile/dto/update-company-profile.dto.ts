@@ -1,4 +1,6 @@
-import { IsString, IsOptional, IsBoolean, MaxLength } from 'class-validator';
+import { IsString, IsOptional, IsBoolean, MaxLength, IsArray, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+import { SizeGuideRowDto } from '../../product/dto/create-product.dto';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateCompanyProfileDto {
@@ -105,4 +107,11 @@ export class UpdateCompanyProfileDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @ApiPropertyOptional({ type: [SizeGuideRowDto], description: 'Store-wide Know-Your-Size guide rows' })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => SizeGuideRowDto)
+  sizeGuide?: SizeGuideRowDto[];
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import DataTable, { Column } from "@/components/dashboard/data-table";
 import DashboardPagination from "@/components/dashboard/dashboard-pagination";
@@ -17,6 +18,7 @@ import { productsToCsvRows, downloadCsv } from "@/lib/csv-helpers";
 import { showSuccess, showError } from "@/lib/toast-helper";
 import { apiClient } from "@/lib/api-client";
 import CsvImportDialog from "@/components/dashboard/csv-import-dialog";
+import { SizeGuideButton } from "@/components/dashboard/size-guide-modal";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -377,7 +379,20 @@ export default function ProductsPage() {
         title="Products"
         description="Manage your product catalog."
         path="products"
-      
+        action={
+          <div className="flex items-center gap-2">
+            <SizeGuideButton />
+            <Link href="/dashboard/products/new">
+              <button
+                name="add-new-btn"
+                className="bg-primarymain flex items-center gap-2 rounded-md px-4 py-2 text-xs text-white duration-200 ease-in-out hover:bg-secondarymain"
+              >
+                <Plus className="size-4" />
+                <span>Add New</span>
+              </button>
+            </Link>
+          </div>
+        }
       />
 
 

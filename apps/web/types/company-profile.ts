@@ -19,6 +19,16 @@ export interface CompanyProfile {
   instagramUrl?: string;
   tiktokUrl?: string;
   twitterUrl?: string;
+  // Store-wide Know-Your-Size guide (Step 65)
+  sizeGuide?: {
+    size: string;
+    chestMin?: number;
+    chestMax?: number;
+    heightMin?: number;
+    heightMax?: number;
+    weightMin?: number;
+    weightMax?: number;
+  }[] | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

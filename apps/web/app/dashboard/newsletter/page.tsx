@@ -7,6 +7,16 @@ import { Mail, Users, Send, Trash2, Pencil, Search } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
 import { API_ROUTES } from "@/config/api-routes";
 import { showSuccess, showError } from "@/lib/toast-helper";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import type { NewsletterCampaign, NewsletterSubscriber } from "@/types/newsletter";
 
 const fmtDate = (iso?: string | null) =>
@@ -19,6 +29,9 @@ export default function NewsletterPage() {
   const [search, setSearch] = useState("");
   const [confirmSendId, setConfirmSendId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deleteCampaignTarget, setDeleteCampaignTarget] = useState<NewsletterCampaign | null>(null);
+  const [removeSubscriberTarget, setRemoveSubscriberTarget] = useState<NewsletterSubscriber | null>(null);
+  const [dialogBusy, setDialogBusy] = useState(false);
 
   const campaignsQuery = useQuery({
     queryKey: ["newsletter-campaigns"],
@@ -70,25 +83,33 @@ export default function NewsletterPage() {
     }
   };
 
-  const handleDeleteCampaign = async (campaign: NewsletterCampaign) => {
-    if (!window.confirm(`Delete the draft "${campaign.subject}"?`)) return;
+  const handleDeleteCampaign = async () => {
+    if (!deleteCampaignTarget) return;
+    setDialogBusy(true);
     try {
-      await apiClient(`${API_ROUTES.NEWSLETTER_CAMPAIGNS}/${campaign.id}`, { method: "DELETE" });
+      await apiClient(`${API_ROUTES.NEWSLETTER_CAMPAIGNS}/${deleteCampaignTarget.id}`, { method: "DELETE" });
       showSuccess("Newsletter deleted");
+      setDeleteCampaignTarget(null);
       refresh();
     } catch (e: any) {
       showError(e?.message || "Failed to delete");
+    } finally {
+      setDialogBusy(false);
     }
   };
 
-  const handleRemoveSubscriber = async (sub: NewsletterSubscriber) => {
-    if (!window.confirm(`Remove ${sub.email} from the subscriber list?`)) return;
+  const handleRemoveSubscriber = async () => {
+    if (!removeSubscriberTarget) return;
+    setDialogBusy(true);
     try {
-      await apiClient(`${API_ROUTES.NEWSLETTER_SUBSCRIBERS}/${sub.id}`, { method: "DELETE" });
+      await apiClient(`${API_ROUTES.NEWSLETTER_SUBSCRIBERS}/${removeSubscriberTarget.id}`, { method: "DELETE" });
       showSuccess("Subscriber removed");
+      setRemoveSubscriberTarget(null);
       refresh();
     } catch (e: any) {
       showError(e?.message || "Failed to remove subscriber");
+    } finally {
+      setDialogBusy(false);
     }
   };
 
@@ -209,7 +230,7 @@ export default function NewsletterPage() {
                               </button>
                             )}
                             <button
-                              onClick={() => handleDeleteCampaign(c)}
+                              onClick={() => setDeleteCampaignTarget(c)}
                               className="rounded-md border border-slate-200 p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500"
                               aria-label="Delete newsletter"
                             >
@@ -278,7 +299,7 @@ export default function NewsletterPage() {
                     <td className={tdCls}>{fmtDate(sub.subscribedAt)}</td>
                     <td className={`${tdCls} text-right`}>
                       <button
-                        onClick={() => handleRemoveSubscriber(sub)}
+                        onClick={() => setRemoveSubscriberTarget(sub)}
                         className="rounded-md border border-slate-200 p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500"
                         aria-label={`Remove ${sub.email}`}
                       >
@@ -292,6 +313,49 @@ export default function NewsletterPage() {
           </div>
         )}
       </div>
+
+      <AlertDialog open={!!deleteCampaignTarget} onOpenChange={(open) => !open && setDeleteCampaignTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete newsletter</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete the draft "{deleteCampaignTarget?.subject}"? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={dialogBusy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteCampaign}
+              disabled={dialogBusy}
+              className="bg-red-500 text-white hover:bg-red-600"
+            >
+              {dialogBusy ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={!!removeSubscriberTarget} onOpenChange={(open) => !open && setRemoveSubscriberTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove subscriber</AlertDialogTitle>
+            <AlertDialogDescription>
+              Remove {removeSubscriberTarget?.email} from the subscriber list? They will stop receiving
+              newsletters and would need to subscribe again from the footer.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={dialogBusy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleRemoveSubscriber}
+              disabled={dialogBusy}
+              className="bg-red-500 text-white hover:bg-red-600"
+            >
+              {dialogBusy ? "Removing..." : "Remove"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

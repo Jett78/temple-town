@@ -24,12 +24,47 @@ export class CompanyProfileService {
     return profile || null;
   }
 
+  // Same normalisation as the product size guide: keep rows with a size
+  // label and at least one valid range; inverted ranges are dropped.
+  private sanitizeSizeGuide(raw?: any[] | null) {
+    if (!raw || !Array.isArray(raw) || raw.length === 0) return null;
+    const num = (v: any) => {
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0 ? Math.round(n * 10) / 10 : undefined;
+    };
+    const range = (min: any, max: any) => {
+      const lo = num(min);
+      const hi = num(max);
+      if (lo !== undefined && hi !== undefined && lo > hi) return [undefined, undefined] as const;
+      return [lo, hi] as const;
+    };
+    const rows: any[] = [];
+    for (const r of raw.slice(0, 12)) {
+      const size = typeof r?.size === 'string' ? r.size.trim().slice(0, 20) : '';
+      if (!size) continue;
+      const [chestMin, chestMax] = range(r.chestMin, r.chestMax);
+      const [heightMin, heightMax] = range(r.heightMin, r.heightMax);
+      const [weightMin, weightMax] = range(r.weightMin, r.weightMax);
+      if ([chestMin, chestMax, heightMin, heightMax, weightMin, weightMax].every((v) => v === undefined)) continue;
+      const row: Record<string, any> = { size };
+      if (chestMin !== undefined) row.chestMin = chestMin;
+      if (chestMax !== undefined) row.chestMax = chestMax;
+      if (heightMin !== undefined) row.heightMin = heightMin;
+      if (heightMax !== undefined) row.heightMax = heightMax;
+      if (weightMin !== undefined) row.weightMin = weightMin;
+      if (weightMax !== undefined) row.weightMax = weightMax;
+      rows.push(row);
+    }
+    return rows.length > 0 ? rows : null;
+  }
+
   async create(dto: UpdateCompanyProfileDto) {
     const [profile] = await this.db
       .insert(schema.companyProfiles)
       .values({
         companyName: dto.companyName || 'My Company',
         ...dto,
+        sizeGuide: this.sanitizeSizeGuide((dto as any).sizeGuide),
       })
       .returning();
 
@@ -50,6 +85,9 @@ export class CompanyProfileService {
       .update(schema.companyProfiles)
       .set({
         ...dto,
+        ...((dto as any).sizeGuide !== undefined
+          ? { sizeGuide: this.sanitizeSizeGuide((dto as any).sizeGuide) }
+          : {}),
         updatedAt: new Date(),
       })
       .where(eq(schema.companyProfiles.id, existing.id));

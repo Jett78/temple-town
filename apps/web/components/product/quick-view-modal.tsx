@@ -9,6 +9,10 @@ import type { Product, ProductVariant } from "@/types/product";
 import type { ActiveFlashSaleProduct } from "@/types/flash-sale";
 import ProductInfo from "@/components/product-info";
 import { cn } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
+import { apiClient } from "@/lib/api-client";
+import { API_ROUTES } from "@/config/api-routes";
+import type { SizeGuideRow } from "@/lib/size-guide";
 
 interface QuickViewModalProps {
   product: Product;
@@ -28,6 +32,16 @@ export default function QuickViewModal({
   onClose,
 }: QuickViewModalProps) {
   const images = product.images ?? [];
+  // Store-wide size guide for the Know Your Size finder (Step 65).
+  const { data: sizeGuide } = useQuery({
+    queryKey: ["company-profile-size-guide"],
+    queryFn: async () => {
+      const res = await apiClient<any>(API_ROUTES.COMPANY_PROFILE);
+      const profile = (res as any)?.data ?? res;
+      return (profile?.sizeGuide ?? null) as SizeGuideRow[] | null;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
   const [activeImage, setActiveImage] = React.useState(0);
 
   // Default selection mirrors the card: the flash-sale variant when the
@@ -134,6 +148,7 @@ export default function QuickViewModal({
         {/* Info — the product page's own column, behaviour included */}
         <div className="p-6 sm:overflow-y-auto sm:p-8">
           <ProductInfo
+            sizeGuide={sizeGuide ?? null}
             product={product}
             selectedVariant={selectedVariant}
             onSelectVariant={setSelectedVariant}

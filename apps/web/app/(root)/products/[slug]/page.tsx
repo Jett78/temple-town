@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { getProductBySlug, getAllActiveProductSlugs } from "@/actions/product-action";
 import RelatedProductsSection from "@/components/product/related-products-section";
 import { getActiveFlashSaleProducts } from "@/actions/flash-sale-action";
+import { getCompanyProfile } from "@/actions/company-profile-action";
 
 export async function generateStaticParams() {
   const slugs = await getAllActiveProductSlugs();
@@ -32,12 +33,14 @@ export default async function ProductDetailPage({ params }: PageProps) {
   // Flash sales do not depend on the product, so start that fetch NOW and
   // let it run in parallel with the product fetch instead of after it.
   const flashSalePromise = getActiveFlashSaleProducts();
+  const profilePromise = getCompanyProfile();
 
   const product = await getProductBySlug(slug);
 
   if (!product) notFound();
 
   const flashSaleProducts = await flashSalePromise;
+  const profile = await profilePromise;
 
   const productVariantIds = product.variants?.map((v) => v.id) || [];
   const flashSale = flashSaleProducts.find((fp) =>
@@ -47,6 +50,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
   return (
     <ProductDetailClient
       product={product}
+      sizeGuide={profile?.sizeGuide ?? null}
       flashSale={flashSale}
       relatedSlot={
         // Related products are below the fold: they no longer block the

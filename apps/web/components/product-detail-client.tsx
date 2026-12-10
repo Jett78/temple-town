@@ -7,18 +7,21 @@ import type { ActiveFlashSaleProduct } from "@/types/flash-sale";
 import { ChevronLeft } from "lucide-react";
 import ProductImages from "@/components/product-images";
 import ProductInfo from "@/components/product-info";
+import type { SizeGuideRow } from "@/lib/size-guide";
 // Reviews section commented out (2026-12-09) — imports kept for re-enable:
 // import RatingSummary from "@/components/rating-summary";
 // import ReviewList from "@/components/review-list";
 // import ReviewForm from "@/components/review-form";
 interface ProductDetailClientProps {
   product: Product;
+  /** Store-wide size guide from the company profile (Step 65). */
+  sizeGuide?: SizeGuideRow[] | null;
   /** Server-rendered related-products section, streamed in behind Suspense. */
   relatedSlot?: React.ReactNode;
   flashSale?: ActiveFlashSaleProduct | null;
 }
 
-export default function ProductDetailClient({ product, relatedSlot, flashSale }: ProductDetailClientProps) {
+export default function ProductDetailClient({ product, relatedSlot, flashSale, sizeGuide }: ProductDetailClientProps) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
     product.variants?.[0] ?? null
   );
@@ -54,6 +57,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale }:
 
           <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
             <ProductInfo
+              sizeGuide={sizeGuide ?? null}
               product={product}
               selectedVariant={selectedVariant}
               onSelectVariant={setSelectedVariant}

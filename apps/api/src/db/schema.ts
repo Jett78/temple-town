@@ -49,6 +49,15 @@ export const companyProfiles = pgTable('company_profiles', {
   instagramUrl: varchar('instagram_url', { length: 500 }),
   tiktokUrl: varchar('tiktok_url', { length: 500 }),
   twitterUrl: varchar('twitter_url', { length: 500 }),
+  // Store-wide Know-Your-Size guide (Step 65): one chart for the whole
+  // store, edited from Dashboard -> Products -> Size Guide. Rows:
+  // { size, chestMin/Max (inches), heightMin/Max (cm), weightMin/Max (kg) }.
+  sizeGuide: jsonb('size_guide').$type<{
+    size: string;
+    chestMin?: number; chestMax?: number;
+    heightMin?: number; heightMax?: number;
+    weightMin?: number; weightMax?: number;
+  }[]>(),
   isActive: boolean('is_active').default(true).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
