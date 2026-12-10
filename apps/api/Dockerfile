@@ -1,57 +1,54 @@
-# Temple Town API — same multi-stage pattern as healthify-nepal,
-# adapted: API port 4000, and the migrator runs `drizzle-kit push`
-# (this repo's migration journal stops at 0031 while later migrations
-# were hand-written, so push is what builds the full schema on a
-# fresh database — the same command used in local verification).
-
-# --- Base ---
+# Base stage
 FROM node:20-alpine AS base
 WORKDIR /app
-RUN apk add --no-cache libc6-compat
-COPY package.json package-lock.json turbo.json ./
-COPY apps/api/package.json apps/api/
-COPY packages/ packages/
-RUN npm install --workspaces --include-workspace-root
+RUN apk add --no-cache libc6-compat openssl
 
-# --- Development ---
+# Development stage
 FROM base AS development
-COPY . .
+COPY package*.json ./
+COPY apps/api/package.json ./apps/api/package.json
+COPY apps/web/package.json ./apps/web/package.json
+COPY apps/docs/package.json ./apps/docs/package.json
+COPY packages/ ./packages/
+RUN npm install
+COPY apps/api/ ./apps/api/
+EXPOSE 3001
 CMD ["npm", "run", "start:dev", "--workspace=apps/api"]
 
-# --- Builder ---
+# Builder stage
 FROM base AS builder
-COPY . .
+COPY package*.json ./
+COPY apps/api/package.json ./apps/api/package.json
+COPY apps/web/package.json ./apps/web/package.json
+COPY apps/docs/package.json ./apps/docs/package.json
+COPY packages/ ./packages/
+RUN npm ci
+COPY apps/api/ ./apps/api/
 RUN npm run build --workspace=apps/api
 
-# --- Migrator (one-shot: schema push + optional seed) ---
-FROM node:20-alpine AS migrator
-WORKDIR /app
-RUN apk add --no-cache libc6-compat
-COPY package.json package-lock.json turbo.json ./
-COPY apps/api/package.json apps/api/
-COPY packages/ packages/
-RUN npm install --workspaces --include-workspace-root
-COPY apps/api/drizzle.config.ts apps/api/
-COPY apps/api/src/ apps/api/src/
-COPY apps/api/tsconfig.json apps/api/
-COPY apps/api/tsconfig.build.json apps/api/
+# Production stage (slim — no workspace overhead, no migration tooling)
+FROM base AS production
+ENV NODE_ENV=production
 WORKDIR /app/apps/api
-CMD ["npx", "drizzle-kit", "push"]
 
-# --- Production ---
-FROM node:20-alpine AS production
-WORKDIR /app
-RUN apk add --no-cache libc6-compat
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nestjs
-COPY package.json package-lock.json turbo.json ./
-COPY apps/api/package.json apps/api/
-COPY packages/ packages/
-RUN npm install --workspaces --include-workspace-root --omit=dev && npm cache clean --force
+# Strip devDependencies from package.json so workspace-only packages
+# (@repo/*) are never resolved, then install only production deps
+COPY apps/api/package.json ./package.json
+RUN node -e "const p=require('./package.json'); delete p.devDependencies; require('fs').writeFileSync('./package.json', JSON.stringify(p, null, 2));"
+RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
+
+# Copy built application
 COPY --from=builder /app/apps/api/dist ./dist
-COPY --from=builder /app/apps/api/src ./src
-COPY apps/api/entrypoint.sh ./
-RUN chmod +x entrypoint.sh
-USER nestjs
-EXPOSE 4000
+
+# Copy entrypoint script
+COPY apps/api/entrypoint.sh ./entrypoint.sh
+RUN chmod +x ./entrypoint.sh
+
+EXPOSE 3001
 ENTRYPOINT ["./entrypoint.sh"]
+
+# Migrator stage (used by make migrate-*)
+FROM builder AS migrator
+RUN npm install drizzle-kit@0.31.10 ts-node@10.9.2 tsconfig-paths@4.2.0 --no-save
+WORKDIR /app/apps/api
+ENTRYPOINT ["npx", "drizzle-kit", "push"]
