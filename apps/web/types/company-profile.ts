@@ -29,6 +29,7 @@ export interface CompanyProfile {
     weightMin?: number;
     weightMax?: number;
   }[] | null;
+  sizeGuideImageUrl?: string | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

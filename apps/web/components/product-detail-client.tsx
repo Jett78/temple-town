@@ -16,12 +16,13 @@ interface ProductDetailClientProps {
   product: Product;
   /** Store-wide size guide from the company profile (Step 65). */
   sizeGuide?: SizeGuideRow[] | null;
+  sizeGuideImageUrl?: string | null;
   /** Server-rendered related-products section, streamed in behind Suspense. */
   relatedSlot?: React.ReactNode;
   flashSale?: ActiveFlashSaleProduct | null;
 }
 
-export default function ProductDetailClient({ product, relatedSlot, flashSale, sizeGuide }: ProductDetailClientProps) {
+export default function ProductDetailClient({ product, relatedSlot, flashSale, sizeGuide, sizeGuideImageUrl }: ProductDetailClientProps) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
     product.variants?.[0] ?? null
   );
@@ -58,6 +59,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale, s
           <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
             <ProductInfo
               sizeGuide={sizeGuide ?? null}
+              sizeGuideImageUrl={sizeGuideImageUrl ?? null}
               product={product}
               selectedVariant={selectedVariant}
               onSelectVariant={setSelectedVariant}

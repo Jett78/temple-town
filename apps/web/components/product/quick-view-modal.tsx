@@ -33,12 +33,15 @@ export default function QuickViewModal({
 }: QuickViewModalProps) {
   const images = product.images ?? [];
   // Store-wide size guide for the Know Your Size finder (Step 65).
-  const { data: sizeGuide } = useQuery({
+  const { data: sizeGuideData } = useQuery({
     queryKey: ["company-profile-size-guide"],
     queryFn: async () => {
       const res = await apiClient<any>(API_ROUTES.COMPANY_PROFILE);
       const profile = (res as any)?.data ?? res;
-      return (profile?.sizeGuide ?? null) as SizeGuideRow[] | null;
+      return {
+        guide: (profile?.sizeGuide ?? null) as SizeGuideRow[] | null,
+        imageUrl: (profile?.sizeGuideImageUrl ?? null) as string | null,
+      };
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -148,7 +151,8 @@ export default function QuickViewModal({
         {/* Info — the product page's own column, behaviour included */}
         <div className="p-6 sm:overflow-y-auto sm:p-8">
           <ProductInfo
-            sizeGuide={sizeGuide ?? null}
+            sizeGuide={sizeGuideData?.guide ?? null}
+            sizeGuideImageUrl={sizeGuideData?.imageUrl ?? null}
             product={product}
             selectedVariant={selectedVariant}
             onSelectVariant={setSelectedVariant}

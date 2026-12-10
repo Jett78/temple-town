@@ -58,6 +58,8 @@ export const companyProfiles = pgTable('company_profiles', {
     heightMin?: number; heightMax?: number;
     weightMin?: number; weightMax?: number;
   }[]>(),
+  // Uploaded size-chart image URL shown in the finder modal (Step 67).
+  sizeGuideImageUrl: varchar('size_guide_image_url', { length: 500 }),
   isActive: boolean('is_active').default(true).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),

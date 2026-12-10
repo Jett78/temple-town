@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   CreditCard,
-  ShieldCheck,
   User,
   Mail,
   Phone,
@@ -15,9 +14,6 @@ import {
   Check,
   ChevronRight,
   Package,
-  Truck,
-  RotateCcw,
-  Headphones,
   Tag,
   X,
   CheckCircle,
@@ -344,7 +340,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-white pt-24">
+      <div className="min-h-screen bg-white pt-16">
         <div className="mx-auto max-w-4xl px-4 py-8">
           <div className="border border-gray-300 bg-white py-20 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center bg-gray-50 mb-5">
@@ -367,32 +363,24 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12 pt-24 sm:pt-28 pb-16">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
-                Almost There
-              </p>
-              <h1 className="font-display mt-2 text-[36px] font-semibold leading-none text-gray-900 md:text-[44px]">
-                Checkout
-              </h1>
-              <p className="mt-3 text-sm text-gray-400">
-                Complete your order in just a few steps
-              </p>
-            </div>
-            <div className="hidden sm:flex items-center gap-2 border border-gray-200 px-3 py-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-gray-400" />
-              <span className="text-[11px] font-bold tracking-wide text-gray-500 uppercase">Secure</span>
-            </div>
-          </div>
+      <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12 pt-10 sm:pt-14 pb-20">
+        {/* Header — centred */}
+        <div className="mb-10 text-center">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+            Almost There
+          </p>
+          <h1 className="font-display mt-2 text-[36px] font-semibold leading-none text-gray-900 md:text-[44px]">
+            Checkout
+          </h1>
+          <p className="mt-3 text-sm text-gray-400">
+            Complete your order in just a few steps
+          </p>
         </div>
 
         <form onSubmit={handleSubmit}>
           <div className="grid gap-6 lg:grid-cols-5">
             {/* Left Column */}
-            <div className="lg:col-span-3 space-y-5">
+            <div className="lg:col-span-3 space-y-8">
               {/* Contact Information */}
               <div className="border-t border-gray-200 pt-6">
                 <SectionHeader
@@ -412,7 +400,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       onChange={handleFormChange}
                       required
                       placeholder="John Doe"
-                      className="block w-full border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
+                      className="block w-full border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -426,7 +414,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       onChange={handleFormChange}
                       required
                       placeholder="you@example.com"
-                      className="block w-full border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
+                      className="block w-full border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -440,7 +428,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       onChange={handleFormChange}
                       required
                       placeholder="+977 98XXXXXXXX"
-                      className="block w-full border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
+                      className="block w-full border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -490,7 +478,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                   onChange={handleFormChange}
                   rows={3}
                   placeholder="Apartment number, gate code, preferred delivery time..."
-                  className="block w-full border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none resize-none"
+                  className="block w-full border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none resize-none"
                 />
               </div>
 
@@ -551,8 +539,8 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 
             {/* Right Column — Order Summary */}
             <div className="lg:col-span-2">
-              <div className="sticky top-28">
-                <div className="border-t border-gray-200 pt-6">
+              <div className="sticky top-10">
+                <div className="border border-gray-200 bg-gray-50/60 p-6">
                   <div className="flex items-center gap-2.5 mb-4">
                     <Package className="h-4 w-4 text-gray-400" />
                     <div>
@@ -685,14 +673,6 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                     </div>
                   </div>
 
-                  {/* Trust badge */}
-                  <div className="mt-4 flex items-center gap-2 border border-gray-200 bg-gray-50 px-3 py-2.5">
-                    <ShieldCheck className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
-                    <p className="text-[11px] font-medium text-gray-500">
-                      Your payment is secure and encrypted. We never store your card details.
-                    </p>
-                  </div>
-
                   {!isAuthenticated && (
                     <p className="mt-3 text-center text-[11px] text-gray-400">
                       You&apos;ll be asked to sign in when you place your order.
@@ -716,45 +696,12 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       </>
                     )}
                   </button>
-
-                  {/* Trust icons */}
-                  <div className="mt-4 grid grid-cols-3 gap-3 border-t border-gray-100 pt-4">
-                    {[
-                      { icon: <ShieldCheck className="h-3.5 w-3.5" />, label: "Secured", sub: "Checkout" },
-                      { icon: <RotateCcw className="h-3.5 w-3.5" />, label: "Easy", sub: "Returns" },
-                      { icon: <Headphones className="h-3.5 w-3.5" />, label: "24/7", sub: "Support" },
-                    ].map((item, i) => (
-                      <div key={i} className="flex flex-col items-center gap-0.5 text-center">
-                        <div className="text-gray-400">{item.icon}</div>
-                        <p className="text-[10px] font-bold text-gray-700">{item.label}</p>
-                        <p className="text-[9px] text-gray-400">{item.sub}</p>
-                      </div>
-                    ))}
-                  </div>
                 </div>
               </div>
             </div>
           </div>
         </form>
 
-        {/* Bottom Trust Bar */}
-        <div className="mt-10 grid grid-cols-3 gap-4 border-t border-gray-200 pt-6">
-          {[
-            { icon: <Truck className="h-4 w-4" />, label: "Free Shipping", sub: "On orders over Rs 5,000" },
-            { icon: <RotateCcw className="h-4 w-4" />, label: "Easy Returns", sub: "Hassle free returns" },
-            { icon: <ShieldCheck className="h-4 w-4" />, label: "100% Secure", sub: "Secure payments" },
-          ].map((item, i) => (
-            <div key={i} className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center bg-gray-900 text-white">
-                {item.icon}
-              </div>
-              <div>
-                <p className="text-xs font-bold text-gray-900">{item.label}</p>
-                <p className="text-[10px] text-gray-400">{item.sub}</p>
-              </div>
-            </div>
-          ))}
-        </div>
       </div>
     </div>
   );

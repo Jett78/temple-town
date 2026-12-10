@@ -6,6 +6,7 @@ import { Ruler } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
 import { API_ROUTES } from "@/config/api-routes";
 import { showSuccess, showError } from "@/lib/toast-helper";
+import FileUpload from "@/components/ui/file-upload";
 import { revalidateCompanyProfile } from "@/actions/revalidate-action";
 import type { SizeGuideRow } from "@/lib/size-guide";
 
@@ -63,6 +64,7 @@ export function SizeGuideButton() {
   const [saving, setSaving] = useState(false);
   const [profileId, setProfileId] = useState<string | null>(null);
   const [rows, setRows] = useState<GuideRowState[]>([]);
+  const [imageUrl, setImageUrl] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -73,6 +75,7 @@ export function SizeGuideButton() {
         const profile = (res as any)?.data ?? res;
         setProfileId(profile?.id ?? null);
         setRows(toState(profile?.sizeGuide));
+        setImageUrl(profile?.sizeGuideImageUrl ?? "");
       } catch {
         showError("Failed to load the size guide");
       } finally {
@@ -123,7 +126,7 @@ export function SizeGuideButton() {
       await apiClient(`${API_ROUTES.COMPANY_PROFILE}/${profileId}`, {
         method: "PUT",
         isAuthenticated: true,
-        body: JSON.stringify({ sizeGuide: payload }),
+        body: JSON.stringify({ sizeGuide: payload, sizeGuideImageUrl: imageUrl || null }),
       });
       showSuccess(
         payload.length > 0
@@ -244,6 +247,33 @@ export function SizeGuideButton() {
                     </div>
                   );
                 })
+              )}
+            </div>
+
+            <div className="mt-6 border-t border-slate-100 pt-5">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Size chart image
+              </label>
+              <p className="mt-1 text-xs text-slate-400">
+                Shown in the Size Chart section below the description on every product page. Leave
+                empty to use the built-in chart image.
+              </p>
+              <div className="mt-3">
+                <FileUpload
+                  defaultImage={imageUrl || undefined}
+                  onSuccess={({ url }) => setImageUrl(url)}
+                  returnType="url"
+                  folder="size-guide"
+                />
+              </div>
+              {imageUrl && (
+                <button
+                  type="button"
+                  onClick={() => setImageUrl("")}
+                  className="mt-2 text-xs font-medium text-red-500 hover:text-red-700"
+                >
+                  Remove image (use the built-in chart)
+                </button>
               )}
             </div>
 

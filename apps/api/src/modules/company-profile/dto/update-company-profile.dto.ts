@@ -114,4 +114,10 @@ export class UpdateCompanyProfileDto {
   @ValidateNested({ each: true })
   @Type(() => SizeGuideRowDto)
   sizeGuide?: SizeGuideRowDto[];
+
+  @ApiPropertyOptional({ example: 'https://cdn.example.com/size-chart.png', description: 'Size-chart image URL for the Know Your Size modal' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  sizeGuideImageUrl?: string;
 }

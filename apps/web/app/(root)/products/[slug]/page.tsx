@@ -51,6 +51,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
     <ProductDetailClient
       product={product}
       sizeGuide={profile?.sizeGuide ?? null}
+      sizeGuideImageUrl={profile?.sizeGuideImageUrl ?? null}
       flashSale={flashSale}
       relatedSlot={
         // Related products are below the fold: they no longer block the

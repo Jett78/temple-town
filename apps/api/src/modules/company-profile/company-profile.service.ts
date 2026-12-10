@@ -65,6 +65,7 @@ export class CompanyProfileService {
         companyName: dto.companyName || 'My Company',
         ...dto,
         sizeGuide: this.sanitizeSizeGuide((dto as any).sizeGuide),
+        sizeGuideImageUrl: (dto as any).sizeGuideImageUrl ? (dto as any).sizeGuideImageUrl : null,
       })
       .returning();
 
@@ -87,6 +88,9 @@ export class CompanyProfileService {
         ...dto,
         ...((dto as any).sizeGuide !== undefined
           ? { sizeGuide: this.sanitizeSizeGuide((dto as any).sizeGuide) }
+          : {}),
+        ...((dto as any).sizeGuideImageUrl !== undefined
+          ? { sizeGuideImageUrl: (dto as any).sizeGuideImageUrl ? (dto as any).sizeGuideImageUrl : null }
           : {}),
         updatedAt: new Date(),
       })

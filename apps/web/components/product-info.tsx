@@ -23,6 +23,8 @@ interface ProductInfoProps {
   showStickyBar?: boolean;
   /** Store-wide size guide from the company profile (Step 65). */
   sizeGuide?: SizeGuideRow[] | null;
+  /** Uploaded size-chart image URL; falls back to the built-in chart. */
+  sizeGuideImageUrl?: string | null;
 }
 
 /** Atelio-style price: "Rs1,550.00" (same format as the product card). */
@@ -33,11 +35,12 @@ function formatDetailPrice(price: number): string {
   })}`;
 }
 
-export default function ProductInfo({ product, selectedVariant, onSelectVariant, flashSale, onAddToCart, showStickyBar, sizeGuide }: ProductInfoProps) {
+export default function ProductInfo({ product, selectedVariant, onSelectVariant, flashSale, onAddToCart, showStickyBar, sizeGuide, sizeGuideImageUrl }: ProductInfoProps) {
   const hasVariants = product.variants && product.variants.length > 0;
   const [quantity, setQuantity] = React.useState(1);
   const [sizeFinderOpen, setSizeFinderOpen] = React.useState(false);
   const [descOpen, setDescOpen] = React.useState(false);
+  const [chartOpen, setChartOpen] = React.useState(false);
   const atcButtonRef = React.useRef<HTMLButtonElement>(null);
   const [atcInView, setAtcInView] = React.useState(true);
 
@@ -348,6 +351,42 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
               className="prose prose-sm max-w-none pb-7 text-sm leading-relaxed text-gray-600"
               dangerouslySetInnerHTML={{ __html: product.description }}
             />
+          )}
+        </div>
+      )}
+
+      {/* Size Chart accordion — below Description (Step 67). Shows the
+          chart image uploaded in Dashboard -> Products -> Size Guide,
+          or the built-in chart when none is uploaded. */}
+      {sizeGroupKey && sizeGroup && (
+        <div
+          className={cn(
+            "border-b border-gray-200",
+            product.description ? "" : "mt-10 border-t"
+          )}
+        >
+          <button
+            onClick={() => setChartOpen((o) => !o)}
+            aria-expanded={chartOpen}
+            className="flex w-full items-center justify-between py-6 text-left"
+          >
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-gray-900">
+              Size Chart
+            </span>
+            <Plus
+              size={16}
+              className={cn("text-gray-500 transition-transform duration-300", chartOpen && "rotate-45")}
+            />
+          </button>
+          {chartOpen && (
+            <div className="pb-7">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={sizeGuideImageUrl || "/images/size-chart-guide.png"}
+                alt="Size chart"
+                className="w-full border border-gray-100"
+              />
+            </div>
           )}
         </div>
       )}
