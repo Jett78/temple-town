@@ -1,0 +1,19 @@
+# Web only — same shape as healthify-nepal's apps/web/docker-compose.yml.
+# It talks to the API over HTTP via API_URL (runtime env, proxied by
+# next.config rewrites), so run it alongside the API stack and point
+# API_URL at the API (http://api:4000 on a shared network, or the
+# API's public URL).
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      target: production
+    container_name: templetown-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      API_URL: ${API_URL:-http://localhost:4000}
+    ports:
+      - "${WEB_PORT:-3000}:3000"

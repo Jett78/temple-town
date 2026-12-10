@@ -1,0 +1,17 @@
+.git
+.gitignore
+node_modules
+.next
+dist
+npm-debug.log
+yarn.lock
+pnpm-lock.yaml
+.env*
+Dockerfile*
+docker-compose.yml
+.DS_Store
+coverage
+*.local
+**/*.swp
+**/*.swo
+**/*.log
