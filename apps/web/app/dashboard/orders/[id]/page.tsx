@@ -63,7 +63,7 @@ export default async function OrderDetailPage({
 
   if (!order) {
     return (
-      <div className="mx-auto max-w-6xl space-y-6 pb-10">
+      <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6 pb-10">
         <h1 className="text-xl font-semibold tracking-tight text-zinc-900">Order details</h1>
         <NoData title="Order" />
       </div>
@@ -82,11 +82,11 @@ export default async function OrderDetailPage({
   const canEdit = order.status !== "cancelled";
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-10">
+    <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6 pb-10">
       {/* Header */}
       <header className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/dashboard/orders"
               aria-label="Back to orders"
@@ -94,8 +94,8 @@ export default async function OrderDetailPage({
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
-            <div>
-              <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-semibold tracking-tight text-zinc-900">
                 Order #{order.orderId.slice(-8)}
               </h1>
               <p className="text-sm text-zinc-500">
@@ -105,7 +105,7 @@ export default async function OrderDetailPage({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <DownloadInvoiceButton order={order} />
             {/* Edit Order is parked for now (Jeet, 2026-12-08) — the edit
                 page and API endpoint stay in place; re-enable by
@@ -159,9 +159,9 @@ export default async function OrderDetailPage({
       </SectionCard>
 
       {/* Main content */}
-      <div className="grid items-start gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         {/* Left column */}
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <SectionCard
             icon={Package}
             title="Order items"
@@ -233,7 +233,7 @@ export default async function OrderDetailPage({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <p className="text-xs text-zinc-400">
+                <p className="min-w-0 break-words text-xs text-zinc-400">
                   Paid via {paymentMethodLabel(order.paymentMethod)}
                   {order.transactionId && (
                     <span className="ml-2 font-mono">{order.transactionId}</span>
@@ -263,7 +263,7 @@ export default async function OrderDetailPage({
               <p className="flex items-center gap-2.5 text-sm text-zinc-600">
                 <Mail className="size-4 shrink-0 text-zinc-400" />
                 {order.customerEmail ? (
-                  <a href={`mailto:${order.customerEmail}`} className="truncate hover:text-zinc-900 hover:underline">
+                  <a href={`mailto:${order.customerEmail}`} className="min-w-0 truncate hover:text-zinc-900 hover:underline">
                     {order.customerEmail}
                   </a>
                 ) : (
@@ -273,7 +273,7 @@ export default async function OrderDetailPage({
               <p className="flex items-center gap-2.5 text-sm text-zinc-600">
                 <Phone className="size-4 shrink-0 text-zinc-400" />
                 {order.customerPhone ? (
-                  <a href={`tel:${order.customerPhone}`} className="truncate hover:text-zinc-900 hover:underline">
+                  <a href={`tel:${order.customerPhone}`} className="min-w-0 truncate hover:text-zinc-900 hover:underline">
                     {order.customerPhone}
                   </a>
                 ) : (
@@ -314,7 +314,7 @@ export default async function OrderDetailPage({
         </div>
 
         {/* Right column */}
-        <div className="space-y-6 lg:sticky lg:top-6">
+        <div className="min-w-0 space-y-6 lg:sticky lg:top-6">
           <OrderActions
             orderId={order.id}
             initialStatus={order.status}

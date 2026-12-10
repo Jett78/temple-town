@@ -155,11 +155,11 @@ export function SectionCard({
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-2xl border border-zinc-200 bg-white",
+        "min-w-0 max-w-full overflow-hidden rounded-2xl border border-zinc-200 bg-white",
         className
       )}
     >
-      <header className="flex items-center justify-between gap-3 border-b border-zinc-100 px-6 py-4">
+      <header className="flex items-center justify-between gap-3 border-b border-zinc-100 px-4 py-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <Icon className="size-[18px] shrink-0 text-zinc-400" />
           <h3 className="truncate text-[15px] font-semibold text-zinc-900">{title}</h3>
@@ -167,7 +167,7 @@ export function SectionCard({
         </div>
         {action}
       </header>
-      <div className={cn("p-6", bodyClassName)}>{children}</div>
+      <div className={cn("min-w-0 p-4 sm:p-6", bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -230,8 +230,8 @@ export function OrderProgress({ status }: { status: OrderStatus }) {
         </div>
       )}
 
-      <div className="overflow-x-auto pb-1">
-        <div className="flex min-w-[520px] items-start">
+      <div className="pb-1">
+        <div className="flex w-full min-w-0 items-start">
           {FLOW_STEPS.map((step, i) => {
             const state = cancelled
               ? "cancelled"
@@ -247,15 +247,15 @@ export function OrderProgress({ status }: { status: OrderStatus }) {
                 {i > 0 && (
                   <span
                     className={cn(
-                      "mt-[17px] h-0.5 min-w-4 flex-1 rounded-full",
+                      "mt-[15px] h-0.5 w-2 shrink-0 rounded-full sm:mt-[17px] sm:w-auto sm:min-w-4 sm:flex-1",
                       !cancelled && i <= currentIndex ? "bg-zinc-900" : "bg-zinc-200"
                     )}
                   />
                 )}
-                <span className="flex w-[86px] shrink-0 flex-col items-center gap-2 text-center">
+                <span className="flex min-w-0 flex-1 basis-0 flex-col items-center gap-2 text-center">
                   <span
                     className={cn(
-                      "relative flex size-9 items-center justify-center rounded-full border-2 transition-colors",
+                      "relative flex size-8 items-center justify-center rounded-full border-2 transition-colors sm:size-9",
                       state === "done" && "border-zinc-900 bg-zinc-900 text-white",
                       state === "current" &&
                         "border-zinc-900 bg-white text-zinc-900 ring-4 ring-zinc-900/10",
@@ -270,7 +270,7 @@ export function OrderProgress({ status }: { status: OrderStatus }) {
                   </span>
                   <span
                     className={cn(
-                      "text-[11px] font-medium",
+                      "max-w-full whitespace-nowrap text-[10px] font-medium leading-tight sm:text-[11px]",
                       state === "todo"
                         ? "text-slate-400"
                         : state === "cancelled"
@@ -315,8 +315,8 @@ export function OrderItemCard({ item }: { item: OrderItem }) {
   const discount = Number((item as unknown as { discountAmount?: number }).discountAmount || 0);
 
   return (
-    <div className="flex gap-4 py-4">
-      <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-zinc-100">
+    <div className="flex min-w-0 gap-3 py-4 sm:gap-4">
+      <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-zinc-100 sm:size-14">
         {item.image ? (
           <Image src={item.image} alt={item.productName} fill sizes="56px" className="object-cover" />
         ) : (

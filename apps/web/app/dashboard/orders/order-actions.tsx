@@ -326,8 +326,8 @@ export default function OrderActions({
     !!courierProvider || !!courierConsignmentId || !!courierTrackingUrl;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
-      <header className="flex items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4">
+    <section className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+      <header className="flex items-center justify-between gap-3 border-b border-zinc-100 px-4 py-4 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
           <SlidersHorizontal className="size-[18px] shrink-0 text-zinc-400" />
           <h3 className="text-[15px] font-semibold text-zinc-900">Manage order</h3>
@@ -345,7 +345,7 @@ export default function OrderActions({
         ) : null}
       </header>
 
-      <div className="space-y-4 p-5">
+      <div className="min-w-0 space-y-4 p-4 sm:p-5">
         {/* Courier block */}
         {(hasCourierInfo || canSendToCourier || (canUpdate && courierConsignmentId)) && (
           <div className="rounded-xl bg-zinc-50 p-3.5">
