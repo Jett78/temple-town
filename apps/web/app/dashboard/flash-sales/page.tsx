@@ -12,6 +12,7 @@ import { DataTableActions } from "@/components/dashboard/data-table-actions";
 import { revalidateFlashSales } from "@/actions/revalidate-action";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { FlashSale } from "@/types/flash-sale";
+import { useRouter } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
@@ -27,6 +28,7 @@ function getSaleStatus(sale: FlashSale): { label: string; color: string } {
 }
 
 export default function AdminFlashSalesPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
@@ -141,6 +143,7 @@ export default function AdminFlashSalesPage() {
       </div>
 
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/flash-sales/${row.id}/edit`)}
         columns={columns}
         data={sales}
         isLoading={isLoading}

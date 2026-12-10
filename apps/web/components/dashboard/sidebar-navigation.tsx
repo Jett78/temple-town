@@ -436,10 +436,10 @@ export function Sidebar() {
                     setOpenDropdown(isDropdownOpen ? null : item.name)
                   }
                   className={cn(
-                    "flex w-full items-center gap-3 p-3 text-xs font-medium rounded-lg transition-colors",
+                    "group flex w-full items-center gap-3 p-3 text-xs font-medium rounded-lg transition-colors",
                     isChildActive
                       ? "bg-white text-zinc-950"
-                      : "text-zinc-400 hover:bg-white/5 hover:text-white",
+                      : "text-zinc-300 hover:bg-white/5 hover:text-white",
                   )}
                 >
                   <item.icon
@@ -447,7 +447,7 @@ export function Sidebar() {
                       "size-5 shrink-0",
                       isChildActive
                         ? "text-zinc-950"
-                        : "text-zinc-500",
+                        : "text-zinc-500 group-hover:text-white",
                     )}
                   />
                   <span className="truncate opacity-100 transition-opacity duration-100">
@@ -463,8 +463,16 @@ export function Sidebar() {
                   </span>
                 </button>
 
-                {isDropdownOpen && (
-                  <div className="my-1 ml-4 space-y-1">
+                <div
+                  className={cn(
+                    "grid transition-all duration-300 ease-in-out",
+                    isDropdownOpen
+                      ? "visible grid-rows-[1fr] opacity-100"
+                      : "invisible grid-rows-[0fr] opacity-0",
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <div className="my-1 ml-4 space-y-1">
                     {item.children?.map((child) => {
                       const isChildItemActive = isPathActive(child.href);
                       return (
@@ -483,8 +491,9 @@ export function Sidebar() {
                         </Link>
                       );
                     })}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           }

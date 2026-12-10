@@ -13,10 +13,12 @@ import { revalidateSubcategories } from "@/actions/revalidate-action";
 import { useDebounce } from "@/hooks/useDebounce";
 import Image from "next/image";
 import type { Subcategory } from "@/types/category";
+import { useRouter } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
 export default function SubcategoriesPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
@@ -141,6 +143,7 @@ export default function SubcategoriesPage() {
       </div>
 
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/subcategories/${row.id}/edit`)}
         columns={columns}
         data={subcategories}
         isLoading={isLoading}

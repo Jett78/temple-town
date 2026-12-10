@@ -13,10 +13,12 @@ import { DataTableActions } from "@/components/dashboard/data-table-actions";
 import { revalidateTeamMembers } from "@/actions/revalidate-action";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { TeamMember } from "@/types/team";
+import { useRouter } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
 export default function TeamPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
@@ -146,6 +148,7 @@ export default function TeamPage() {
       </div>
 
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/team/${row.id}/edit`)}
         columns={columns}
         data={teamMembers}
         isLoading={isLoading}

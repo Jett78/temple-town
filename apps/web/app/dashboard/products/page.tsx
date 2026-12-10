@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import type { Product } from "@/types/product";
 import DashboardHeading from "@/components/dashboard/dashboard-heading";
+import { useRouter } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
@@ -57,6 +58,7 @@ function StatCard({ icon: Icon, iconBg, iconColor, label, value }: {
 }
 
 export default function ProductsPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [categoryId, setCategoryId] = useState("");
@@ -622,6 +624,7 @@ export default function ProductsPage() {
 
       {/* Data Table */}
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/products/edit/${row.id}`)}
         columns={columns}
         data={products}
         isLoading={isLoading}

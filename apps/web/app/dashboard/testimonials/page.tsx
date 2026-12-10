@@ -12,10 +12,12 @@ import { DataTableActions } from "@/components/dashboard/data-table-actions";
 import { revalidateTestimonials } from "@/actions/revalidate-action";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { Testimonial } from "@/types/testimonial";
+import { useRouter } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
 export default function TestimonialsPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
@@ -121,6 +123,7 @@ export default function TestimonialsPage() {
         </div>
 
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/testimonials/${row.id}/edit`)}
         columns={columns}
         data={testimonials}
         isLoading={isLoading}

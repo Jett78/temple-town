@@ -9,8 +9,10 @@ import { useCrud } from "@/hooks/useCRUD";
 import { API_ROUTES } from "@/config/api-routes";
 import { DataTableActions } from "@/components/dashboard/data-table-actions";
 import type { NavigationItem } from "@/types/navigation";
+import { useRouter } from "next/navigation";
 
 export default function NavigationPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
@@ -121,6 +123,7 @@ export default function NavigationPage() {
       </div>
 
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/navigation/${row.id}/edit`)}
         columns={columns}
         data={filteredItems}
         isLoading={isLoading}

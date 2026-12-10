@@ -12,10 +12,12 @@ import { DataTableActions } from "@/components/dashboard/data-table-actions";
 import { revalidateFaqs } from "@/actions/revalidate-action";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { Faq } from "@/types/faq";
+import { useRouter } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
 export default function FaqsPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
@@ -122,6 +124,7 @@ export default function FaqsPage() {
       </div>
 
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/faqs/${row.id}/edit`)}
         columns={columns}
         data={faqs}
         isLoading={isLoading}

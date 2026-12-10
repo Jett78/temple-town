@@ -13,10 +13,12 @@ import { DataTableActions } from "@/components/dashboard/data-table-actions";
 import { revalidateCollections } from "@/actions/revalidate-action";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { Collection } from "@/types/collection";
+import { useRouter } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
 export default function AdminCollectionsPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
@@ -139,6 +141,7 @@ export default function AdminCollectionsPage() {
       </div>
 
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/collections/${row.id}/edit`)}
         columns={columns}
         data={collections}
         isLoading={isLoading}

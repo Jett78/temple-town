@@ -13,10 +13,12 @@ import { revalidateCategories } from "@/actions/revalidate-action";
 import { useDebounce } from "@/hooks/useDebounce";
 import Image from "next/image";
 import type { Category } from "@/types/category";
+import { useRouter } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
 export default function CategoriesPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
@@ -132,6 +134,7 @@ export default function CategoriesPage() {
       </div>
 
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/categories/${row.id}/edit`)}
         columns={columns}
         data={categories}
         isLoading={isLoading}

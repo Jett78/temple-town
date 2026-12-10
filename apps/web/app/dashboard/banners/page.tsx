@@ -13,10 +13,12 @@ import { DataTableActions } from "@/components/dashboard/data-table-actions";
 import { revalidateBanners } from "@/actions/revalidate-action";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { Banner } from "@/types/banner";
+import { useRouter } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
 export default function BannersPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
@@ -157,6 +159,7 @@ export default function BannersPage() {
       </div>
 
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/banners/${row.id}/edit`)}
         columns={columns}
         data={banners}
         isLoading={isLoading}

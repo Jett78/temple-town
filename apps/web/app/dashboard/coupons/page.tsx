@@ -12,6 +12,7 @@ import { DataTableActions } from "@/components/dashboard/data-table-actions";
 import { revalidateCoupons } from "@/actions/revalidate-action";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { Coupon } from "@/types/coupon";
+import { useRouter } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
@@ -28,6 +29,7 @@ function formatValue(coupon: Coupon) {
 }
 
 export default function AdminCouponsPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
@@ -194,6 +196,7 @@ export default function AdminCouponsPage() {
       </div>
 
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/coupons/${row.id}/edit`)}
         columns={columns}
         data={coupons}
         isLoading={isLoading}

@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import type { NewsletterCampaign, NewsletterSubscriber } from "@/types/newsletter";
+import { useRouter } from "next/navigation";
 
 const fmtDate = (iso?: string | null) =>
   iso
@@ -25,6 +26,7 @@ const fmtDate = (iso?: string | null) =>
     : "—";
 
 export default function NewsletterPage() {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [confirmSendId, setConfirmSendId] = useState<string | null>(null);
@@ -181,7 +183,14 @@ export default function NewsletterPage() {
               </thead>
               <tbody>
                 {campaigns.map((c) => (
-                  <tr key={c.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
+                  <tr
+                    key={c.id}
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest("button, a, input, select, textarea")) return;
+                      router.push(`/dashboard/newsletter/${c.id}/edit`);
+                    }}
+                    className="cursor-pointer border-b border-slate-50 last:border-0 hover:bg-slate-50/60"
+                  >
                     <td className={`${tdCls} font-medium text-slate-900`}>{c.subject}</td>
                     <td className={tdCls}>
                       <span

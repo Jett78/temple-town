@@ -11,8 +11,10 @@ import { DataTableActions } from "@/components/dashboard/data-table-actions";
 import { revalidateRedirects } from "@/actions/revalidate-action";
 import type { Redirect } from "@/types/redirect";
 import { ErrorBoundary } from "@/components/error-boundary";
+import { useRouter } from "next/navigation";
 
 function RedirectsContent() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
@@ -138,6 +140,7 @@ function RedirectsContent() {
       </div>
 
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/redirects/${row.id}/edit`)}
         columns={columns}
         data={filteredRedirects}
         isLoading={isLoading}

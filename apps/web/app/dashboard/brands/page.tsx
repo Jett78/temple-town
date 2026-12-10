@@ -13,10 +13,12 @@ import { revalidateBrands } from "@/actions/revalidate-action";
 import { useDebounce } from "@/hooks/useDebounce";
 import Image from "next/image";
 import type { Brand } from "@/types/brand";
+import { useRouter } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
 export default function BrandsPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
@@ -129,6 +131,7 @@ export default function BrandsPage() {
       </div>
 
       <DataTable
+        onRowClick={(row) => router.push(`/dashboard/brands/${row.id}/edit`)}
         columns={columns}
         data={brands}
         isLoading={isLoading}
