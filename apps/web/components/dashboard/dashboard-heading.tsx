@@ -59,7 +59,7 @@ const DashboardHeading = ({
           <Link href={`/dashboard/${path}/new`}>
             <button
               name="add-new-btn"
-              className="bg-primarymain flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-zinc-950/25 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:bg-secondarymain hover:shadow-xl hover:shadow-zinc-950/25 active:translate-y-0"
+              className="bg-primarymain flex items-center gap-2 rounded-md px-4 py-2 text-xs text-white duration-200 ease-in-out hover:bg-secondarymain"
             >
               <Plus className="size-4" />
               <span>{buttonText}</span>

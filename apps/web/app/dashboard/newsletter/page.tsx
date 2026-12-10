@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Mail, Users, Send, Trash2, Pencil, Search } from "lucide-react";
+import { Mail, Users, Send, Trash2, Pencil, Search, Plus } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
 import { API_ROUTES } from "@/config/api-routes";
 import { showSuccess, showError } from "@/lib/toast-helper";
@@ -130,9 +130,10 @@ export default function NewsletterPage() {
         </div>
         <Link
           href="/dashboard/newsletter/new"
-          className="rounded-md bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+          className="bg-primarymain flex items-center gap-2 rounded-md px-4 py-2 text-xs text-white duration-200 ease-in-out hover:bg-secondarymain"
         >
-          + New Newsletter
+          <Plus className="size-4" />
+          <span>New Newsletter</span>
         </Link>
       </div>
 
