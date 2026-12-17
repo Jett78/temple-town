@@ -31,7 +31,7 @@ export function CartIcon({ onClick, className = "" }: { onClick?: () => void; cl
       className={`relative inline-flex h-10 w-9 items-center justify-center rounded-lg text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900 ${className}`}
       aria-label={hydrated ? `Shopping cart with ${itemCount} items` : "Shopping cart"}
     >
-      <ShoppingCart className="h-5 w-5" />
+      <ShoppingCart className="h-[18px] w-[18px]" />
       {hydrated && itemCount > 0 && (
         <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primarymain text-[10px] font-bold text-white">
           {itemCount > 99 ? "99+" : itemCount}

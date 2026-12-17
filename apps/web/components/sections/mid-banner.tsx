@@ -15,7 +15,7 @@ export async function MidBanner() {
     const banner = midBanners[0];
     return (
       <section className="w-full ">
-        <div className="relative h-screen md:h-[140vh] w-full ">
+        <div className="relative h-[380px] w-full sm:h-[460px] lg:h-[560px]">
           <BannerMedia banner={banner} className="object-cover" />
           <BannerOverlay banner={banner} />
         </div>

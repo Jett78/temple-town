@@ -148,7 +148,7 @@ export function HeaderBar({
               aria-label="Search"
               aria-expanded={searchOpen}
             >
-              <Search className="h-5 w-5" strokeWidth={1.5} />
+              <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </button>
 
             <div className="relative" ref={profileRef}>
@@ -158,7 +158,7 @@ export function HeaderBar({
                 aria-label={user ? "Account menu" : "Sign in"}
                 aria-expanded={user ? profileOpen : undefined}
               >
-                <User className="h-5 w-5" strokeWidth={1.5} />
+                <User className="h-[18px] w-[18px]" strokeWidth={1.5} />
               </button>
               {user && profileOpen && (
                 <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
@@ -201,7 +201,7 @@ export function HeaderBar({
               className={cn("relative inline-flex h-10 w-9 items-center justify-center transition-colors", iconClass)}
               aria-label={`Wishlist with ${wishlistCount} items`}
             >
-              <Heart className="h-5 w-5" strokeWidth={1.5} />
+              <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
               {wishlistCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-black text-[9px] font-bold text-white">
                   {wishlistCount > 99 ? "99+" : wishlistCount}

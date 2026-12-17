@@ -35,7 +35,7 @@ const HeroBannerSlider = ({ banners, tall }: { banners: Banner[]; tall?: boolean
             className={
               tall
                 ? "relative h-screen w-full md:h-[140vh]"
-                : "relative h-[340px] w-full sm:h-[340px] md:h-[380px] lg:h-[450px]"
+                : "relative h-[380px] w-full sm:h-[460px] lg:h-[560px]"
             }
           >
             <BannerMedia banner={banner} className="object-cover" priority />
