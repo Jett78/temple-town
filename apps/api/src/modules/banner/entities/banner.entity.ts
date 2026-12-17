@@ -4,8 +4,8 @@ export class BannerEntity {
   @ApiProperty()
   id: string;
 
-  @ApiProperty()
-  title: string;
+  @ApiPropertyOptional()
+  title?: string;
 
   @ApiPropertyOptional()
   imageUrl?: string;
@@ -36,7 +36,7 @@ export class BannerEntity {
 
   constructor(partial: Record<string, any>) {
     this.id = partial.id;
-    this.title = partial.title;
+    this.title = partial.title ?? undefined;
     this.imageUrl = partial.imageUrl ?? undefined;
     this.videoUrl = partial.videoUrl ?? undefined;
     this.type = partial.type;

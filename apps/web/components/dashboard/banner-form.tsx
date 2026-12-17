@@ -50,7 +50,7 @@ export function BannerForm({ banner }: BannerFormProps) {
     }
 
     const payload: Record<string, any> = {
-      title: values.title,
+      title: values.title?.trim() || null,
       imageUrl: imageUrl || null,
       videoUrl: values.videoUrl?.trim() || null,
       type: values.type,
@@ -81,7 +81,7 @@ export function BannerForm({ banner }: BannerFormProps) {
         </div>
 
         <FormField
-          label="Title *"
+          label="Title (optional)"
           name="title"
           value={values.title}
           onChange={handleChange}
@@ -156,7 +156,7 @@ export function BannerForm({ banner }: BannerFormProps) {
             placeholder="/products or https://example.com/page"
           />
           <p className="text-xs text-slate-500">
-            The title shows on the banner. The button appears when both Button Text and
+            The title shows on the banner when filled; leave it empty for image-only. The button appears when both Button Text and
             Redirect Link are filled, and clicking it opens the link. With no button text,
             clicking the banner itself opens the link.
           </p>

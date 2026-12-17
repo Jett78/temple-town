@@ -1,12 +1,12 @@
-import { IsString, IsOptional, IsBoolean, MaxLength, MinLength, IsIn } from 'class-validator';
+import { IsString, IsOptional, IsBoolean, MaxLength, IsIn } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateBannerDto {
-  @ApiProperty({ example: 'Summer Sale' })
+  @ApiPropertyOptional({ example: 'Summer Sale' })
+  @IsOptional()
   @IsString()
-  @MinLength(2)
   @MaxLength(255)
-  title: string;
+  title?: string;
 
   @ApiPropertyOptional({ example: 'banners/summer-sale.jpg' })
   @IsOptional()

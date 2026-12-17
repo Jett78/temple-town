@@ -37,7 +37,7 @@ export function BannerMedia({
   return (
     <Image
       src={banner.imageUrl}
-      alt={banner.title}
+      alt={banner.title || "Banner"}
       fill
       className={className}
       priority={priority}

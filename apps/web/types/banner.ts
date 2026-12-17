@@ -1,7 +1,7 @@
 import { BaseEntity, PaginatedResponse, CommonResponse } from "./base-entity";
 
 export interface Banner extends BaseEntity {
-  title: string;
+  title?: string | null;
   imageUrl: string;
   videoUrl?: string;
   type: "hero" | "mid";

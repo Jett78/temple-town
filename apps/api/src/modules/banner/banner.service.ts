@@ -14,7 +14,7 @@ export class BannerService {
       const maxSortOrder = await this.repository.findMaxSortOrder();
 
       const banner = await this.repository.create({
-        title: dto.title,
+        title: dto.title?.trim() || null,
         imageUrl: dto.imageUrl,
         videoUrl: dto.videoUrl,
         type: dto.type,
@@ -70,7 +70,7 @@ export class BannerService {
       }
 
       const updatedBanner = await this.repository.update(id, {
-        title: dto.title,
+        title: dto.title === undefined ? undefined : dto.title?.trim() || null,
         imageUrl: dto.imageUrl,
         videoUrl: dto.videoUrl,
         type: dto.type,

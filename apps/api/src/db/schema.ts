@@ -999,7 +999,7 @@ export const courierDistrictMappings = pgTable('courier_district_mappings', {
 
 export const banners = pgTable('banners', {
   id: uuid('id').defaultRandom().primaryKey(),
-  title: varchar('title', { length: 255 }).notNull(),
+  title: varchar('title', { length: 255 }),
   imageUrl: varchar('image_url', { length: 500 }),
   videoUrl: varchar('video_url', { length: 500 }),
   type: varchar('type', { length: 50 }).notNull(),

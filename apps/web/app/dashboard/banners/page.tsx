@@ -65,7 +65,7 @@ export default function BannersPage() {
               className="h-full w-full object-cover"
             />
           ) : row.imageUrl ? (
-            <Image src={row.imageUrl} alt={row.title} fill className="object-cover" />
+            <Image src={row.imageUrl} alt={row.title || "Banner"} fill className="object-cover" />
           ) : null}
         </div>
       ),
@@ -74,7 +74,7 @@ export default function BannersPage() {
       key: "title",
       label: "Title",
       render: (row) => (
-        <span className="font-bold text-slate-900">{row.title}</span>
+        <span className="font-bold text-slate-900">{row.title || "Untitled banner"}</span>
       ),
     },
     {

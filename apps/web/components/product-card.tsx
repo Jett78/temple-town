@@ -193,25 +193,25 @@ export default function ProductCard({
       {/* Bottom: title + price left, "+" add button right (HUBA layout) */}
       <div className="flex items-start justify-between gap-3 pt-4">
         <div className="min-w-0">
-          <h3 className="line-clamp-2 text-[17px] font-normal leading-snug text-gray-900">
+          <h3 className="line-clamp-2 text-sm font-normal leading-snug text-gray-900">
             {displayName}
           </h3>
           {outOfStock ? (
-            <p className="mt-1 text-[15px] text-gray-400">Out of stock</p>
+            <p className="mt-1 text-sm text-gray-400">Out of stock</p>
           ) : (
             <div className="mt-1 flex items-center gap-2">
               {hasFlashSale ? (
                 <>
-                  <p className="text-[15px] text-gray-900">{formatCardPrice(salePrice!)}</p>
-                  <p className="text-[15px] text-gray-400 line-through">{formatCardPrice(originalPrice!)}</p>
+                  <p className="text-sm text-gray-900">{formatCardPrice(salePrice!)}</p>
+                  <p className="text-sm text-gray-400 line-through">{formatCardPrice(originalPrice!)}</p>
                 </>
               ) : (
                 <>
-                  <p className="text-[15px] text-gray-900">
+                  <p className="text-sm text-gray-900">
                     {product ? formatCardPrice(getProductPriceValue(product)) : ""}
                   </p>
                   {compareAtPrice && (
-                    <p className="text-[15px] text-gray-400 line-through">
+                    <p className="text-sm text-gray-400 line-through">
                       {formatCardPrice(compareAtPrice)}
                     </p>
                   )}
