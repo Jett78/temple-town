@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CompanyProfile } from "@/types/company-profile";
@@ -21,8 +20,8 @@ interface FooterClientProps {
 }
 
 const LINK_CLASS =
-  "text-[15px] text-gray-500 transition-colors hover:text-gray-900";
-const HEADING_CLASS = "font-sans font-semibold text-base md:text-[18px] leading-tight tracking-wider uppercase text-gray-900";
+  "text-sm text-gray-400 transition-colors hover:text-white";
+const HEADING_CLASS = "font-sans font-semibold text-[15px] leading-tight tracking-wider uppercase text-white";
 
 function ColumnHeading({ children }: { children: React.ReactNode }) {
   return <h3 className={HEADING_CLASS}>{children}</h3>;
@@ -77,16 +76,11 @@ function NewsletterSubscribe() {
   };
 
   return (
-    <div className="mb-14 flex flex-col gap-6 border-b border-gray-200 pb-12 lg:flex-row lg:items-center lg:justify-between">
-      <div className="max-w-md">
-        <h3 className="font-sans text-[18px] font-semibold uppercase leading-tight tracking-wider text-gray-900">
-          Subscribe to our newsletter
-        </h3>
-        <p className="mt-2 text-[15px] leading-relaxed text-gray-500">
-          New drops, special offers and stories — straight to your inbox. No spam, unsubscribe anytime.
-        </p>
-      </div>
-      <div className="w-full max-w-md">
+    <div className="mb-8 grid items-center gap-6 border-b border-gray-800 pb-8 lg:grid-cols-2">
+      <p className="max-w-md text-sm leading-relaxed text-gray-400">
+        New drops, special offers and stories — straight to your inbox. No spam, unsubscribe anytime.
+      </p>
+      <div className="w-full max-w-md lg:ml-auto">
         <form onSubmit={submit} className="flex">
           <input
             type="text"
@@ -99,14 +93,14 @@ function NewsletterSubscribe() {
             }}
             placeholder="Your email address"
             aria-label="Email address for newsletter"
-            className="h-12 min-w-0 flex-1 border border-gray-300 bg-white px-4 text-[15px] text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-900"
+            className="h-11 min-w-0 flex-1 border border-gray-700 bg-transparent px-4 text-sm text-white outline-none transition-colors placeholder:text-gray-500 focus:border-white"
           />
           <button
             type="submit"
             disabled={state.kind === "busy"}
-            className="h-12 shrink-0 bg-black px-6 text-xs font-medium uppercase tracking-[0.18em] text-white transition-colors hover:bg-gray-900 disabled:opacity-50"
+            className="h-11 shrink-0 bg-white px-5 text-[11px] font-medium uppercase tracking-[0.14em] text-black transition-colors hover:bg-gray-200 disabled:opacity-50"
           >
-            {state.kind === "busy" ? "Joining…" : "Subscribe"}
+            {state.kind === "busy" ? "Joining…" : "Subscribe to our newsletter"}
           </button>
         </form>
         {state.kind === "done" && <p className="mt-2.5 text-sm text-emerald-600">{state.message}</p>}
@@ -117,11 +111,10 @@ function NewsletterSubscribe() {
 }
 
 /**
- * Dior-style footer: serif link columns over a bottom row with
- * "Follow Us" text socials on the left, the big logo centred, and
- * the copyright on the right. All content is dynamic — categories
- * from the catalogue, contact details and socials from the company
- * profile.
+ * Footer: "Follow Us" socials at the top, newsletter strip, then link
+ * columns. The old bottom row (socials | big logo | copyright) was
+ * removed in Step 87. All content is dynamic — categories from the
+ * catalogue, contact details and socials from the company profile.
  */
 export function FooterClient({
   company,
@@ -143,8 +136,25 @@ export function FooterClient({
     !!company?.phoneNumber || !!company?.email || !!company?.address;
 
   return (
-    <footer className="border-t border-gray-200 bg-zinc-50 text-gray-900">
-      <div className=" pb-10 pt-12 mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
+    <footer className="bg-black text-white">
+      <div className="pb-8 pt-10 mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
+        {/* Socials at the top of the footer (Step 87) */}
+        {socialLinks.length > 0 && (
+          <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span className="text-[13px] text-gray-500">Follow Us</span>
+            {socialLinks.map((social) => (
+              <a
+                key={social.label}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-gray-300 transition-colors hover:text-white"
+              >
+                {social.label}
+              </a>
+            ))}
+          </div>
+        )}
         <NewsletterSubscribe />
         {/* Link columns */}
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -184,13 +194,13 @@ export function FooterClient({
                         : "grid-rows-[0fr] opacity-0",
                     )}
                   >
-                    <div className="space-y-2 overflow-hidden text-[15px] text-gray-500">
+                    <div className="space-y-2 overflow-hidden text-sm text-gray-400">
                       {company?.address && <p>{company.address}</p>}
                       {company?.phoneNumber && (
                         <p>
                           <a
                             href={`tel:${company.phoneNumber.replace(/[^\d+]/g, "")}`}
-                            className="hover:text-gray-900"
+                            className="hover:text-white"
                           >
                             {company.phoneNumber}
                           </a>
@@ -200,7 +210,7 @@ export function FooterClient({
                         <p>
                           <a
                             href={`mailto:${company.email}`}
-                            className="hover:text-gray-900"
+                            className="hover:text-white"
                           >
                             {company.email}
                           </a>
@@ -248,71 +258,6 @@ export function FooterClient({
           </div>
         </div>
 
-        {/* Bottom row: Follow Us | logo | copyright */}
-        <div className="mt-20 grid items-center gap-8 lg:grid-cols-[1fr_auto_1fr]">
-          {/* Socials — text links, from the company profile */}
-          <div className="order-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:order-1 lg:justify-start">
-            {socialLinks.length > 0 && (
-              <>
-                <span className="text-sm text-gray-400">Follow Us</span>
-                {socialLinks.map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[15px] text-gray-800 transition-colors hover:text-black"
-                  >
-                    {social.label}
-                  </a>
-                ))}
-              </>
-            )}
-          </div>
-
-          {/* Big centred logo */}
-          <div className="order-1 text-center lg:order-2">
-            <Link href="/" className="inline-flex items-center justify-center">
-              {company?.footerLogoKey ? (
-                <Image
-                  src={company.footerLogoKey}
-                  alt={companyName}
-                  width={200}
-                  height={56}
-                  className="h-12 w-auto object-contain"
-                />
-              ) : (
-                <span className="font-serif text-6xl leading-none text-gray-900 md:text-7xl">
-                  {companyName}
-                </span>
-              )}
-            </Link>
-            {company?.companyDescription && (
-              <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-gray-400">
-                {company.companyDescription}
-              </p>
-            )}
-          </div>
-
-          {/* Copyright + credit */}
-          <div className="order-3 text-center lg:text-right">
-            <p className="text-sm text-gray-400">
-              &copy; {new Date().getFullYear()} {companyName}. All rights
-              reserved.
-            </p>
-            <p className="mt-1 text-sm text-gray-400">
-              Designed & Developed by{" "}
-              <a
-                href="https://nepaltechinnov.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-gray-500 transition-colors hover:text-gray-900"
-              >
-                Nepal Tech
-              </a>
-            </p>
-          </div>
-        </div>
       </div>
     </footer>
   );
