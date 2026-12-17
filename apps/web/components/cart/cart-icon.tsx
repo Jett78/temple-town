@@ -4,7 +4,7 @@ import * as React from "react";
 import { ShoppingCart } from "lucide-react";
 import { useCartStore } from "@/stores/cart-store";
 
-export function CartIcon({ onClick }: { onClick?: () => void }) {
+export function CartIcon({ onClick, className = "" }: { onClick?: () => void; className?: string }) {
   const itemCount = useCartStore((s) => s.items.reduce((sum, i) => sum + i.quantity, 0));
 
   // The cart is persisted in localStorage and rehydrates after mount.
@@ -28,7 +28,7 @@ export function CartIcon({ onClick }: { onClick?: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="relative inline-flex h-10 w-9 items-center justify-center rounded-lg text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900"
+      className={`relative inline-flex h-10 w-9 items-center justify-center rounded-lg text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900 ${className}`}
       aria-label={hydrated ? `Shopping cart with ${itemCount} items` : "Shopping cart"}
     >
       <ShoppingCart className="h-5 w-5" />

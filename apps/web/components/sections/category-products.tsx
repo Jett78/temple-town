@@ -1,51 +1,31 @@
-import {
-  getCategories,
-  getNewArrivals,
-  getProductsByCategory,
-} from "@/actions/homepage-actions";
+import { getNewArrivals } from "@/actions/homepage-actions";
 import { getActiveFlashSaleProducts } from "@/actions/flash-sale-action";
 import ProductTabs, { type ProductTab } from "@/components/sections/product-tabs";
 
 /**
- * "Shop by Category" — sits directly below the hero. Category tabs with
- * the products of the selected category below. Categories come from the
- * dashboard; only categories that actually have products get a tab (a
- * tab appears on its own once products are added to that category).
+ * Latest products — sits directly below the hero (Step 84).
+ * No heading and no category tabs: the newest products only,
+ * 4 visible and the rest in the slider (8 fetched, as before).
  */
 export default async function CategoryProducts() {
-  const [categories, allProducts, flashSaleProducts] = await Promise.all([
-    getCategories(),
+  const [latestProducts, flashSaleProducts] = await Promise.all([
     getNewArrivals(8),
     getActiveFlashSaleProducts(),
   ]);
 
-  const sorted = [...categories].sort(
-    (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
-  );
-
-  const perCategory = await Promise.all(
-    sorted.map(async (category) => ({
-      id: category.id,
-      name: category.name,
-      products: await getProductsByCategory(category.id, 8),
-    }))
-  );
+  if (latestProducts.length === 0) return null;
 
   const tabs: ProductTab[] = [
-    { id: "all", name: "All", products: allProducts },
-    ...perCategory.filter((tab) => tab.products.length > 0),
+    { id: "latest", name: "Latest", products: latestProducts },
   ];
-
-  // Nothing to browse yet — hide the section entirely.
-  if (tabs.length <= 1 && allProducts.length === 0) return null;
-  if (perCategory.every((tab) => tab.products.length === 0)) return null;
 
   return (
     <ProductTabs
       tabs={tabs}
       flashSaleProducts={flashSaleProducts}
-      viewAllParam="categoryId"
-      disableSlider
+      viewAllParam={null}
+      hideTabs
+      plainViewAll
     />
   );
 }

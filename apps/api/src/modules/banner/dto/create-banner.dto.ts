@@ -31,6 +31,12 @@ export class CreateBannerDto {
   @MaxLength(500)
   link?: string;
 
+  @ApiPropertyOptional({ example: 'Shop Now' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  buttonText?: string;
+
   @ApiPropertyOptional({ example: true })
   @IsOptional()
   @IsBoolean()

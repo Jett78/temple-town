@@ -2,19 +2,12 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  X,
-  User,
-  LogOut,
-  Package,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PanelBackdrop } from "./panel-backdrop";
 import type { CompanyProfile } from "@/types/company-profile";
 import type { Category, Subcategory } from "@/types/category";
-import type { NavItem, NavbarUser } from "./types";
+import type { NavItem } from "./types";
 
 interface CategorySidebarProps {
   open: boolean;
@@ -24,9 +17,6 @@ interface CategorySidebarProps {
   navItems: NavItem[];
   pathname: string;
   company: CompanyProfile | null;
-  user: NavbarUser | null;
-  onLogin: () => void;
-  onLogout: () => void;
 }
 
 const ROW_CLASS =
@@ -37,8 +27,8 @@ const ROW_CLASS =
  * Level 0 lists the live categories (then the page links); tapping a
  * category with subcategories slides to level 1, whose header is the
  * back arrow + category name, sliding in with the pane like Dior.
- * The footer carries the account actions and the company contact
- * details from the company profile.
+ * The footer carries only the company contact details — account
+ * actions (profile, orders, sign out) live in the navbar profile menu.
  */
 export function CategorySidebar({
   open,
@@ -48,9 +38,6 @@ export function CategorySidebar({
   navItems,
   pathname,
   company,
-  user,
-  onLogin,
-  onLogout,
 }: CategorySidebarProps) {
   const [selectedCategory, setSelectedCategory] =
     React.useState<Category | null>(null);
@@ -188,63 +175,10 @@ export function CategorySidebar({
           </div>
         </div>
 
-        {/* Footer: account + contact */}
+        {/* Footer: contact details only — account actions live in the navbar profile menu */}
         <div className="border-t border-gray-300/60 px-6 py-4">
-          {user ? (
-            <div className="space-y-1">
-              <div className="flex items-center gap-3 py-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200">
-                  <User className="h-4.5 w-4.5 text-gray-600" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-gray-900">
-                    {user.name}
-                  </p>
-                  <p className="truncate text-xs text-gray-400">{user.email}</p>
-                </div>
-              </div>
-              <Link
-                href="/profile/user"
-                onClick={onClose}
-                className="flex items-center gap-3 py-2 text-[15px] text-gray-800 hover:text-black"
-              >
-                <User className="h-5 w-5" strokeWidth={1.5} />
-                My Profile
-              </Link>
-              <Link
-                href="/profile/user/orders"
-                onClick={onClose}
-                className="flex items-center gap-3 py-2 text-[15px] text-gray-800 hover:text-black"
-              >
-                <Package className="h-5 w-5" strokeWidth={1.5} />
-                My Orders
-              </Link>
-              <button
-                onClick={() => {
-                  onClose();
-                  onLogout();
-                }}
-                className="flex w-full items-center gap-3 py-2 text-[15px] text-red-600 hover:text-red-700"
-              >
-                <LogOut className="h-5 w-5" strokeWidth={1.5} />
-                Sign Out
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => {
-                onClose();
-                onLogin();
-              }}
-              className="flex w-full items-center justify-center gap-2 bg-gray-900 py-3 text-sm font-bold text-white transition-colors hover:bg-gray-800"
-            >
-              <User className="h-4 w-4" />
-              Sign In
-            </button>
-          )}
-
           {(company?.phoneNumber || company?.email) && (
-            <div className="space-y-1 pt-3 text-sm text-gray-500">
+            <div className="space-y-1 text-sm text-gray-500">
               {company?.phoneNumber && (
                 <a
                   href={`tel:${company.phoneNumber.replace(/[^\d+]/g, "")}`}

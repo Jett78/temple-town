@@ -18,7 +18,8 @@ export class BannerService {
         imageUrl: dto.imageUrl,
         videoUrl: dto.videoUrl,
         type: dto.type,
-        link: dto.link,
+        link: dto.link?.trim() || null,
+        buttonText: dto.buttonText?.trim() || null,
         sortOrder: maxSortOrder + 1,
         isActive: dto.isActive ?? true,
       });
@@ -73,7 +74,8 @@ export class BannerService {
         imageUrl: dto.imageUrl,
         videoUrl: dto.videoUrl,
         type: dto.type,
-        link: dto.link,
+        link: dto.link === undefined ? undefined : dto.link?.trim() || null,
+        buttonText: dto.buttonText === undefined ? undefined : dto.buttonText?.trim() || null,
         sortOrder: dto.sortOrder,
         isActive: dto.isActive,
       });

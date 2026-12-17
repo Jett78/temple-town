@@ -4,10 +4,10 @@ import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { useRef } from "react";
-import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Banner } from "@/types/banner";
 import { BannerMedia } from "./banner-media";
+import { BannerOverlay } from "./banner-overlay";
 
 const HeroBannerSlider = ({ banners, tall }: { banners: Banner[]; tall?: boolean }) => {
   const sliderRef = useRef<Slider | null>(null);
@@ -27,7 +27,7 @@ const HeroBannerSlider = ({ banners, tall }: { banners: Banner[]; tall?: boolean
   };
 
   return (
-    <div className={tall ? "relative w-full" : "relative mt-10 w-full"}>
+    <div className={tall ? "relative -mt-16 w-full" : "relative mt-10 w-full"}>
       <Slider {...settings} ref={sliderRef}>
         {banners.map((banner) => (
           <div
@@ -38,13 +38,8 @@ const HeroBannerSlider = ({ banners, tall }: { banners: Banner[]; tall?: boolean
                 : "relative h-[340px] w-full sm:h-[340px] md:h-[380px] lg:h-[450px]"
             }
           >
-            {banner.link ? (
-              <Link href={banner.link} className="block h-full w-full">
-                <BannerMedia banner={banner} priority />
-              </Link>
-            ) : (
-              <BannerMedia banner={banner} priority />
-            )}
+            <BannerMedia banner={banner} className="object-cover" priority />
+            <BannerOverlay banner={banner} />
           </div>
         ))}
       </Slider>

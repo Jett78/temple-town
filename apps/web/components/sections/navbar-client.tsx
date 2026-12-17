@@ -141,6 +141,9 @@ export function NavbarClient({
         }}
         onOpenWishlist={() => setWishlistOpen(true)}
         onOpenCart={() => setCartOpen(true)}
+        user={user}
+        onLogin={() => openLogin(pathname)}
+        onLogout={handleLogout}
       />
 
       <CategorySidebar
@@ -151,9 +154,6 @@ export function NavbarClient({
         navItems={navItems}
         pathname={pathname}
         company={company}
-        user={user}
-        onLogin={() => openLogin(pathname)}
-        onLogout={handleLogout}
       />
 
       <SearchPanel

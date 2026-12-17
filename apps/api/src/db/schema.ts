@@ -1004,6 +1004,7 @@ export const banners = pgTable('banners', {
   videoUrl: varchar('video_url', { length: 500 }),
   type: varchar('type', { length: 50 }).notNull(),
   link: varchar('link', { length: 500 }),
+  buttonText: varchar('button_text', { length: 100 }),
   sortOrder: integer('sort_order').default(0).notNull(),
   isActive: boolean('is_active').default(true).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),

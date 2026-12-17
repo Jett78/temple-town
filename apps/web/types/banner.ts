@@ -5,7 +5,8 @@ export interface Banner extends BaseEntity {
   imageUrl: string;
   videoUrl?: string;
   type: "hero" | "mid";
-  link?: string;
+  link?: string | null;
+  buttonText?: string | null;
   sortOrder: number;
   isActive: boolean;
 }

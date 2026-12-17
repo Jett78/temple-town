@@ -206,6 +206,11 @@ export function ProductForm({ product }: ProductFormProps) {
     if (product?.variants?.length) return mostCommon(product.variants.map((v) => v.compareAtPrice?.toString() || ""));
     return "";
   });
+  const [baseCostPrice, setBaseCostPrice] = useState<string>(() => {
+    if (product?.costPrice) return product.costPrice.toString();
+    if (product?.variants?.length) return mostCommon(product.variants.map((v) => v.costPrice?.toString() || ""));
+    return "";
+  });
   const [optGrid, setOptGrid] = useState<Record<string, VariantRow>>(() => {
     if (detectVariantMode(product) !== "options") return {};
     const grid: Record<string, VariantRow> = {};
@@ -245,6 +250,7 @@ export function ProductForm({ product }: ProductFormProps) {
   })();
   const [bulkCompareAt, setBulkCompareAt] = useState("");
   const [bulkStock, setBulkStock] = useState("");
+  const [bulkCostPrice, setBulkCostPrice] = useState("");
   const [customSize, setCustomSize] = useState("");
   const [customColor, setCustomColor] = useState("");
 
@@ -257,7 +263,7 @@ export function ProductForm({ product }: ProductFormProps) {
   // Rebuild the combination grid for the given axes, keeping rows that
   // already exist (their price/stock/SKU survive) and creating inherited
   // rows for new combinations.
-  const syncGrid = (colors: string[], sizes: string[], price: string, compareAt: string) => {
+  const syncGrid = (colors: string[], sizes: string[], price: string, compareAt: string, costPrice: string) => {
     setOptGrid((prev) => {
       const next: Record<string, VariantRow> = {};
       const colorList = colors.length > 0 ? colors : [""];
@@ -273,6 +279,7 @@ export function ProductForm({ product }: ProductFormProps) {
             const row = createEmptyVariant();
             row.price = price;
             row.compareAtPrice = compareAt;
+            row.costPrice = costPrice;
             row.sku = autoSkuFor(color, size);
             next[key] = row;
           }
@@ -288,11 +295,11 @@ export function ProductForm({ product }: ProductFormProps) {
     if (axis === "size") {
       const next = optSizes.includes(trimmed) ? optSizes.filter((v) => v !== trimmed) : [...optSizes, trimmed];
       setOptSizes(next);
-      syncGrid(optColors, next, basePrice, baseCompareAt);
+      syncGrid(optColors, next, basePrice, baseCompareAt, baseCostPrice);
     } else {
       const next = optColors.includes(trimmed) ? optColors.filter((v) => v !== trimmed) : [...optColors, trimmed];
       setOptColors(next);
-      syncGrid(next, optSizes, basePrice, baseCompareAt);
+      syncGrid(next, optSizes, basePrice, baseCompareAt, baseCostPrice);
     }
   };
 
@@ -316,6 +323,17 @@ export function ProductForm({ product }: ProductFormProps) {
       return next;
     });
     setBaseCompareAt(value);
+  };
+
+  const handleBaseCostPrice = (value: string) => {
+    setOptGrid((prev) => {
+      const next: Record<string, VariantRow> = {};
+      for (const [key, row] of Object.entries(prev)) {
+        next[key] = row.costPrice === baseCostPrice || row.costPrice === "" ? { ...row, costPrice: value } : row;
+      }
+      return next;
+    });
+    setBaseCostPrice(value);
   };
 
   const updateGridRow = (key: string, field: keyof VariantRow, value: any) => {
@@ -346,6 +364,7 @@ export function ProductForm({ product }: ProductFormProps) {
           price: bulkPrice !== "" ? bulkPrice : row.price,
           compareAtPrice: bulkCompareAt !== "" ? bulkCompareAt : row.compareAtPrice,
           stockQuantity: bulkStock !== "" ? bulkStock : row.stockQuantity,
+          costPrice: bulkCostPrice !== "" ? bulkCostPrice : row.costPrice,
         };
       }
       return next;
@@ -353,15 +372,39 @@ export function ProductForm({ product }: ProductFormProps) {
     setBulkPrice("");
     setBulkCompareAt("");
     setBulkStock("");
+    setBulkCostPrice("");
   };
 
   const startOptionsMode = () => {
     const seedPrice = variants[0]?.price || basePrice;
     const seedCompare = variants[0]?.compareAtPrice || baseCompareAt;
+    const seedCost = variants[0]?.costPrice || baseCostPrice;
     if (seedPrice) setBasePrice(seedPrice);
     if (seedCompare) setBaseCompareAt(seedCompare);
+    if (seedCost) setBaseCostPrice(seedCost);
     setVariantMode("options");
     setUseVariants(true);
+  };
+
+  // Back out of the size/color generator when the product has no
+  // variants after all — the base prices carry into the simple fields,
+  // so nothing typed so far is lost and the page never needs a restart.
+  const backToSimpleMode = () => {
+    setVariants((prev) => {
+      const row = prev[0] ? { ...prev[0] } : createEmptyVariant();
+      row.price = basePrice || row.price;
+      row.compareAtPrice = baseCompareAt || row.compareAtPrice;
+      row.costPrice = baseCostPrice || row.costPrice;
+      row.attributes = [];
+      return [row];
+    });
+    setVariantMode("simple");
+    setUseVariants(false);
+    setOptColors([]);
+    setOptSizes([]);
+    setOptGrid({});
+    setRemovedCombos([]);
+    setExpandedCombo(null);
   };
 
   const orderedCombos = () => {
@@ -506,6 +549,7 @@ export function ProductForm({ product }: ProductFormProps) {
       // row was given its own price.
       if (basePrice) payload.price = parseInt(basePrice, 10);
       if (baseCompareAt) payload.compareAtPrice = parseInt(baseCompareAt, 10);
+      if (baseCostPrice) payload.costPrice = parseInt(baseCostPrice, 10);
       payload.variants = orderedCombos().map(({ key, color, size }, i) => {
         const variantPayload = rowToPayload(optGrid[key] as VariantRow, i);
         const attrs: Record<string, any>[] = [];
@@ -940,7 +984,7 @@ export function ProductForm({ product }: ProductFormProps) {
           <div className="space-y-6">
             {/* Base price band */}
             <div className="rounded-xl bg-slate-50 p-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-3">
                 <FormField
                   label="Price (Rs) * — same for every variant"
                   name="basePrice"
@@ -957,6 +1001,15 @@ export function ProductForm({ product }: ProductFormProps) {
                   value={baseCompareAt}
                   onChange={(e) => handleBaseCompareAt(e.target.value)}
                   placeholder="3499"
+                />
+                <FormField
+                  label="Cost Price (Rs)"
+                  name="baseCostPrice"
+                  type="number"
+                  value={baseCostPrice}
+                  onChange={(e) => handleBaseCostPrice(e.target.value)}
+                  placeholder="1500"
+                  hint="Same cost for every variant. Change a row under More only when its cost differs."
                 />
               </div>
             </div>
@@ -1046,6 +1099,13 @@ export function ProductForm({ product }: ProductFormProps) {
                 <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-400">
                   Pick at least one color or size above and every combination appears here, already priced.
                 </p>
+                <button
+                  type="button"
+                  onClick={backToSimpleMode}
+                  className="mt-4 inline-flex h-9 items-center rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                >
+                  No variants — add as a simple product
+                </button>
               </div>
             ) : (
               <div className="overflow-hidden rounded-xl border border-slate-200">
@@ -1055,6 +1115,7 @@ export function ProductForm({ product }: ProductFormProps) {
                   <input value={bulkPrice} onChange={(e) => setBulkPrice(e.target.value)} type="number" placeholder="Price" className="h-8 w-24 rounded-md border border-slate-200 bg-white px-2.5 text-[13px]" />
                   <input value={bulkCompareAt} onChange={(e) => setBulkCompareAt(e.target.value)} type="number" placeholder="Compare at" className="h-8 w-28 rounded-md border border-slate-200 bg-white px-2.5 text-[13px]" />
                   <input value={bulkStock} onChange={(e) => setBulkStock(e.target.value)} type="number" placeholder="Stock" className="h-8 w-24 rounded-md border border-slate-200 bg-white px-2.5 text-[13px]" />
+                  <input value={bulkCostPrice} onChange={(e) => setBulkCostPrice(e.target.value)} type="number" placeholder="Cost" className="h-8 w-24 rounded-md border border-slate-200 bg-white px-2.5 text-[13px]" />
                   <button type="button" onClick={applyBulk} className="h-8 rounded-md bg-slate-900 px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-slate-700">
                     Apply
                   </button>

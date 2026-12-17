@@ -28,6 +28,7 @@ export function BannerForm({ banner }: BannerFormProps) {
     videoUrl: banner?.videoUrl || "",
     type: banner?.type || "hero",
     link: banner?.link || "",
+    buttonText: banner?.buttonText || "",
     sortOrder: banner?.sortOrder?.toString() || "",
     isActive: banner?.isActive?.toString() || "true",
   });
@@ -53,7 +54,8 @@ export function BannerForm({ banner }: BannerFormProps) {
       imageUrl: imageUrl || null,
       videoUrl: values.videoUrl?.trim() || null,
       type: values.type,
-      link: values.link || undefined,
+      link: values.link?.trim() || null,
+      buttonText: values.buttonText?.trim() || null,
       isActive: values.isActive === "true",
     };
 
@@ -137,12 +139,27 @@ export function BannerForm({ banner }: BannerFormProps) {
           </div>
 
           <FormField
-            label="Redirect URL"
+            label="Button Text"
+            name="buttonText"
+            value={values.buttonText}
+            onChange={handleChange}
+            placeholder="Shop Now"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <FormField
+            label="Redirect Link"
             name="link"
             value={values.link}
             onChange={handleChange}
-            placeholder="https://example.com/page"
+            placeholder="/products or https://example.com/page"
           />
+          <p className="text-xs text-slate-500">
+            The title shows on the banner. The button appears when both Button Text and
+            Redirect Link are filled, and clicking it opens the link. With no button text,
+            clicking the banner itself opens the link.
+          </p>
         </div>
       </div>
 
