@@ -100,6 +100,10 @@ export default function ProductCard({
   const primaryImage = activeFlashSaleProduct?.imageUrl
     ? { url: activeFlashSaleProduct.imageUrl, isPrimary: true }
     : product?.images?.find((img) => img.isPrimary) || product?.images?.[0];
+  // Second image shown on hover (HUBA-style swap, Step 86).
+  const hoverImage = product?.images?.find(
+    (img) => img.url && img.url !== primaryImage?.url
+  );
   const outOfStock = product ? isOutOfStock(product) : false;
   const discountPercent = product ? getDiscountPercent(product) : null;
   const compareAtPrice = product ? getCompareAtPriceValue(product) : null;
@@ -114,9 +118,10 @@ export default function ProductCard({
   const displayName = activeFlashSaleProduct?.productName ?? product?.name ?? "";
   const displaySlug = activeFlashSaleProduct?.productSlug ?? product?.slug ?? "";
 
-  // Quick view: the "+" button opens the product detail modal
-  // (Atelio pattern) instead of adding to the cart directly. The
-  // shopper picks a variant inside the modal, like the product page.
+  // Quick view: the "+" button (bottom-right of the card, HUBA layout)
+  // opens the product detail modal instead of adding to the cart
+  // directly. The shopper picks a variant inside the modal, like the
+  // product page.
   const handleQuickView = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -128,15 +133,26 @@ export default function ProductCard({
 
   return (
     <Link href={`/products/${displaySlug}`} className="group relative block bg-white">
-      {/* Image area — light gray, generous padding, like the reference */}
-      <div className="relative aspect-[4/5] overflow-hidden bg-[#f6f6f6]">
+      {/* Image area — light gray, square top corners, slightly curved
+          bottom corners; hover crossfades to the second image. */}
+      <div className="relative aspect-[4/5] overflow-hidden rounded-b-[10px] bg-[#f6f6f6]">
         {primaryImage?.url ? (
-          <Image
-            src={primaryImage.url}
-            alt={displayName}
-            fill
-            className="object-contain  transition-transform duration-500 group-hover:scale-105 "
-          />
+          <>
+            <Image
+              src={primaryImage.url}
+              alt={displayName}
+              fill
+              className={`object-contain transition-opacity duration-300 ${hoverImage ? "group-hover:opacity-0" : ""}`}
+            />
+            {hoverImage?.url && (
+              <Image
+                src={hoverImage.url}
+                alt={displayName}
+                fill
+                className="object-contain opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+              />
+            )}
+          </>
         ) : (
           <div className="flex h-full items-center justify-center text-4xl font-bold text-gray-200">
             {displayName.charAt(0)}
@@ -172,43 +188,56 @@ export default function ProductCard({
           </div>
         )}
 
-        {/* Quick-view "+" — bottom-right, appears on hover */}
-        {canQuickView && (
+      </div>
+
+      {/* Bottom: title + price left, "+" add button right (HUBA layout) */}
+      <div className="flex items-start justify-between gap-3 pt-4">
+        <div className="min-w-0">
+          <h3 className="line-clamp-2 text-[17px] font-normal leading-snug text-gray-900">
+            {displayName}
+          </h3>
+          {outOfStock ? (
+            <p className="mt-1 text-[15px] text-gray-400">Out of stock</p>
+          ) : (
+            <div className="mt-1 flex items-center gap-2">
+              {hasFlashSale ? (
+                <>
+                  <p className="text-[15px] text-gray-900">{formatCardPrice(salePrice!)}</p>
+                  <p className="text-[15px] text-gray-400 line-through">{formatCardPrice(originalPrice!)}</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-[15px] text-gray-900">
+                    {product ? formatCardPrice(getProductPriceValue(product)) : ""}
+                  </p>
+                  {compareAtPrice && (
+                    <p className="text-[15px] text-gray-400 line-through">
+                      {formatCardPrice(compareAtPrice)}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
+        {canQuickView ? (
           <button
             type="button"
             onClick={handleQuickView}
-            aria-label={`Quick view ${displayName}`}
-            className="absolute bottom-3 right-3 z-10 flex h-10 w-10 items-center justify-center bg-black text-white opacity-0 transition-opacity duration-200 hover:bg-gray-800 group-hover:opacity-100"
+            aria-label={`Add ${displayName} to cart`}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-gray-900 bg-transparent text-gray-900 transition-colors hover:bg-black hover:text-white"
           >
-            <Plus className="h-5 w-5" strokeWidth={1.5} />
+            <Plus className="h-4 w-4" strokeWidth={1.5} />
           </button>
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-gray-100 text-gray-400"
+          >
+            <Plus className="h-4 w-4" strokeWidth={1.5} />
+          </span>
         )}
-      </div>
-
-      {/* Name + price, centred */}
-      <div className="px-2 py-4 text-center">
-        <h3 className="line-clamp-2 text-[13px] font-medium uppercase leading-snug tracking-[0.08em] text-gray-900 group-hover:underline decoration-1 underline-offset-4 sm:text-sm">
-          {displayName}
-        </h3>
-        <div className="mt-1.5 flex items-center justify-center gap-2">
-          {hasFlashSale ? (
-            <>
-              <p className="text-sm text-gray-900 sm:text-[15px]">{formatCardPrice(salePrice!)}</p>
-              <p className="text-sm text-gray-400 line-through">{formatCardPrice(originalPrice!)}</p>
-            </>
-          ) : (
-            <>
-              <p className="text-sm text-gray-900 sm:text-[15px]">
-                {product ? formatCardPrice(getProductPriceValue(product)) : ""}
-              </p>
-              {compareAtPrice && (
-                <p className="text-sm text-gray-400 line-through">
-                  {formatCardPrice(compareAtPrice)}
-                </p>
-              )}
-            </>
-          )}
-        </div>
       </div>
 
       {quickViewOpen && product && (
