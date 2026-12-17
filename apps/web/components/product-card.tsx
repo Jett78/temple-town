@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, ShoppingBag } from "lucide-react";
 import type { Product } from "@/types/product";
 import type { ActiveFlashSaleProduct } from "@/types/flash-sale";
 import * as React from "react";
@@ -226,16 +226,22 @@ export default function ProductCard({
             type="button"
             onClick={handleQuickView}
             aria-label={`Add ${displayName} to cart`}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-gray-900 bg-transparent text-gray-900 transition-colors hover:bg-black hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-300 bg-transparent text-gray-900 transition-colors hover:border-black hover:bg-black hover:text-white"
           >
-            <Plus className="h-4 w-4" strokeWidth={1.5} />
+            <span className="relative inline-flex">
+              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
+              <Plus className="absolute -bottom-1 -right-1.5 h-3 w-3" strokeWidth={2} />
+            </span>
           </button>
         ) : (
           <span
             aria-hidden="true"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-gray-100 text-gray-400"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-gray-100 text-gray-400"
           >
-            <Plus className="h-4 w-4" strokeWidth={1.5} />
+            <span className="relative inline-flex">
+              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
+              <Plus className="absolute -bottom-1 -right-1.5 h-3 w-3" strokeWidth={2} />
+            </span>
           </span>
         )}
       </div>

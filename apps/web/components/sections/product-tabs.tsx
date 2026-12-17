@@ -31,8 +31,6 @@ interface ProductTabsProps {
   disableSlider?: boolean;
   /** Hide the tab row entirely — show the first tab's products only (latest section). */
   hideTabs?: boolean;
-  /** Plain small-text View All with no background block. */
-  plainViewAll?: boolean;
 }
 
 /**
@@ -49,7 +47,6 @@ export default function ProductTabs({
   columns = 4,
   disableSlider = false,
   hideTabs = false,
-  plainViewAll = false,
 }: ProductTabsProps) {
   const sliderRef = useRef<Slider | null>(null);
   const [activeId, setActiveId] = useState(tabs[0]?.id);
@@ -182,14 +179,10 @@ export default function ProductTabs({
           </p>
         )}
 
-        <div className="mt-12 text-center">
+        <div className="mt-16 text-center">
           <Link
             href={viewAllHref}
-            className={
-              plainViewAll
-                ? "inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-900 underline underline-offset-4 transition-colors hover:text-gray-500"
-                : "inline-block bg-black px-12 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-gray-800"
-            }
+className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-900 underline underline-offset-4 transition-colors hover:text-gray-500"
           >
             View All
           </Link>

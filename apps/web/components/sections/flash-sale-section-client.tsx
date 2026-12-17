@@ -103,11 +103,11 @@ export default function FlashSaleSectionClient({
           </div>
         )}
 
-        {/* View All — same black block button as Best Sellers */}
-        <div className="my-14 text-center">
+        {/* View All — plain small text, same as latest section (Step 93) */}
+        <div className="mt-16 text-center">
           <Link
             href={`/flash-sale?sale=${sale.slug}`}
-            className="inline-block bg-black px-12 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-gray-800"
+            className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-900 underline underline-offset-4 transition-colors hover:text-gray-500"
           >
             View All
           </Link>

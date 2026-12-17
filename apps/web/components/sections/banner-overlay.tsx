@@ -8,7 +8,15 @@ import type { Banner } from "@/types/banner";
  * - With a link but no button text, the whole banner stays clickable
  *   (the previous behaviour), via a full-cover link under the title.
  */
-export function BannerOverlay({ banner }: { banner: Banner }) {
+export function BannerOverlay({
+  banner,
+  strongGradient = false,
+}: {
+  banner: Banner;
+  /** Stronger black gradient from the bottom (mid banner, Step 92) so
+   *  the white title/button stay readable on bright images. */
+  strongGradient?: boolean;
+}) {
   const hasButton = Boolean(banner.buttonText?.trim() && banner.link?.trim());
 
   return (
@@ -16,7 +24,13 @@ export function BannerOverlay({ banner }: { banner: Banner }) {
       {banner.link && !hasButton && (
         <Link href={banner.link} className="absolute inset-0 z-10" aria-label={banner.title} />
       )}
-      <div className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center bg-gradient-to-t from-black/40 via-transparent to-transparent">
+      <div
+        className={`pointer-events-none absolute inset-0 z-20 flex items-end justify-center bg-gradient-to-t ${
+          strongGradient
+            ? "from-black/75 via-black/30 to-transparent"
+            : "from-black/40 via-transparent to-transparent"
+        }`}
+      >
         <div className="px-6 pb-14 text-center md:pb-20">
           <h2 className="font-sans text-5xl font-bold uppercase leading-none tracking-tight text-white md:text-7xl">
             {banner.title}

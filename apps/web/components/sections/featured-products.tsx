@@ -14,10 +14,10 @@ export default async function FeaturedProducts() {
       title="Best Sellers"
       subtitle="Our Picks"
     />
-     <div className="my-14 text-center">
+     <div className="mb-14 mt-16 text-center">
           <Link
             href="/products?isFeatured=true"
-            className="inline-block bg-black px-12 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-gray-800"
+            className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-900 underline underline-offset-4 transition-colors hover:text-gray-500"
           >
             Shop Collection
           </Link>

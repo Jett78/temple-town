@@ -39,7 +39,7 @@ const HeroBannerSlider = ({ banners, tall }: { banners: Banner[]; tall?: boolean
             }
           >
             <BannerMedia banner={banner} className="object-cover" priority />
-            <BannerOverlay banner={banner} />
+            <BannerOverlay banner={banner} strongGradient={!tall} />
           </div>
         ))}
       </Slider>

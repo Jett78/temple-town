@@ -17,7 +17,7 @@ export async function MidBanner() {
       <section className="w-full ">
         <div className="relative h-[380px] w-full sm:h-[460px] lg:h-[560px]">
           <BannerMedia banner={banner} className="object-cover" />
-          <BannerOverlay banner={banner} />
+          <BannerOverlay banner={banner} strongGradient />
         </div>
       </section>
     );

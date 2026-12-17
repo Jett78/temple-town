@@ -25,7 +25,6 @@ export default async function CategoryProducts() {
       flashSaleProducts={flashSaleProducts}
       viewAllParam={null}
       hideTabs
-      plainViewAll
     />
   );
 }
