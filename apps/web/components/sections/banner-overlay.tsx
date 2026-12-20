@@ -33,7 +33,7 @@ export function BannerOverlay({
       >
         <div className="px-6 pb-14 text-center md:pb-20">
           {banner.title?.trim() && (
-            <h2 className="font-sans text-5xl font-bold uppercase leading-none tracking-tight text-white md:text-7xl">
+            <h2 className=" text-4xl font-bold uppercase leading-none wider text-white md:text-6xl">
               {banner.title}
             </h2>
           )}

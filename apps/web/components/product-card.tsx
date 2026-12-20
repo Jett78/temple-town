@@ -202,16 +202,16 @@ export default function ProductCard({
             <div className="mt-1 flex items-center gap-2">
               {hasFlashSale ? (
                 <>
-                  <p className="text-sm text-gray-900">{formatCardPrice(salePrice!)}</p>
-                  <p className="text-sm text-gray-400 line-through">{formatCardPrice(originalPrice!)}</p>
+                  <p className="text-xs text-gray-900">{formatCardPrice(salePrice!)}</p>
+                  <p className="text-xs text-gray-400 line-through">{formatCardPrice(originalPrice!)}</p>
                 </>
               ) : (
                 <>
-                  <p className="text-sm text-gray-900">
+                  <p className="text-xs text-gray-900">
                     {product ? formatCardPrice(getProductPriceValue(product)) : ""}
                   </p>
                   {compareAtPrice && (
-                    <p className="text-sm text-gray-400 line-through">
+                    <p className="text-xs text-gray-400 line-through">
                       {formatCardPrice(compareAtPrice)}
                     </p>
                   )}
@@ -229,7 +229,7 @@ export default function ProductCard({
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-300 bg-transparent text-gray-900 transition-colors hover:border-black hover:bg-black hover:text-white"
           >
             <span className="relative inline-flex">
-              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
+              <ShoppingBag className="h-[14px] w-[14px]" strokeWidth={1.5} />
               <Plus className="absolute -bottom-1 -right-1.5 h-3 w-3" strokeWidth={2} />
             </span>
           </button>
