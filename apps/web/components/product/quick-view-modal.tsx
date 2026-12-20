@@ -97,7 +97,7 @@ export default function QuickViewModal({
         onClick={onClose}
         className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
       />
-      <div role="dialog" aria-modal="true" aria-label="Quick view" className="animate-in fade-in zoom-in-95 relative z-10 flex max-h-[88vh] w-full max-w-3xl flex-col overflow-y-auto bg-white shadow-2xl duration-200 sm:grid sm:grid-cols-2 sm:overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-label="Quick view" className="animate-in fade-in zoom-in-95 relative z-10 flex max-h-[88vh] w-full max-w-3xl flex-col overflow-y-auto bg-white shadow-2xl duration-200 sm:grid sm:grid-cols-2 sm:grid-rows-[minmax(0,1fr)] sm:overflow-hidden">
         <button
           type="button"
           onClick={onClose}
@@ -108,7 +108,7 @@ export default function QuickViewModal({
         </button>
 
         {/* Gallery */}
-        <div className="relative h-72 w-full shrink-0 bg-[#f6f6f6] sm:h-auto">
+        <div className="relative h-72 w-full shrink-0 bg-[#f6f6f6] sm:h-auto sm:min-h-0">
           {currentImage?.url ? (
             <Image
               src={currentImage.url}
@@ -149,7 +149,7 @@ export default function QuickViewModal({
         </div>
 
         {/* Info — the product page's own column, behaviour included */}
-        <div className="p-6 sm:overflow-y-auto sm:p-8">
+        <div className="p-6 sm:min-h-0 sm:overflow-y-auto sm:p-8">
           <ProductInfo
             sizeGuide={sizeGuideData?.guide ?? null}
             sizeGuideImageUrl={sizeGuideData?.imageUrl ?? null}
