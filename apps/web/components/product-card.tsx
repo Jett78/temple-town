@@ -134,7 +134,7 @@ export default function ProductCard({
     <Link href={`/products/${displaySlug}`} className="group relative block bg-white">
       {/* Image area — light gray, square top corners, slightly curved
           bottom corners; hover crossfades to the second image. */}
-      <div className="relative aspect-[4/5] overflow-hidden rounded-b-[10px] bg-[#f6f6f6]">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[10px] bg-[#f6f6f6]">
         {primaryImage?.url ? (
           <>
             <Image
