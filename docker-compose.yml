@@ -6,8 +6,8 @@
 #
 #   postgres  — brand-new database created from scratch in its own
 #               volume (POSTGRES_DB). No old DATABASE_URL is used.
-#   migrate   — one-shot: `drizzle-kit push` creates every table from
-#               the schema, then the seed adds the super admin,
+#   migrate   — one-shot: `drizzle-kit migrate` applies pending
+#               migrations (baseline builds a fresh DB), then the seed adds the super admin,
 #               permissions and the company profile. Exits when done.
 #   api       — NestJS on 4000; starts only after migrate succeeds.
 #   web       — Next.js on 3000; proxies /api to the api service.
@@ -40,7 +40,7 @@ services:
     container_name: templetown-migrate
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-templetown}
-    command: sh -c "npx drizzle-kit push && npx ts-node -r tsconfig-paths/register src/db/seed.ts"
+    command: sh -c "npx drizzle-kit migrate && npx ts-node -r tsconfig-paths/register src/db/seed.ts"
     depends_on:
       postgres:
         condition: service_healthy

@@ -1,4 +1,14 @@
+<<<<<<< HEAD
 # Base stage
+=======
+# Temple Town API — same multi-stage pattern as healthify-nepal,
+# adapted: API port 4000, and the migrator runs `drizzle-kit migrate`
+# (Step 98 squashed baseline in src/db/migrations-v2; the old
+# migrations/ journal stopped at 0031 with hand-written files after
+# it, which generate/migrate ignored).
+
+# --- Base ---
+>>>>>>> 6750a9b1159b08e070188e0c0f9be54b32ff29de
 FROM node:20-alpine AS base
 WORKDIR /app
 RUN apk add --no-cache libc6-compat openssl
@@ -26,10 +36,27 @@ RUN npm ci
 COPY apps/api/ ./apps/api/
 RUN npm run build --workspace=apps/api
 
+<<<<<<< HEAD
 # Production stage (slim — no workspace overhead, no migration tooling)
 FROM base AS production
 ENV NODE_ENV=production
 WORKDIR /app/apps/api
+=======
+# --- Migrator (one-shot: apply migrations + optional seed) ---
+FROM node:20-alpine AS migrator
+WORKDIR /app
+RUN apk add --no-cache libc6-compat
+COPY package.json package-lock.json turbo.json ./
+COPY apps/api/package.json apps/api/
+COPY packages/ packages/
+RUN npm install --workspaces --include-workspace-root
+COPY apps/api/drizzle.config.ts apps/api/
+COPY apps/api/src/ apps/api/src/
+COPY apps/api/tsconfig.json apps/api/
+COPY apps/api/tsconfig.build.json apps/api/
+WORKDIR /app/apps/api
+CMD ["npx", "drizzle-kit", "migrate"]
+>>>>>>> 6750a9b1159b08e070188e0c0f9be54b32ff29de
 
 # Strip devDependencies from package.json so workspace-only packages
 # (@repo/*) are never resolved, then install only production deps

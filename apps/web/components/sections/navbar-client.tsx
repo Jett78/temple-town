@@ -3,8 +3,6 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { CartSidebar } from "@/components/cart/cart-sidebar";
-import { WishlistSidebar } from "@/components/wishlist/wishlist-sidebar";
-import { useWishlistStore } from "@/stores/wishlist-store";
 import { useSession, signOut } from "@/lib/auth-client";
 import { useAuthModal } from "@/contexts/auth-modal-context";
 import type { Subcategory } from "@/types/category";
@@ -16,7 +14,7 @@ import type { NavbarClientProps } from "./navbar/types";
 
 /**
  * Navbar orchestrator. The pieces live in ./navbar/:
- * - HeaderBar        the top bar (hamburger, logo, search/wishlist/cart)
+ * - HeaderBar        the top bar (SHOP, logo, search/profile/bag)
  * - CategorySidebar  hamburger panel with category -> subcategory drill-down
  * - SearchPanel      right-side search panel with live results
  * - useProductSearch debounced product search + discover cards
@@ -35,8 +33,6 @@ export function NavbarClient({
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [cartOpen, setCartOpen] = React.useState(false);
-  const [wishlistOpen, setWishlistOpen] = React.useState(false);
-  const wishlistCount = useWishlistStore((s) => s.items.length);
   const { data: session } = useSession() as any;
   const user = session?.user ?? null;
   const { openLogin } = useAuthModal();
@@ -130,7 +126,6 @@ export function NavbarClient({
         visible={showNavbar}
         menuOpen={menuOpen}
         searchOpen={searchOpen}
-        wishlistCount={wishlistCount}
         onOpenMenu={() => {
           setSearchOpen(false);
           setMenuOpen(true);
@@ -139,7 +134,6 @@ export function NavbarClient({
           setMenuOpen(false);
           setSearchOpen((v) => !v);
         }}
-        onOpenWishlist={() => setWishlistOpen(true)}
         onOpenCart={() => setCartOpen(true)}
         user={user}
         onLogin={() => openLogin(pathname)}
@@ -163,10 +157,6 @@ export function NavbarClient({
       />
 
       <CartSidebar open={cartOpen} onClose={() => setCartOpen(false)} />
-      <WishlistSidebar
-        open={wishlistOpen}
-        onClose={() => setWishlistOpen(false)}
-      />
     </>
   );
 }

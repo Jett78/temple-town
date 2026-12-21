@@ -28,7 +28,7 @@ services:
     container_name: templetown-migrate
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-templetown}
-    command: sh -c "npx drizzle-kit push && npx ts-node -r tsconfig-paths/register src/db/seed.ts"
+    command: sh -c "npx drizzle-kit migrate && npx ts-node -r tsconfig-paths/register src/db/seed.ts"
     depends_on:
       postgres:
         condition: service_healthy
