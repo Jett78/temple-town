@@ -248,7 +248,13 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                     </button>
                   )}
                 </div>
-                <div className="mt-3.5 flex flex-wrap gap-2">
+                <div
+                  className={
+                    attrName === sizeGroupKey
+                      ? "mt-3.5 grid max-w-[240px] grid-cols-2 gap-2"
+                      : "mt-3.5 flex flex-wrap gap-2"
+                  }
+                >
                   {Array.from(group.values).map((value) => {
                     const isSelected = selectedValue === value;
                     const isAvailable = product.variants!.some((v) => {
@@ -262,7 +268,9 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                         onClick={() => handleSelectValue(attrName, value)}
                         disabled={!isAvailable}
                         className={cn(
-                          "h-11 min-w-[52px] border px-3 text-sm uppercase tracking-wide transition-colors",
+                          attrName === sizeGroupKey
+                            ? "h-11 w-full border px-3 text-sm uppercase tracking-wide transition-colors"
+                            : "h-11 min-w-[52px] border px-3 text-sm uppercase tracking-wide transition-colors",
                           isSelected
                             ? "border-black bg-black text-white"
                             : isAvailable
