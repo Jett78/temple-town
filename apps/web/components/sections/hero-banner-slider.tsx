@@ -4,7 +4,7 @@ import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Banner } from "@/types/banner";
 import { BannerMedia } from "./banner-media";
 import { BannerOverlay } from "./banner-overlay";
@@ -47,15 +47,15 @@ const HeroBannerSlider = ({ banners, tall }: { banners: Banner[]; tall?: boolean
       {/* Custom Arrows */}
       <button
         onClick={() => sliderRef.current?.slickPrev()}
-        className="absolute left-4 top-1/2 z-10 -translate-y-1/2 bg-white/90 border border-white/20 p-2.5 transition-colors hover:bg-white"
+        className="absolute left-4 top-1/2 z-10 -translate-y-1/2 p-1 transition-opacity hover:opacity-70"
       >
-        <ChevronLeft className="h-5 w-5 text-gray-900" />
+        <ArrowLeft className="h-6 w-6 text-white drop-shadow-md" strokeWidth={1.5} />
       </button>
       <button
         onClick={() => sliderRef.current?.slickNext()}
-        className="absolute right-4 top-1/2 z-10 -translate-y-1/2 bg-white/90 border border-white/20 p-2.5 transition-colors hover:bg-white"
+        className="absolute right-4 top-1/2 z-10 -translate-y-1/2 p-1 transition-opacity hover:opacity-70"
       >
-        <ChevronRight className="h-5 w-5 text-gray-900" />
+        <ArrowRight className="h-6 w-6 text-white drop-shadow-md" strokeWidth={1.5} />
       </button>
     </div>
   );

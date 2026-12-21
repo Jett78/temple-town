@@ -4,7 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Search, User, Package, LogOut } from "lucide-react";
+import { User, Package, LogOut } from "lucide-react";
+import { SearchIcon, UserIcon } from "./navbar-icons";
 import { cn } from "@/lib/utils";
 import { CartIcon } from "@/components/cart/cart-icon";
 import type { CompanyProfile } from "@/types/company-profile";
@@ -145,7 +146,7 @@ export function HeaderBar({
               aria-label="Search"
               aria-expanded={searchOpen}
             >
-              <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
+              <SearchIcon />
             </button>
 
             <div className="relative" ref={profileRef}>
@@ -155,7 +156,7 @@ export function HeaderBar({
                 aria-label={user ? "Account menu" : "Sign in"}
                 aria-expanded={user ? profileOpen : undefined}
               >
-                <User className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                <UserIcon />
               </button>
               {user && profileOpen && (
                 <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">

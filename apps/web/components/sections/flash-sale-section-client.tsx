@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -84,15 +84,15 @@ export default function FlashSaleSectionClient({
 
             <button
               onClick={() => sliderRef.current?.slickPrev()}
-              className="absolute left-0 top-[40%] z-10 -translate-y-1/2 -translate-x-3 bg-white border border-gray-200 p-2 transition-colors hover:border-gray-900 hover:bg-gray-50"
+              className="absolute left-0 top-[40%] z-10 -translate-y-1/2 -translate-x-3 p-1 transition-opacity hover:opacity-60"
             >
-              <ChevronLeft className="h-4 w-4 text-gray-900" />
+              <ArrowLeft className="h-5 w-5 text-gray-900" strokeWidth={1.5} />
             </button>
             <button
               onClick={() => sliderRef.current?.slickNext()}
-              className="absolute right-0 top-[40%] z-10 -translate-y-1/2 translate-x-3 bg-white border border-gray-200 p-2 transition-colors hover:border-gray-900 hover:bg-gray-50"
+              className="absolute right-0 top-[40%] z-10 -translate-y-1/2 translate-x-3 p-1 transition-opacity hover:opacity-60"
             >
-              <ChevronRight className="h-4 w-4 text-gray-900" />
+              <ArrowRight className="h-5 w-5 text-gray-900" strokeWidth={1.5} />
             </button>
           </div>
         ) : (

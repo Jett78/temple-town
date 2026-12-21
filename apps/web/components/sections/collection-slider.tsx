@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import Slider from "react-slick";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
@@ -96,17 +96,17 @@ export default function CollectionSlider({
         type="button"
         aria-label="Previous collections"
         onClick={() => sliderRef.current?.slickPrev()}
-        className="absolute left-3 top-1/2 z-10 -translate-y-1/2 border border-gray-200 bg-white p-2 transition-colors hover:border-gray-900 hover:bg-gray-50"
+        className="absolute left-3 top-1/2 z-10 -translate-y-1/2 p-1 transition-opacity hover:opacity-60"
       >
-        <ChevronLeft className="h-4 w-4 text-gray-900" />
+        <ArrowLeft className="h-5 w-5 text-gray-900" strokeWidth={1.5} />
       </button>
       <button
         type="button"
         aria-label="Next collections"
         onClick={() => sliderRef.current?.slickNext()}
-        className="absolute right-3 top-1/2 z-10 -translate-y-1/2 border border-gray-200 bg-white p-2 transition-colors hover:border-gray-900 hover:bg-gray-50"
+        className="absolute right-3 top-1/2 z-10 -translate-y-1/2 p-1 transition-opacity hover:opacity-60"
       >
-        <ChevronRight className="h-4 w-4 text-gray-900" />
+        <ArrowRight className="h-5 w-5 text-gray-900" strokeWidth={1.5} />
       </button>
     </div>
   );
