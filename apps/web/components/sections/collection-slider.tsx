@@ -68,7 +68,7 @@ export default function CollectionSlider({
   }
 
   const settings = {
-    dots: true,
+    dots: false,
     infinite: true,
     slidesToShow: 3,
     slidesToScroll: 1,

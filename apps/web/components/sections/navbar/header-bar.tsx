@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, Heart, Search, User, Package, LogOut } from "lucide-react";
+import { Search, User, Package, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CartIcon } from "@/components/cart/cart-icon";
 import type { CompanyProfile } from "@/types/company-profile";
@@ -16,10 +16,8 @@ interface HeaderBarProps {
   visible: boolean;
   menuOpen: boolean;
   searchOpen: boolean;
-  wishlistCount: number;
   onOpenMenu: () => void;
   onToggleSearch: () => void;
-  onOpenWishlist: () => void;
   onOpenCart: () => void;
   user: NavbarUser | null;
   onLogin: () => void;
@@ -27,8 +25,9 @@ interface HeaderBarProps {
 }
 
 /**
- * The top bar itself — Dior-style: hamburger on the left, centred logo,
- * search / profile / wishlist / cart on the right. Transparent over the
+ * The top bar itself — SHOP text on the left (Step 101, opens the
+ * category sidebar), centred logo, search / profile / bag on the
+ * right. Transparent over the
  * homepage hero (white icons there), frosted white once scrolled or on
  * other pages. The profile icon opens the account menu (profile, orders,
  * sign out) that used to live in the hamburger panel.
@@ -38,10 +37,8 @@ export function HeaderBar({
   visible,
   menuOpen,
   searchOpen,
-  wishlistCount,
   onOpenMenu,
   onToggleSearch,
-  onOpenWishlist,
   onOpenCart,
   user,
   onLogin,
@@ -102,15 +99,15 @@ export function HeaderBar({
         )}
       >
         <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-8 lg:px-12">
-          {/* Left: hamburger */}
+          {/* Left: SHOP text opens the category sidebar (Step 101) */}
           <div className="justify-self-start">
             <button
-              className={cn("inline-flex h-10 w-10 items-center justify-center transition-colors", iconClass)}
+              className={cn("inline-flex h-10 items-center justify-center text-xs font-medium uppercase tracking-[0.18em] transition-colors", iconClass)}
               onClick={onOpenMenu}
-              aria-label="Open the menu"
+              aria-label="Open the shop menu"
               aria-expanded={menuOpen}
             >
-              <Menu className="h-6 w-6" strokeWidth={1.5} />
+              Shop
             </button>
           </div>
 
@@ -140,7 +137,7 @@ export function HeaderBar({
             )}
           </Link>
 
-          {/* Right: search, profile, wishlist, cart */}
+          {/* Right: search, profile, bag */}
           <div className="flex items-center gap-0 justify-self-end">
             <button
               onClick={onToggleSearch}
@@ -196,18 +193,6 @@ export function HeaderBar({
               )}
             </div>
 
-            <button
-              onClick={onOpenWishlist}
-              className={cn("relative inline-flex h-10 w-9 items-center justify-center transition-colors", iconClass)}
-              aria-label={`Wishlist with ${wishlistCount} items`}
-            >
-              <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-black text-[9px] font-bold text-white">
-                  {wishlistCount > 99 ? "99+" : wishlistCount}
-                </span>
-              )}
-            </button>
 
             <CartIcon onClick={onOpenCart} className={overHero ? "text-white hover:bg-white/10 hover:text-white" : ""} />
           </div>

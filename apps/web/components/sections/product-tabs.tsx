@@ -101,7 +101,7 @@ export default function ProductTabs({
             <div key={active.id} className="relative mt-10">
               <Slider
                 ref={sliderRef}
-                dots
+                dots={false}
                 infinite
                 slidesToShow={columns}
                 slidesToScroll={1}

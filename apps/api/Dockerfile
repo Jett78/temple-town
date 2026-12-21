@@ -1,8 +1,8 @@
 # Temple Town API — same multi-stage pattern as healthify-nepal,
-# adapted: API port 4000, and the migrator runs `drizzle-kit push`
-# (this repo's migration journal stops at 0031 while later migrations
-# were hand-written, so push is what builds the full schema on a
-# fresh database — the same command used in local verification).
+# adapted: API port 4000, and the migrator runs `drizzle-kit migrate`
+# (Step 98 squashed baseline in src/db/migrations-v2; the old
+# migrations/ journal stopped at 0031 with hand-written files after
+# it, which generate/migrate ignored).
 
 # --- Base ---
 FROM node:20-alpine AS base
@@ -23,7 +23,7 @@ FROM base AS builder
 COPY . .
 RUN npm run build --workspace=apps/api
 
-# --- Migrator (one-shot: schema push + optional seed) ---
+# --- Migrator (one-shot: apply migrations + optional seed) ---
 FROM node:20-alpine AS migrator
 WORKDIR /app
 RUN apk add --no-cache libc6-compat
@@ -36,7 +36,7 @@ COPY apps/api/src/ apps/api/src/
 COPY apps/api/tsconfig.json apps/api/
 COPY apps/api/tsconfig.build.json apps/api/
 WORKDIR /app/apps/api
-CMD ["npx", "drizzle-kit", "push"]
+CMD ["npx", "drizzle-kit", "migrate"]
 
 # --- Production ---
 FROM node:20-alpine AS production

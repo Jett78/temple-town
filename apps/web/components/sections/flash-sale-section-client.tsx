@@ -26,7 +26,7 @@ export default function FlashSaleSectionClient({
   const showSlider = products.length > 4;
 
   const settings = {
-    dots: true,
+    dots: false,
     infinite: products.length > 4,
     slidesToShow: 4,
     slidesToScroll: 1,
