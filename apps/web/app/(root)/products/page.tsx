@@ -24,38 +24,6 @@ const SORT_OPTIONS = [
   { value: "popularity", label: "Popularity" },
 ];
 
-type GridCols = 2 | 3 | 4;
-
-/** Small grid-layout icons for the toolbar view switcher. */
-function GridIcon({ cols, className }: { cols: GridCols; className?: string }) {
-  if (cols === 2) {
-    return (
-      <svg viewBox="0 0 18 18" className={className} fill="currentColor" aria-hidden="true">
-        <rect x="1" y="1" width="7" height="7" />
-        <rect x="10" y="1" width="7" height="7" />
-        <rect x="1" y="10" width="7" height="7" />
-        <rect x="10" y="10" width="7" height="7" />
-      </svg>
-    );
-  }
-  if (cols === 3) {
-    return (
-      <svg viewBox="0 0 18 18" className={className} fill="currentColor" aria-hidden="true">
-        {[1, 7, 13].map((y) =>
-          [1, 7, 13].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="4" height="4" />)
-        )}
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 18 18" className={className} fill="currentColor" aria-hidden="true">
-      {[0.5, 5, 9.5, 14].map((x) => (
-        <rect key={x} x={x} y="1" width="3" height="16" />
-      ))}
-    </svg>
-  );
-}
-
 export default function ProductsPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -76,7 +44,6 @@ export default function ProductsPage() {
   });
   const [page, setPage] = useState(1);
   const [flashSaleProducts, setFlashSaleProducts] = useState<ActiveFlashSaleProduct[]>([]);
-  const [gridCols, setGridCols] = useState<GridCols>(4);
   const [sortOpen, setSortOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const take = 20;
@@ -176,18 +143,13 @@ export default function ProductsPage() {
 
   const pageTitle = searchQuery ? searchQuery : isFeatured ? "Best Sellers" : "Shop All";
 
-  const gridClass =
-    gridCols === 2
-      ? "grid-cols-2"
-      : gridCols === 3
-        ? "grid-cols-2 lg:grid-cols-3"
-        : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
+  const gridClass = "grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
 
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
         {/* Breadcrumb */}
-        <nav className="text-[11px] uppercase tracking-[0.15em] text-gray-500 mt-10">
+        <nav className="mt-12 text-center text-[11px] uppercase tracking-[0.15em] text-gray-400">
           <Link href="/" className="transition-colors hover:text-black">
             Home
           </Link>
@@ -200,29 +162,15 @@ export default function ProductsPage() {
         </nav>
 
         {/* Title */}
-        <h1 className="font-display mt-10 text-center text-[26px] leading-none tracking-wide uppercase font-normal text-gray-900 md:text-[32px]">
+        <h1 className="mt-4 text-center text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">
           {pageTitle}
         </h1>
 
         {/* Toolbar */}
-        <div className="mt-12 flex h-14 items-center justify-between border-y border-gray-200">
-          {/* Grid view switcher (desktop) */}
-          <div className="hidden items-center gap-5 lg:flex">
-            {([2, 3, 4] as GridCols[]).map((cols) => (
-              <button
-                key={cols}
-                onClick={() => setGridCols(cols)}
-                aria-label={`${cols} columns`}
-                className={cn(
-                  "transition-colors",
-                  gridCols === cols ? "text-black" : "text-gray-300 hover:text-gray-500"
-                )}
-              >
-                <GridIcon cols={cols} className="h-[18px] w-[18px]" />
-              </button>
-            ))}
-          </div>
-          <div className="lg:hidden" />
+        <div className="mt-10 flex h-10 items-center justify-between">
+          <p className="text-xs uppercase tracking-[0.15em] text-gray-400">
+            {total > 0 ? `${total} products` : ""}
+          </p>
 
           {/* Sort + Filter */}
           <div className="flex items-center gap-6 sm:gap-10">
@@ -281,12 +229,12 @@ export default function ProductsPage() {
         </div>
 
         {/* Grid / states */}
-        <div className="mt-10">
+        <div className="mt-6">
           {isLoading ? (
             <div className={cn("grid gap-x-5 gap-y-12", gridClass)}>
               {[...Array(8)].map((_, i) => (
                 <div key={i} className="animate-pulse">
-                  <div className="aspect-[6/5] bg-gray-100" />
+                  <div className="aspect-[4/5] rounded-[10px] bg-gray-100" />
                   <div className="mx-auto mt-3 h-3 w-3/4 bg-gray-100" />
                   <div className="mx-auto mt-2 h-3 w-1/2 bg-gray-100" />
                 </div>
