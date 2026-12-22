@@ -4,6 +4,7 @@ import * as React from "react";
 import { ChevronDown, Home, Building2, MapPin } from "lucide-react";
 import { provinces } from "@/data/nepal-geography";
 import type { AddressFormValues, ShippingAddress } from "@/types/address";
+import { showError } from "@/lib/toast-helper";
 
 interface AddressFormProps {
   initial?: Partial<ShippingAddress>;
@@ -27,7 +28,13 @@ export function AddressForm({
   onCancel,
 }: AddressFormProps) {
   const [type, setType] = React.useState<AddressFormValues["type"]>(initial?.type || "home");
-  const [provinceId, setProvinceId] = React.useState<string>(initial?.provinceId ? String(initial.provinceId) : "");
+  const [provinceId, setProvinceId] = React.useState<string>(
+    initial?.provinceId
+      ? String(initial.provinceId)
+      : initial?.district
+        ? String(provinces.find((p) => p.districts.some((d) => d.name === initial.district))?.id || "")
+        : "",
+  );
   const [district, setDistrict] = React.useState(initial?.district || "");
   const [municipality, setMunicipality] = React.useState(initial?.municipality || "");
   const [landmark, setLandmark] = React.useState(initial?.landmark || "");
@@ -39,7 +46,10 @@ export function AddressForm({
   const availableLocalLevels = selectedProvince?.districts.find((d) => d.name === district)?.localLevels || [];
 
   const handleSubmit = () => {
-    if (!provinceId || !district || !municipality || !streetAddress) return;
+    if (!provinceId || !district || !municipality || !streetAddress) {
+      showError("Please fill province, district, municipality and street address");
+      return;
+    }
     onSubmit({
       type,
       provinceId: Number(provinceId),
@@ -128,6 +138,9 @@ export function AddressForm({
             className={selectClass}
           >
             <option value="">Municipality / Rural Municipality</option>
+            {municipality && !availableLocalLevels.includes(municipality) && (
+              <option value={municipality}>{municipality}</option>
+            )}
             {availableLocalLevels.map((l) => (
               <option key={l} value={l}>
                 {l}
