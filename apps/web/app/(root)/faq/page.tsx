@@ -37,7 +37,7 @@ export default async function FaqPage() {
         <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
           Help Center
         </p>
-        <h1 className="font-display mt-4 text-[36px] font-semibold leading-none text-gray-900 md:text-[44px]">
+        <h1 className="mt-4 text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">
           Frequently Asked Questions
         </h1>
         <p className="mt-4 max-w-md text-[15px] leading-relaxed text-gray-500">
@@ -64,7 +64,7 @@ export default async function FaqPage() {
       <section className="border-t border-gray-200">
         <div className="mx-auto flex max-w-screen flex-wrap items-center justify-between gap-6 px-4 py-12 sm:px-6 lg:px-12">
           <div>
-            <h2 className="font-display text-[28px] font-semibold leading-none text-gray-900">
+            <h2 className="text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">
               Still need help?
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-gray-500">

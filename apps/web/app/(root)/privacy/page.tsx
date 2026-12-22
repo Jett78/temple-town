@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-white py-16">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mb-8">Privacy Policy</h1>
+        <h1 className="text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px] mb-8">Privacy Policy</h1>
         <div className="prose prose-gray max-w-none text-gray-600">
           <p className="mb-4">Last updated: {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</p>
 
