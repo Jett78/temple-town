@@ -25,10 +25,29 @@ export default function TrackOrderPage() {
   const [loading, setLoading] = React.useState(false);
   const [order, setOrder] = React.useState<any>(null);
 
+  const autoTracked = React.useRef(false);
   React.useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("order")) setOrderNumber(params.get("order") || "");
-    if (params.get("contact")) setContact(params.get("contact") || "");
+    const o = params.get("order") || "";
+    const c = params.get("contact") || "";
+    if (o) setOrderNumber(o);
+    if (c) setContact(c);
+    if (o && c && !autoTracked.current) {
+      autoTracked.current = true;
+      setLoading(true);
+      fetch(`${API_ROUTES.ORDERS}/track`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderNumber: o, contact: c }),
+      })
+        .then((res) => res.json().then((result) => ({ res, result })))
+        .then(({ res, result }) => {
+          if (res.ok && result.success) setOrder(result.data);
+          else showError(result.message || "No order found with those details");
+        })
+        .catch(() => showError("Unable to track order right now. Please try again."))
+        .finally(() => setLoading(false));
+    }
   }, []);
 
   const track = async (e: React.FormEvent) => {

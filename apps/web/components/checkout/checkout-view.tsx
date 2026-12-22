@@ -337,7 +337,9 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
           if (isAuthenticated) {
             router.push(`/profile/user/orders/${order.id}`);
           } else {
-            setPlacedOrder(order);
+            router.push(
+              `/track-order?order=${encodeURIComponent(order.orderId || "")}&contact=${encodeURIComponent(phone.trim() || contact.trim())}`,
+            );
           }
         },
         onError: (error: any) => {
