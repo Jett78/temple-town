@@ -319,68 +319,16 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      openLogin("/checkout");
+      return;
+    }
     if (!form.customerName || !form.customerEmail || !form.customerPhone) {
       showError("Please fill in all required fields");
       return;
     }
     if (!selectedAddressId) {
       showError("Please select a delivery address");
-      return;
-    }
-    // Login before checkout (Step 119): signed-out visitors get the
-  // login modal immediately and never see the contact form.
-  const loginPrompted = React.useRef(false);
-  React.useEffect(() => {
-    if (!sessionPending && !isAuthenticated && !loginPrompted.current) {
-      loginPrompted.current = true;
-      openLogin("/checkout");
-    }
-    if (isAuthenticated) loginPrompted.current = false;
-  }, [sessionPending, isAuthenticated, openLogin]);
-
-  if (sessionPending) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center bg-white">
-        <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <div className="bg-white px-4 py-20">
-        <div className="mx-auto max-w-md text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-gray-50">
-            <Lock className="h-7 w-7 text-gray-400" strokeWidth={1.5} />
-          </div>
-          <h1 className="text-[21px] font-semibold text-gray-900">Sign in to checkout</h1>
-          <p className="mt-2 text-sm text-gray-500">
-            Please sign in to continue to checkout.
-          </p>
-          <button
-            type="button"
-            onClick={() => openLogin("/checkout")}
-            className="mt-6 flex h-14 w-full items-center justify-center rounded-lg bg-black text-base font-semibold text-white transition-colors hover:bg-gray-900"
-          >
-            Sign in
-          </button>
-          <Link
-            href="/products"
-            className="mt-4 inline-block text-sm text-gray-500 underline underline-offset-4 hover:text-black"
-          >
-            Continue shopping
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  if (items.length === 0) {
-      showError("Your cart is empty");
-      return;
-    }
-    if (!isAuthenticated) {
-      openLogin("/checkout");
       return;
     }
     await placeOrder();
@@ -416,7 +364,29 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
           <div className="grid lg:grid-cols-[55%_45%]">
             {/* Left Column */}
             <div className="space-y-10 py-10 lg:pr-12">
-              {/* Contact Information */}
+              {/* Contact — signed-in only; signed-out sees sign-in (Step 124) */}
+              {!sessionPending && !isAuthenticated ? (
+                <div className="rounded-lg border border-gray-200 bg-gray-50 p-6">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-gray-500">
+                      <Lock className="h-4 w-4" strokeWidth={1.5} />
+                    </div>
+                    <div className="flex-1">
+                      <h2 className="text-[21px] font-semibold text-gray-900">Sign in to continue</h2>
+                      <p className="mt-1 text-sm text-gray-500">
+                        Sign in to save your address and complete your order faster.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => openLogin("/checkout")}
+                        className="mt-4 flex h-12 items-center justify-center rounded-lg bg-black px-8 text-sm font-semibold text-white transition-colors hover:bg-gray-900"
+                      >
+                        Sign in
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
               <div>
                 <SectionHeader
                   title="Contact"
@@ -468,6 +438,8 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                   </div>
                 </div>
               </div>
+
+              )}
 
               {/* Delivery Address */}
               {isAuthenticated && (
