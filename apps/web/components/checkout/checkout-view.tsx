@@ -648,17 +648,20 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                         <span className="font-semibold text-gray-900">NPR {deliveryCharge.toLocaleString()}</span>
                       ) : appliedCoupon?.type === "free_shipping" ? (
                         <span className="font-semibold text-green-600">Free (coupon)</span>
-                      ) : selectedAddress ? (
+                      ) : effectiveDistrict ? (
                         <span className="font-semibold text-green-600">Free</span>
                       ) : (
                         <span className="font-semibold text-gray-400">Enter delivery address</span>
                       )}
                     </div>
-                    {selectedAddress?.district && (
+                    {effectiveDistrict && (
                       <div className="flex justify-between text-[11px]">
                         <span className="text-gray-400">Delivery Area</span>
-                        <span className="text-gray-500">{selectedAddress.district}{deliveryRate?.providerUsed && deliveryRate.providerUsed !== "default" ? ` (Pathao Courier)` : ''}</span>
+                        <span className="text-gray-500">{effectiveDistrict}{deliveryRate?.providerUsed && deliveryRate.providerUsed !== "default" ? ` (Pathao Courier)` : ''}</span>
                       </div>
+                    )}
+                    {deliveryError && effectiveDistrict && (
+                      <p className="text-[11px] text-red-500">{deliveryError}</p>
                     )}
                     {deliveryRate?.estimatedDays && deliveryCharge > 0 && (
                       <div className="flex justify-between text-sm">
