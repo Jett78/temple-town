@@ -386,12 +386,18 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
           <h1 className="text-[21px] font-semibold text-gray-900">Order placed</h1>
           <p className="mt-2 text-sm text-gray-500">
             Thank you{firstName ? `, ${firstName}` : ""}. Your order
-            {placedOrder.orderNumber ? ` ${placedOrder.orderNumber}` : ""} is confirmed.
+            {placedOrder.orderId ? ` ${placedOrder.orderId}` : ""} is confirmed.
             We will contact you on {phone || contact} about delivery.
           </p>
           <Link
-            href="/products"
+            href={`/track-order?order=${encodeURIComponent(placedOrder.orderId || "")}&contact=${encodeURIComponent(phone || contact)}`}
             className="mt-6 flex h-14 w-full items-center justify-center rounded-lg bg-black text-base font-semibold text-white transition-colors hover:bg-gray-900"
+          >
+            Track your order
+          </Link>
+          <Link
+            href="/products"
+            className="mt-4 inline-block text-sm text-gray-500 underline underline-offset-4 hover:text-black"
           >
             Continue shopping
           </Link>

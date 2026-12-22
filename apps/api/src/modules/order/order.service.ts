@@ -23,6 +23,56 @@ export class OrderService {
     private readonly db: NodePgDatabase<typeof schema>,
   ) {}
 
+  // Guest order tracking (Step 131, Shopify-style): order number +
+  // email or phone used at checkout. No account needed.
+  async trackOrder(orderNumber: string, contact: string) {
+    const [order] = await this.db
+      .select()
+      .from(schema.orders)
+      .where(eq(schema.orders.orderId, orderNumber.trim()))
+      .limit(1);
+    const digits = (v?: string | null) => (v || '').replace(/\D/g, '').slice(-10);
+    const contactTrim = contact.trim().toLowerCase();
+    const matches =
+      order &&
+      ((order.customerEmail || '').toLowerCase() === contactTrim ||
+        (digits(contact) && digits(order.customerPhone) === digits(contact)));
+    if (!matches) {
+      throw new NotFoundException('No order found with that order number and email/phone');
+    }
+    const items = await this.db
+      .select()
+      .from(schema.orderItems)
+      .where(eq(schema.orderItems.orderId, order.id));
+    return {
+      orderNumber: order.orderId,
+      status: order.status,
+      paymentStatus: order.paymentStatus,
+      paymentMethod: order.paymentMethod,
+      customerName: order.customerName,
+      shippingAddress: order.shippingAddress,
+      district: order.district,
+      subtotal: order.subtotal,
+      discountAmount: order.discountAmount,
+      deliveryCharge: order.deliveryCharge,
+      totalAmount: order.totalAmount,
+      courierProvider: order.courierProvider,
+      courierStatus: order.courierStatus,
+      courierTrackingUrl: order.courierTrackingUrl,
+      estimatedDeliveryDays: order.estimatedDeliveryDays,
+      createdAt: order.createdAt,
+      updatedAt: order.updatedAt,
+      items: items.map((i) => ({
+        productName: i.productName,
+        variantName: i.variantName,
+        quantity: i.quantity,
+        unitPrice: i.unitPrice,
+        totalAmount: i.totalAmount,
+        imageKey: i.imageKey,
+      })),
+    };
+  }
+
   async createOrderFromCart(userId: string, dto: {
     items: { variantId?: string; quantity: number; priceAtAdd: number; customName?: string; discountType?: string; discountValue?: number }[];
     paymentMethod: string;

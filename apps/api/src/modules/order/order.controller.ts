@@ -47,6 +47,20 @@ export class OrderController {
     };
   }
 
+  @Post('track')
+  @AllowAnonymous()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Track an order as guest (order number + email/phone)' })
+  async track(@Body() dto: { orderNumber: string; contact: string }) {
+    const result = await this.orderService.trackOrder(dto.orderNumber || '', dto.contact || '');
+    return {
+      success: true,
+      statusCode: 200,
+      message: 'Order found',
+      data: result,
+    };
+  }
+
   @Post('admin')
   @RequirePermissions('order.manage')
   @HttpCode(HttpStatus.CREATED)
