@@ -112,7 +112,7 @@ export function AnalyticsChart() {
                 yAxisId="left"
                 tick={{ fill: "#64748b", fontSize: 12 }}
                 tickLine={{ stroke: "#e2e8f0" }}
-                tickFormatter={(value) => `Rs. ${(value / 1000).toFixed(0)}k`}
+                tickFormatter={(value) => `NPR ${(value / 1000).toFixed(0)}k`}
               />
               <YAxis
                 yAxisId="right"
@@ -130,7 +130,7 @@ export function AnalyticsChart() {
                 formatter={(value: any, name: any) => {
                   const numValue = Number(value);
                   if (name === "revenue") {
-                    return [`Rs. ${numValue.toLocaleString()}`, "Revenue"];
+                    return [`NPR ${numValue.toLocaleString()}`, "Revenue"];
                   }
                   return [numValue, name === "orders" ? "Orders" : "Customers"];
                 }}
@@ -160,7 +160,7 @@ export function AnalyticsChart() {
             <div className="text-center">
               <p className="text-xs text-slate-500 font-medium">Total Revenue</p>
               <p className="text-lg font-bold text-primary mt-1">
-                Rs. {totalRevenue.toLocaleString()}
+                NPR {totalRevenue.toLocaleString()}
               </p>
             </div>
             <div className="text-center">

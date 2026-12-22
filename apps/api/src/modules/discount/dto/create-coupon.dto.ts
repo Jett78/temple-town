@@ -78,7 +78,7 @@ export class CreateCouponDto {
   @IsOptional()
   isActive?: boolean;
 
-  @ApiPropertyOptional({ description: 'Description of the coupon', example: '10% off on orders above Rs. 1000' })
+  @ApiPropertyOptional({ description: 'Description of the coupon', example: '10% off on orders above NPR 1000' })
   @IsString()
   @IsOptional()
   description?: string;

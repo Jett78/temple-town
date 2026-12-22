@@ -6,8 +6,8 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatPrice(price: number | undefined | null): string {
-  if (price == null) return "Rs. 0";
-  return `Rs. ${price.toLocaleString("en-NP", { maximumFractionDigits: 0 })}`;
+  if (price == null) return "NPR 0";
+  return `NPR ${price.toLocaleString("en-NP", { maximumFractionDigits: 0 })}`;
 }
 
 export function formatDate(date: Date | string, options?: Intl.DateTimeFormatOptions): string {

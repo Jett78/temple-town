@@ -128,7 +128,7 @@ export function PaymentMethodsChart() {
                 ))}
               </Pie>
               <Tooltip
-                formatter={(value: any) => `Rs. ${Number(value).toLocaleString()}`}
+                formatter={(value: any) => `NPR ${Number(value).toLocaleString()}`}
                 contentStyle={{
                   backgroundColor: "#fff",
                   border: "1px solid #e2e8f0",
@@ -154,7 +154,7 @@ export function PaymentMethodsChart() {
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-bold text-slate-900">
-                    Rs. {item.value.toLocaleString()}
+                    NPR {item.value.toLocaleString()}
                   </p>
                   <p className="text-xs text-slate-500">
                     {totalRevenue > 0 ? ((item.value / totalRevenue) * 100).toFixed(1) : 0}%
@@ -168,7 +168,7 @@ export function PaymentMethodsChart() {
             <div className="text-center">
               <p className="text-xs text-slate-500 font-medium">Total Revenue</p>
               <p className="text-lg font-bold text-primary mt-1">
-                Rs. {totalRevenue.toLocaleString()}
+                NPR {totalRevenue.toLocaleString()}
               </p>
             </div>
             <div className="text-center">

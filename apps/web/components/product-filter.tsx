@@ -259,10 +259,10 @@ export default function ProductFilter({ onFilterChange, initialFilters = {}, pre
       active.push({ key: "brandId", label: "Brand", value: brand?.name || filters.brandId, onRemove: () => updateFilter("brandId", "") });
     }
     if (filters.minPrice) {
-      active.push({ key: "minPrice", label: "Min Price", value: `Rs. ${filters.minPrice}`, onRemove: () => updateFilter("minPrice", "") });
+      active.push({ key: "minPrice", label: "Min Price", value: `NPR ${filters.minPrice}`, onRemove: () => updateFilter("minPrice", "") });
     }
     if (filters.maxPrice) {
-      active.push({ key: "maxPrice", label: "Max Price", value: `Rs. ${filters.maxPrice}`, onRemove: () => updateFilter("maxPrice", "") });
+      active.push({ key: "maxPrice", label: "Max Price", value: `NPR ${filters.maxPrice}`, onRemove: () => updateFilter("maxPrice", "") });
     }
     if (filters.minRating) {
       active.push({ key: "minRating", label: "Rating", value: `${filters.minRating}★ & up`, onRemove: () => updateFilter("minRating", "") });

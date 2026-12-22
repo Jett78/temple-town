@@ -129,7 +129,7 @@ export function ActivityTable() {
               </TableCell>
               <TableCell className="px-6 py-4">
                 <span className="text-sm font-black text-slate-900">
-                  Rs. {order.amount.toLocaleString()}
+                  NPR {order.amount.toLocaleString()}
                 </span>
               </TableCell>
               <TableCell className="px-6 py-4">

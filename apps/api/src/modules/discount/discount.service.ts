@@ -123,7 +123,7 @@ export class DiscountService {
     }
 
     if (coupon.minOrderAmount !== null && dto.subtotal < coupon.minOrderAmount / 100) {
-      return { valid: false, discountAmount: 0, type: coupon.type, code: coupon.code, description: coupon.description || '', message: `Minimum order amount is Rs. ${(coupon.minOrderAmount / 100).toLocaleString()}` };
+      return { valid: false, discountAmount: 0, type: coupon.type, code: coupon.code, description: coupon.description || '', message: `Minimum order amount is NPR ${(coupon.minOrderAmount / 100).toLocaleString()}` };
     }
 
     const hasProductFilter = coupon.productIds && coupon.productIds.length > 0;
@@ -193,7 +193,7 @@ export class DiscountService {
       description: coupon.description || '',
       message: coupon.type === 'free_shipping'
         ? 'Free shipping applied!'
-        : `Discount of Rs. ${discountAmount.toLocaleString()} applied!`,
+        : `Discount of NPR ${discountAmount.toLocaleString()} applied!`,
     };
   }
 }

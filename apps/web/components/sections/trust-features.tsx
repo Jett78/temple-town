@@ -4,7 +4,7 @@ const features = [
   {
     icon: Truck,
     title: "Free Shipping",
-    description: "Free delivery on orders over Rs. 5000",
+    description: "Free delivery on orders over NPR 5000",
   },
   {
     icon: ShieldCheck,

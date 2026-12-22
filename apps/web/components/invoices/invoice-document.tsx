@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
 });
 
 function formatCurrency(amount: number): string {
-  return `Rs. ${Number(amount).toLocaleString()}`;
+  return `NPR ${Number(amount).toLocaleString()}`;
 }
 
 function formatDate(dateStr: string): string {

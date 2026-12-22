@@ -163,11 +163,11 @@ export function VariantSelectionModal({
 
                 <div>
                   <p className="text-3xl font-bold text-primary">
-                    Rs. {selectedVariant?.price.toLocaleString()}
+                    NPR {selectedVariant?.price.toLocaleString()}
                   </p>
                   {selectedVariant?.compareAtPrice && selectedVariant.compareAtPrice > selectedVariant.price && (
                     <p className="text-sm text-slate-500 line-through">
-                      Rs. {selectedVariant.compareAtPrice.toLocaleString()}
+                      NPR {selectedVariant.compareAtPrice.toLocaleString()}
                     </p>
                   )}
                 </div>
@@ -287,7 +287,7 @@ export function VariantSelectionModal({
           <div className="flex items-center justify-between text-lg">
             <span className="font-medium text-slate-700">Total:</span>
             <span className="font-bold text-2xl text-primary">
-              Rs. {totalPrice.toLocaleString()}
+              NPR {totalPrice.toLocaleString()}
             </span>
           </div>
 

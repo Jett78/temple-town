@@ -14,7 +14,7 @@ type Tier = { minQty: number; price: number };
 /** Short-lived cache so reopening the cart does not refetch every product. */
 const tierCache = new Map<string, { tiers: Tier[] | null; at: number }>();
 
-const fmt = (n: number) => `Rs ${n.toLocaleString()}`;
+const fmt = (n: number) => `NPR ${n.toLocaleString()}`;
 
 function CartItemRow({
   item,

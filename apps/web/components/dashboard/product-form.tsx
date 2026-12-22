@@ -1179,7 +1179,7 @@ export function ProductForm({ product }: ProductFormProps) {
                     {(() => {
                       const prices = new Set(orderedCombos().map(({ key }) => (optGrid[key] as VariantRow).price));
                       return prices.size === 1 && basePrice
-                        ? `All ${orderedCombos().length} variants at Rs ${Number(basePrice).toLocaleString()}`
+                        ? `All ${orderedCombos().length} variants at NPR ${Number(basePrice).toLocaleString()}`
                         : `${orderedCombos().length} variants · prices vary by variant`;
                     })()}
                   </span>
@@ -1301,7 +1301,7 @@ export function ProductForm({ product }: ProductFormProps) {
 
         {tiers.length === 0 ? (
           <p className="text-xs text-slate-400 border border-dashed border-slate-200 rounded-md px-4 py-3">
-            No bulk tiers yet. Add one — for example: 10 pcs or more → Rs 1,000 per piece.
+            No bulk tiers yet. Add one — for example: 10 pcs or more → NPR 1,000 per piece.
           </p>
         ) : (
           <div className="space-y-2">
@@ -1340,8 +1340,8 @@ export function ProductForm({ product }: ProductFormProps) {
                   tier.price !== "" &&
                   parseInt(tier.price, 10) >= maxSellingPrice && (
                     <p className="w-full text-[11px] leading-relaxed text-amber-600">
-                      This tier will never apply — Rs {parseInt(tier.price, 10).toLocaleString()} is not
-                      lower than your selling price (Rs {maxSellingPrice.toLocaleString()}). Customers
+                      This tier will never apply — NPR {parseInt(tier.price, 10).toLocaleString()} is not
+                      lower than your selling price (NPR {maxSellingPrice.toLocaleString()}). Customers
                       always pay the lower price, so set the tier below Rs{" "}
                       {maxSellingPrice.toLocaleString()} to make it work.
                     </p>

@@ -75,7 +75,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard
           label="Total Revenue"
-          value={`Rs. ${(stats?.totalRevenue ?? 0).toLocaleString()}`}
+          value={`NPR ${(stats?.totalRevenue ?? 0).toLocaleString()}`}
           icon={DollarSign}
           iconClassName="bg-emerald-500/10 text-emerald-600"
           isLoading={isLoading}
@@ -89,7 +89,7 @@ export default function DashboardPage() {
         />
         <StatsCard
           label="Average Order Value"
-          value={`Rs. ${(stats?.averageOrderValue ?? 0).toLocaleString()}`}
+          value={`NPR ${(stats?.averageOrderValue ?? 0).toLocaleString()}`}
           icon={TrendingUp}
           iconClassName="bg-violet-500/10 text-violet-600"
           isLoading={isLoading}
@@ -150,7 +150,7 @@ export default function DashboardPage() {
             <div className="flex justify-between items-center">
               <span className="text-sm text-slate-600">Revenue Today</span>
               <span className="text-lg font-bold text-emerald-600">
-                Rs. {(stats?.todayRevenue ?? 0).toLocaleString()}
+                NPR {(stats?.todayRevenue ?? 0).toLocaleString()}
               </span>
             </div>
           </div>
@@ -171,7 +171,7 @@ export default function DashboardPage() {
             <div className="flex justify-between items-center">
               <span className="text-sm text-slate-600">Revenue</span>
               <span className="text-lg font-bold text-blue-600">
-                Rs. {(stats?.webRevenue ?? 0).toLocaleString()}
+                NPR {(stats?.webRevenue ?? 0).toLocaleString()}
               </span>
             </div>
           </div>
@@ -192,7 +192,7 @@ export default function DashboardPage() {
             <div className="flex justify-between items-center">
               <span className="text-sm text-slate-600">Revenue</span>
               <span className="text-lg font-bold text-purple-600">
-                Rs. {(stats?.posRevenue ?? 0).toLocaleString()}
+                NPR {(stats?.posRevenue ?? 0).toLocaleString()}
               </span>
             </div>
           </div>

@@ -83,8 +83,7 @@ export default function TestPaymentPage() {
               <label className="text-sm font-bold text-slate-700">Amount (NPR)</label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-medium">
-                  Rs.
-                </span>
+                  NPR </span>
                 <input
                   type="number"
                   name="amount"
@@ -94,7 +93,7 @@ export default function TestPaymentPage() {
                   className="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500/50 transition-all"
                 />
               </div>
-              <p className="text-xs text-slate-400">Minimum amount is Rs. 10</p>
+              <p className="text-xs text-slate-400">Minimum amount is NPR 10</p>
             </div>
 
             {/* Product Info */}
@@ -183,7 +182,7 @@ export default function TestPaymentPage() {
               ) : (
                 <>
                   <CreditCard className="h-5 w-5" />
-                  Pay Rs. {Number(values.amount).toLocaleString()} with Khalti
+                  Pay NPR {Number(values.amount).toLocaleString()} with Khalti
                 </>
               )}
             </button>

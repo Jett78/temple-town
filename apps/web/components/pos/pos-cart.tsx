@@ -70,7 +70,7 @@ export function POSCart({ onCheckout }: POSCartProps) {
                     <p className="text-xs text-slate-500">{item.variantName}</p>
                   )}
                   <p className="text-sm font-bold text-primary mt-1">
-                    Rs. {item.effectivePrice.toLocaleString()}
+                    NPR {item.effectivePrice.toLocaleString()}
                     {item.tierApplied && (
                       <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
                         Bulk price
@@ -106,7 +106,7 @@ export function POSCart({ onCheckout }: POSCartProps) {
                   </button>
                 </div>
                 <p className="font-bold text-slate-900">
-                  Rs. {(item.effectivePrice * item.quantity).toLocaleString()}
+                  NPR {(item.effectivePrice * item.quantity).toLocaleString()}
                 </p>
               </div>
             </div>
@@ -118,11 +118,11 @@ export function POSCart({ onCheckout }: POSCartProps) {
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
             <span className="text-slate-600">Subtotal</span>
-            <span className="font-medium">Rs. {subtotal.toLocaleString()}</span>
+            <span className="font-medium">NPR {subtotal.toLocaleString()}</span>
           </div>
           <div className="flex justify-between text-lg font-bold">
             <span>Total</span>
-            <span className="text-primary">Rs. {subtotal.toLocaleString()}</span>
+            <span className="text-primary">NPR {subtotal.toLocaleString()}</span>
           </div>
         </div>
 

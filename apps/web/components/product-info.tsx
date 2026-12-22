@@ -27,9 +27,9 @@ interface ProductInfoProps {
   sizeGuideImageUrl?: string | null;
 }
 
-/** Atelio-style price: "Rs1,550.00" (same format as the product card). */
+/** Atelio-style price: "NPR 1,550.00" (same format as the product card). */
 function formatDetailPrice(price: number): string {
-  return `Rs${price.toLocaleString("en-IN", {
+  return `NPR ${price.toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;

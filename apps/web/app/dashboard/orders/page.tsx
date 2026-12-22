@@ -267,7 +267,7 @@ export default function AdminOrdersPage() {
       label: "Total",
       render: (order) => (
         <span className="text-sm font-semibold text-gray-900">
-          Rs. {order.totalAmount.toLocaleString()}
+          NPR {order.totalAmount.toLocaleString()}
         </span>
       ),
     },
@@ -356,11 +356,11 @@ export default function AdminOrdersPage() {
           <div className="rounded-xl border border-gray-200 bg-white p-4">
             <p className="text-sm font-medium text-gray-500">Total Revenue</p>
             <p className="mt-1 text-2xl font-bold text-green-600">
-              Rs. {(stats.totalRevenue ?? 0).toLocaleString()}
+              NPR {(stats.totalRevenue ?? 0).toLocaleString()}
             </p>
             {stats.webRevenue !== undefined && stats.posRevenue !== undefined && (
               <p className="mt-1 text-xs text-gray-500">
-                Web: Rs. {(stats.webRevenue ?? 0).toLocaleString()} · POS: Rs. {(stats.posRevenue ?? 0).toLocaleString()}
+                Web: NPR {(stats.webRevenue ?? 0).toLocaleString()} · POS: NPR {(stats.posRevenue ?? 0).toLocaleString()}
               </p>
             )}
           </div>

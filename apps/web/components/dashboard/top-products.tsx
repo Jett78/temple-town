@@ -64,7 +64,7 @@ export function TopProducts() {
                   </span>
                   <span className="text-slate-300">•</span>
                   <span className="font-semibold text-emerald-600">
-                    Rs. {product.totalRevenue.toLocaleString()}
+                    NPR {product.totalRevenue.toLocaleString()}
                   </span>
                 </div>
               </div>

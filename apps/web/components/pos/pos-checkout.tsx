@@ -362,17 +362,17 @@ export function POSCheckout({ onBack }: POSCheckoutProps) {
               <div className="bg-white rounded-lg p-4 space-y-2 border border-green-300">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-slate-600">Total Amount:</span>
-                  <span className="font-bold text-slate-900">Rs. {subtotal.toLocaleString()}</span>
+                  <span className="font-bold text-slate-900">NPR {subtotal.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-slate-600">Cash Given:</span>
-                  <span className="font-bold text-slate-900">Rs. {parseFloat(cashGiven).toLocaleString()}</span>
+                  <span className="font-bold text-slate-900">NPR {parseFloat(cashGiven).toLocaleString()}</span>
                 </div>
                 <div className="h-px bg-green-200 my-2"></div>
                 <div className="flex justify-between items-center bg-green-100 -m-4 p-4 rounded-b-lg">
                   <span className="font-bold text-green-800">Change to Return:</span>
                   <span className="font-bold text-2xl text-green-600">
-                    Rs. {(parseFloat(cashGiven) - subtotal).toLocaleString()}
+                    NPR {(parseFloat(cashGiven) - subtotal).toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -381,7 +381,7 @@ export function POSCheckout({ onBack }: POSCheckoutProps) {
             {cashGiven && parseFloat(cashGiven) < subtotal && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                 <p className="text-sm text-red-700 font-medium">
-                  Insufficient amount. Need Rs. {(subtotal - parseFloat(cashGiven)).toLocaleString()} more.
+                  Insufficient amount. Need NPR {(subtotal - parseFloat(cashGiven)).toLocaleString()} more.
                 </p>
               </div>
             )}
@@ -397,7 +397,7 @@ export function POSCheckout({ onBack }: POSCheckoutProps) {
                   <Tag className="size-4 text-green-600" />
                   <div>
                     <p className="text-sm font-semibold text-green-700">{appliedCoupon.code}</p>
-                    <p className="text-xs text-green-600">Saved Rs. {appliedCoupon.discountAmount.toLocaleString()}</p>
+                    <p className="text-xs text-green-600">Saved NPR {appliedCoupon.discountAmount.toLocaleString()}</p>
                   </div>
                 </div>
                 <button
@@ -448,17 +448,17 @@ export function POSCheckout({ onBack }: POSCheckoutProps) {
           <h3 className="font-semibold text-sm text-slate-700 mb-2">Order Summary</h3>
           <div className="flex justify-between text-sm">
             <span>Items ({items.length})</span>
-            <span className="font-medium">Rs. {rawSubtotal.toLocaleString()}</span>
+            <span className="font-medium">NPR {rawSubtotal.toLocaleString()}</span>
           </div>
           {appliedCoupon && appliedCoupon.discountAmount > 0 && (
             <div className="flex justify-between text-sm text-green-600">
               <span>Discount ({appliedCoupon.code})</span>
-              <span className="font-medium">- Rs. {appliedCoupon.discountAmount.toLocaleString()}</span>
+              <span className="font-medium">- NPR {appliedCoupon.discountAmount.toLocaleString()}</span>
             </div>
           )}
           <div className="pt-2 border-t border-slate-200 flex justify-between text-lg font-bold">
             <span>Total</span>
-            <span className="text-primary">Rs. {subtotal.toLocaleString()}</span>
+            <span className="text-primary">NPR {subtotal.toLocaleString()}</span>
           </div>
         </div>
       </div>
@@ -475,7 +475,7 @@ export function POSCheckout({ onBack }: POSCheckoutProps) {
               Processing...
             </>
           ) : (
-            `Complete Sale - Rs. ${subtotal.toLocaleString()}`
+            `Complete Sale - NPR ${subtotal.toLocaleString()}`
           )}
         </button>
       </div>

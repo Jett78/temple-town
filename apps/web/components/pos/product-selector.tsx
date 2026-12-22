@@ -353,11 +353,11 @@ if (debouncedSearch === code) {
                 </h3>
                 <div className="flex items-center gap-1.5 mt-1">
                   <p className="text-sm font-semibold text-gray-900">
-                    Rs. {price?.toLocaleString()}
+                    NPR {price?.toLocaleString()}
                   </p>
                   {compareAt && (
                     <p className="text-xs text-gray-400 line-through">
-                      Rs. {compareAt.toLocaleString()}
+                      NPR {compareAt.toLocaleString()}
                     </p>
                   )}
                 </div>

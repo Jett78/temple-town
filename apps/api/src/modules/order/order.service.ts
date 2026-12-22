@@ -211,7 +211,7 @@ export class OrderService {
             }
           }
           if (coupon.minOrderAmount !== null && subtotal < coupon.minOrderAmount / 100) {
-            throw new BadRequestException(`Minimum order amount is Rs. ${(coupon.minOrderAmount / 100).toLocaleString()}`);
+            throw new BadRequestException(`Minimum order amount is NPR ${(coupon.minOrderAmount / 100).toLocaleString()}`);
           }
 
           const hasProductFilter = coupon.productIds && coupon.productIds.length > 0;

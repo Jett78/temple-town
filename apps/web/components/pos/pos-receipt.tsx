@@ -101,9 +101,9 @@ export function POSReceipt({ order, onNewSale, onClose }: POSReceiptProps) {
                       )}
                     </td>
                     <td className="text-center">{item.quantity}</td>
-                    <td className="text-right">Rs. {item.unitPrice.toLocaleString()}</td>
+                    <td className="text-right">NPR {item.unitPrice.toLocaleString()}</td>
                     <td className="text-right font-medium">
-                      Rs. {item.totalAmount.toLocaleString()}
+                      NPR {item.totalAmount.toLocaleString()}
                     </td>
                     <td className="text-right text-xs text-slate-500">{item.sku || "—"}</td>
                   </tr>
@@ -115,21 +115,21 @@ export function POSReceipt({ order, onNewSale, onClose }: POSReceiptProps) {
           <div className="space-y-2 text-sm mb-6">
             <div className="flex justify-between">
               <span className="text-slate-600">Subtotal:</span>
-              <span>Rs. {(order.order?.subtotal || order.subtotal).toLocaleString()}</span>
+              <span>NPR {(order.order?.subtotal || order.subtotal).toLocaleString()}</span>
             </div>
             {(order.order?.discountAmount || order.discountAmount) > 0 && (
               <div className="flex justify-between text-green-600">
                 <span>Discount:</span>
-                <span>- Rs. {(order.order?.discountAmount || order.discountAmount).toLocaleString()}</span>
+                <span>- NPR {(order.order?.discountAmount || order.discountAmount).toLocaleString()}</span>
               </div>
             )}
             <div className="flex justify-between">
               <span className="text-slate-600">Delivery:</span>
-              <span>Rs. {(order.order?.deliveryCharge || order.deliveryCharge || 0).toLocaleString()}</span>
+              <span>NPR {(order.order?.deliveryCharge || order.deliveryCharge || 0).toLocaleString()}</span>
             </div>
             <div className="flex justify-between text-lg font-bold pt-2 border-t-2 border-slate-300">
               <span>Total:</span>
-              <span>Rs. {(order.order?.totalAmount || order.totalAmount).toLocaleString()}</span>
+              <span>NPR {(order.order?.totalAmount || order.totalAmount).toLocaleString()}</span>
             </div>
           </div>
 

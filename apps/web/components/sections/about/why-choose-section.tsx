@@ -5,7 +5,7 @@ const reasons = [
     icon: Truck,
     title: "Fast, Fair Delivery",
     description:
-      "1–2 working days inside Kathmandu Valley, 2–4 days outside — and delivery is free on every order over Rs 5,000.",
+      "1–2 working days inside Kathmandu Valley, 2–4 days outside — and delivery is free on every order over NPR 5,000.",
   },
   {
     icon: Banknote,

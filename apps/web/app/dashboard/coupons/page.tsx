@@ -23,7 +23,7 @@ const typeLabels: Record<string, { label: string; color: string }> = {
 };
 
 function formatValue(coupon: Coupon) {
-  if (coupon.type === "fixed") return `Rs. ${(coupon.value / 100).toLocaleString()}`;
+  if (coupon.type === "fixed") return `NPR ${(coupon.value / 100).toLocaleString()}`;
   if (coupon.type === "percentage") return `${coupon.value}%`;
   return "Free";
 }

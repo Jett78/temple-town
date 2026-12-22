@@ -156,7 +156,7 @@ export function CouponForm({ coupon }: { coupon?: CouponData }) {
 
           {values.type !== "free_shipping" ? (
             <FormField
-              label={values.type === "fixed" ? "Amount (Rs.) *" : "Percentage (%) *"}
+              label={values.type === "fixed" ? "Amount (NPR ) *" : "Percentage (%) *"}
               name="value"
               type="number"
               value={values.value}
@@ -183,7 +183,7 @@ export function CouponForm({ coupon }: { coupon?: CouponData }) {
           rows={6}
           value={values.description}
           onChange={handleChange}
-          placeholder="e.g., 10% off on orders above Rs. 1000"
+          placeholder="e.g., 10% off on orders above NPR 1000"
         />
       </div>
 
@@ -212,7 +212,7 @@ export function CouponForm({ coupon }: { coupon?: CouponData }) {
                   name="minOrderAmount"
                   value={values.minOrderAmount}
                   onChange={handleChange}
-                  placeholder="Rs."
+                  placeholder="NPR "
                   className={inputClass}
                 />
               )}
@@ -246,7 +246,7 @@ export function CouponForm({ coupon }: { coupon?: CouponData }) {
 
         {values.type === "percentage" && (
           <FormField
-            label="Max Discount (Rs.)"
+            label="Max Discount (NPR )"
             name="maxDiscountAmount"
             type="number"
             value={values.maxDiscountAmount}

@@ -53,7 +53,7 @@ export function CategoryPerformanceChart() {
               <XAxis
                 type="number"
                 tick={{ fill: "#64748b", fontSize: 12 }}
-                tickFormatter={(value) => `Rs. ${(value / 1000).toFixed(0)}k`}
+                tickFormatter={(value) => `NPR ${(value / 1000).toFixed(0)}k`}
               />
               <YAxis
                 type="category"
@@ -64,7 +64,7 @@ export function CategoryPerformanceChart() {
               <Tooltip
                 formatter={(value: any, name: any) => {
                   if (name === "revenue") {
-                    return [`Rs. ${Number(value).toLocaleString()}`, "Revenue"];
+                    return [`NPR ${Number(value).toLocaleString()}`, "Revenue"];
                   }
                   return [value, name === "orders" ? "Orders" : "Products Sold"];
                 }}
@@ -84,7 +84,7 @@ export function CategoryPerformanceChart() {
               <div>
                 <p className="text-xs text-slate-500 font-medium">Total Revenue</p>
                 <p className="text-lg font-bold text-primary mt-1">
-                  Rs. {chartData.reduce((sum, d) => sum + d.revenue, 0).toLocaleString()}
+                  NPR {chartData.reduce((sum, d) => sum + d.revenue, 0).toLocaleString()}
                 </p>
               </div>
               <div>

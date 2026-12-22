@@ -69,7 +69,7 @@ export function StatusBadge({
 }
 
 export function formatCurrency(amount: number) {
-  return `Rs. ${Number(amount).toLocaleString()}`;
+  return `NPR ${Number(amount).toLocaleString()}`;
 }
 
 export function formatDate(date: string) {

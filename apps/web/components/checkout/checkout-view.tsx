@@ -411,11 +411,11 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <form onSubmit={handleSubmit}>
           <div className="grid lg:grid-cols-[55%_45%]">
             {/* Left Column */}
-            <div className="space-y-10 py-10 lg:pr-14">
+            <div className="space-y-10 py-10 lg:pr-12">
               {/* Contact Information */}
               <div>
                 <SectionHeader
@@ -570,7 +570,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 
             {/* Right Column — Order Summary */}
             <div className="bg-[#f5f5f5] lg:border-l lg:border-gray-200">
-              <div className="sticky top-0 px-0 py-10 lg:px-10">
+              <div className="sticky top-0 px-5 py-10 sm:px-6 lg:px-10">
                 <div>
 
                   <div className="space-y-4 mb-6">
@@ -594,7 +594,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                           {item.tierApplied && <p className="text-[11px] text-gray-400 mt-0.5">Bulk price</p>}
                         </div>
                         <p className="text-sm font-semibold text-gray-900">
-                          Rs. {(item.effectivePrice * item.quantity).toLocaleString()}
+                          NPR {(item.effectivePrice * item.quantity).toLocaleString()}
                         </p>
                       </div>
                     ))}
@@ -648,12 +648,12 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                   <div className="space-y-2 border-t border-gray-100 pt-4">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Subtotal · {items.reduce((n, i) => n + i.quantity, 0)} items</span>
-                      <span className="font-semibold text-gray-900">Rs. {subtotal.toLocaleString()}</span>
+                      <span className="font-semibold text-gray-900">NPR {subtotal.toLocaleString()}</span>
                     </div>
                     {appliedCoupon && appliedCoupon.discountAmount > 0 && (
                       <div className="flex justify-between text-sm">
                         <span className="text-green-600">Discount ({appliedCoupon.code})</span>
-                        <span className="font-semibold text-green-600">- Rs. {appliedCoupon.discountAmount.toLocaleString()}</span>
+                        <span className="font-semibold text-green-600">- NPR {appliedCoupon.discountAmount.toLocaleString()}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-sm">
@@ -663,7 +663,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                           <Loader2 className="h-3 w-3 animate-spin" /> Calculating...
                         </span>
                       ) : deliveryCharge > 0 ? (
-                        <span className="font-semibold text-gray-900">Rs. {deliveryCharge.toLocaleString()}</span>
+                        <span className="font-semibold text-gray-900">NPR {deliveryCharge.toLocaleString()}</span>
                       ) : appliedCoupon?.type === "free_shipping" ? (
                         <span className="font-semibold text-green-600">Free (coupon)</span>
                       ) : selectedAddress ? (
@@ -693,7 +693,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                     <div className="border-t border-gray-100 pt-3">
                       <div className="flex justify-between items-baseline">
                         <span className="text-lg font-semibold text-gray-900">Total</span>
-                        <span className="text-lg font-semibold text-gray-900"><span className="mr-1 text-xs font-normal text-gray-500">NPR</span>Rs. {totalWithDelivery.toLocaleString()}</span>
+                        <span className="text-lg font-semibold text-gray-900"><span className="mr-1 text-xs font-normal text-gray-500">NPR</span>{totalWithDelivery.toLocaleString()}</span>
                       </div>
                     </div>
                   </div>
@@ -716,7 +716,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       </>
                     ) : (
                       <>
-                        Pay now&nbsp;&nbsp;Rs. {totalWithDelivery.toLocaleString()}
+                        Pay now&nbsp;&nbsp;NPR {totalWithDelivery.toLocaleString()}
                         <ChevronRight className="h-4 w-4" />
                       </>
                     )}

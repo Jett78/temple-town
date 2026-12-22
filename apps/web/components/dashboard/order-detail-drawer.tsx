@@ -248,10 +248,10 @@ export default function OrderDetailDrawer({ order, onClose, onStatusUpdated }: O
                     <div key={item.id} className="flex items-center justify-between rounded-lg bg-gray-50 p-3">
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-900 truncate">{item.productName}</p>
-                        <p className="text-xs text-gray-500">Qty: {item.quantity} × Rs. {item.unitPrice.toLocaleString()}</p>
+                        <p className="text-xs text-gray-500">Qty: {item.quantity} × NPR {item.unitPrice.toLocaleString()}</p>
                       </div>
                       <span className="ml-4 text-sm font-semibold text-gray-900">
-                        Rs. {item.totalAmount.toLocaleString()}
+                        NPR {item.totalAmount.toLocaleString()}
                       </span>
                     </div>
                   ))}
@@ -270,29 +270,29 @@ export default function OrderDetailDrawer({ order, onClose, onStatusUpdated }: O
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500">Subtotal</span>
-                  <span className="text-gray-900">Rs. {order.subtotal.toLocaleString()}</span>
+                  <span className="text-gray-900">NPR {order.subtotal.toLocaleString()}</span>
                 </div>
                 {order.discountAmount > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500">Discount</span>
-                    <span className="text-green-600">- Rs. {order.discountAmount.toLocaleString()}</span>
+                    <span className="text-green-600">- NPR {order.discountAmount.toLocaleString()}</span>
                   </div>
                 )}
                 {order.taxAmount > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500">Tax</span>
-                    <span className="text-gray-900">Rs. {order.taxAmount.toLocaleString()}</span>
+                    <span className="text-gray-900">NPR {order.taxAmount.toLocaleString()}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500">Delivery</span>
                   <span className={order.deliveryCharge > 0 ? "text-gray-900 font-medium" : "text-emerald-600 font-medium"}>
-                    {order.deliveryCharge > 0 ? `Rs. ${order.deliveryCharge.toLocaleString()}` : "Free"}
+                    {order.deliveryCharge > 0 ? `NPR ${order.deliveryCharge.toLocaleString()}` : "Free"}
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-gray-200 pt-2">
                   <span className="text-sm font-semibold text-gray-900">Total</span>
-                  <span className="text-sm font-bold text-gray-900">Rs. {order.totalAmount.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-gray-900">NPR {order.totalAmount.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500">Payment Method</span>

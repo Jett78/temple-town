@@ -96,7 +96,7 @@ export function RecentOrders() {
                 </div>
                 <div className="text-right ml-4">
                   <p className="font-bold text-sm text-slate-900">
-                    Rs. {order.totalAmount.toLocaleString()}
+                    NPR {order.totalAmount.toLocaleString()}
                   </p>
                   <p className={`text-xs ${order.paymentStatus === 'completed' ? 'text-green-600' : 'text-amber-600'}`}>
                     {order.paymentStatus}

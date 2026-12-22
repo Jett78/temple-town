@@ -95,7 +95,7 @@ export function ProfileOrders() {
 
                   <div className="flex items-center gap-4">
                     <p className="text-sm font-bold text-primarymain">
-                      Rs. {order.totalAmount.toLocaleString()}
+                      NPR {order.totalAmount.toLocaleString()}
                     </p>
                     <Link
                       href={`/profile/user/orders/${order.id}`}

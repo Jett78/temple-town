@@ -496,7 +496,7 @@ export default function OrderForm() {
                             }`}
                           >
                             {added ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
-                            {variantLabel(variant)} · Rs {Number(v.price ?? 0).toLocaleString()} ·{" "}
+                            {variantLabel(variant)} · NPR {Number(v.price ?? 0).toLocaleString()} ·{" "}
                             {Number(v.stockQuantity ?? 0)} in stock
                           </button>
                         );
@@ -613,7 +613,7 @@ export default function OrderForm() {
                               onClick={() => toggleDiscount(line.key)}
                               className="mt-1 text-xs font-medium text-emerald-600 hover:underline"
                             >
-                              Discount − Rs {lineDiscount(line).toLocaleString()} · Edit
+                              Discount − NPR {lineDiscount(line).toLocaleString()} · Edit
                             </button>
                           )}
                           {lineDiscount(line) === 0 && !discountOpen.has(line.key) && (
@@ -675,7 +675,7 @@ export default function OrderForm() {
                           </button>
                         </div>
                         <span className="w-[92px] text-right text-sm font-semibold text-zinc-900">
-                          Rs {(lineGross(line) - lineDiscount(line)).toLocaleString()}
+                          NPR {(lineGross(line) - lineDiscount(line)).toLocaleString()}
                         </span>
                         <button
                           type="button"
@@ -719,7 +719,7 @@ export default function OrderForm() {
                           />
                           {lineDiscount(line) > 0 && (
                             <span className="font-semibold text-emerald-600">
-                              − Rs {lineDiscount(line).toLocaleString()}
+                              − NPR {lineDiscount(line).toLocaleString()}
                             </span>
                           )}
                           <button
@@ -740,12 +740,12 @@ export default function OrderForm() {
                     {itemDiscounts > 0 && (
                       <span className="text-emerald-600">
                         {" "}
-                        · Rs {itemDiscounts.toLocaleString()} off
+                        · NPR {itemDiscounts.toLocaleString()} off
                       </span>
                     )}
                   </span>
                   <span className="font-semibold text-zinc-900">
-                    Subtotal Rs {(subtotal - itemDiscounts).toLocaleString()}
+                    Subtotal NPR {(subtotal - itemDiscounts).toLocaleString()}
                   </span>
                 </div>
               </>
@@ -812,23 +812,23 @@ export default function OrderForm() {
             <div className="mt-6 space-y-2 border-t border-zinc-100 pt-5 text-sm">
               <div className="flex justify-between text-zinc-600">
                 <span>Subtotal</span>
-                <span>Rs {subtotal.toLocaleString()}</span>
+                <span>NPR {subtotal.toLocaleString()}</span>
               </div>
               {itemDiscounts > 0 && (
                 <div className="flex justify-between text-emerald-600">
                   <span>Item discounts</span>
-                  <span>− Rs {itemDiscounts.toLocaleString()}</span>
+                  <span>− NPR {itemDiscounts.toLocaleString()}</span>
                 </div>
               )}
               {manualDisc > 0 && (
                 <div className="flex justify-between text-emerald-600">
                   <span>Manual discount</span>
-                  <span>− Rs {manualDisc.toLocaleString()}</span>
+                  <span>− NPR {manualDisc.toLocaleString()}</span>
                 </div>
               )}
               <div className="flex justify-between text-zinc-600">
                 <span>Delivery</span>
-                <span>Rs {delivery.toLocaleString()}</span>
+                <span>NPR {delivery.toLocaleString()}</span>
               </div>
               {couponCode.trim() && (
                 <p className="text-xs text-zinc-400">
@@ -838,7 +838,7 @@ export default function OrderForm() {
               <div className="flex items-baseline justify-between border-t border-zinc-100 pt-3">
                 <span className="font-medium text-zinc-900">Total</span>
                 <span className="text-lg font-semibold text-zinc-900">
-                  Rs {total.toLocaleString()}
+                  NPR {total.toLocaleString()}
                 </span>
               </div>
             </div>
