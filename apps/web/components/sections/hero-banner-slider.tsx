@@ -34,7 +34,7 @@ const HeroBannerSlider = ({ banners, tall }: { banners: Banner[]; tall?: boolean
             key={banner.id}
             className={
               tall
-                ? "relative h-screen w-full md:h-[140vh]"
+                ? "relative h-screen w-full"
                 : "relative h-[380px] w-full sm:h-[460px] lg:h-[560px]"
             }
           >

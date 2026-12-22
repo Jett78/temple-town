@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { X, Search, ArrowRight } from "lucide-react";
+import { X, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PanelBackdrop } from "./panel-backdrop";
 import type { ProductSearch } from "./use-product-search";
+import type { Product } from "@/types/product";
 
 interface SearchPanelProps {
   open: boolean;
@@ -13,11 +14,17 @@ interface SearchPanelProps {
   search: ProductSearch;
 }
 
+function formatPrice(product: Product) {
+  const price = product.variants?.[0]?.price ?? product.price;
+  return price != null
+    ? `NPR ${Number(price).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    : "";
+}
+
 /**
- * The search panel — opens from the right, like Dior. Live product
- * results while typing; otherwise real product-name suggestions, plus
- * "Discover similar product categories or collections" category cards.
- * (Deliberately no "You may also like" section.)
+ * Search modal — Brocade/Shopify style (Step 117): centred rounded
+ * panel, search row on top, "Products" grid below (live results while
+ * typing, suggested products otherwise).
  */
 export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
   const {
@@ -26,7 +33,6 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
     suggestedProducts,
     isSearching,
     inputRef,
-    submitSearch,
     handleSubmit,
     openProduct,
     discoverItems,
@@ -36,168 +42,108 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
     if (open) inputRef.current?.focus();
   }, [open, inputRef]);
 
+  const products = query.trim() ? results : suggestedProducts;
+
   return (
     <>
       <PanelBackdrop open={open} onClose={onClose} />
 
       <aside
         className={cn(
-          "fixed bottom-2 right-2 top-2 z-[80] flex w-[min(96vw,1020px)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]",
-          open ? "translate-x-0" : "translate-x-[calc(100%+16px)]",
+          "fixed left-1/2 top-[6%] z-[80] flex max-h-[86vh] w-[min(94vw,880px)] -translate-x-1/2 flex-col overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-300",
+          open
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none -translate-y-3 opacity-0",
         )}
         aria-hidden={!open}
       >
-        {/* Panel header: Close left, active search icon right */}
-        <div className="flex items-center justify-between px-6 pt-5 md:px-10">
+        {/* Search row */}
+        <form
+          onSubmit={handleSubmit}
+          className="flex items-center gap-3 border-b border-gray-200 px-5 py-4 md:px-7"
+        >
+          <Search className="h-5 w-5 shrink-0 text-gray-500" strokeWidth={1.5} />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => search.setQuery(e.target.value)}
+            placeholder="Search"
+            className="w-full bg-transparent text-lg text-gray-900 placeholder-gray-500 focus:outline-none"
+          />
+          {isSearching && (
+            <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-gray-300 border-t-gray-900" />
+          )}
           <button
+            type="button"
             onClick={onClose}
-            className="flex items-center gap-2 py-2 text-sm text-gray-800 transition-colors hover:text-black"
+            aria-label="Close search"
+            className="shrink-0 text-gray-800 transition-colors hover:text-black"
           >
             <X className="h-5 w-5" strokeWidth={1.5} />
-            Close
           </button>
-          <span className="border-b-2 border-gray-900 pb-1.5 text-gray-900">
-            <Search className="h-5 w-5" strokeWidth={1.5} />
-          </span>
-        </div>
-        <div className="mx-6 mt-3 h-px bg-gray-200 md:mx-10" />
+        </form>
 
-        <div className="flex-1 overflow-y-auto px-6 pb-10 md:px-10">
-          {/* Search input row */}
-          <form onSubmit={handleSubmit} className="mt-8">
-            <div className="flex items-center gap-3 border-b border-gray-400 pb-3">
-              <Search
-                className="h-5 w-5 shrink-0 text-gray-400"
-                strokeWidth={1.5}
-              />
-              <input
-                ref={inputRef}
-                type="text"
-                value={query}
-                onChange={(e) => search.setQuery(e.target.value)}
-                placeholder="What are you looking for?"
-                className="w-full bg-transparent text-base text-gray-900 placeholder-gray-400 focus:outline-none md:text-lg"
-              />
-              {isSearching ? (
-                <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-gray-300 border-t-gray-900" />
-              ) : (
-                query.trim() && (
+        <div className="flex-1 overflow-y-auto px-5 pb-8 pt-5 md:px-7">
+          <p className="text-base text-gray-900">Products</p>
+
+          {products.length > 0 ? (
+            <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4">
+              {products.slice(0, 8).map((product) => {
+                const productImage =
+                  product.images?.find((img) => img.isPrimary) ||
+                  product.images?.[0];
+                return (
                   <button
-                    type="submit"
-                    aria-label="Search"
-                    className="shrink-0 text-gray-500 transition-colors hover:text-black"
+                    key={product.id}
+                    type="button"
+                    onClick={() => openProduct(product)}
+                    className="text-left"
                   >
-                    <ArrowRight className="h-5 w-5" strokeWidth={1.5} />
+                    <span className="block aspect-square overflow-hidden bg-[#f6f6f6]">
+                      {productImage?.url ? (
+                        <img
+                          src={productImage.url}
+                          alt={product.name}
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center text-2xl font-bold text-gray-300">
+                          {product.name.charAt(0)}
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-3 block text-[15px] uppercase leading-snug text-gray-900">
+                      {product.name}
+                    </span>
+                    <span className="mt-0.5 block text-[15px] text-gray-900">
+                      {formatPrice(product)}
+                    </span>
                   </button>
-                )
-              )}
-            </div>
-          </form>
-
-          {/* "Search for … products" */}
-          {query.trim() && (
-            <div className="flex justify-end pt-4">
-              <button
-                onClick={submitSearch}
-                className="text-sm text-gray-800 transition-colors hover:text-black"
-              >
-                Search for{" "}
-                <span className="font-medium underline underline-offset-4">
-                  {query.trim()}
-                </span>{" "}
-                products
-              </button>
-            </div>
-          )}
-
-          {/* Live results while typing, otherwise real product suggestions */}
-          {results.length > 0 ? (
-            <div className="mt-10">
-              <p className="text-[15px] text-gray-500">Products</p>
-              <div className="mt-2">
-                {results.map((product) => {
-                  const productImage =
-                    product.images?.find((img) => img.isPrimary) ||
-                    product.images?.[0];
-                  return (
-                    <button
-                      key={product.id}
-                      type="button"
-                      onClick={() => openProduct(product)}
-                      className="flex w-full items-center gap-3 py-3 text-left transition-colors hover:bg-gray-50"
-                    >
-                      <span className="h-11 w-11 shrink-0 overflow-hidden rounded bg-gray-100">
-                        {productImage?.url ? (
-                          <img
-                            src={productImage.url}
-                            alt={product.name}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <span className="flex h-full w-full items-center justify-center text-sm font-bold text-gray-400">
-                            {product.name.charAt(0)}
-                          </span>
-                        )}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-medium text-gray-900">
-                          {product.name}
-                        </span>
-                        <span className="block truncate text-sm text-gray-500">
-                          {product.variants?.[0]?.price
-                            ? `Rs. ${product.variants[0].price.toLocaleString()}`
-                            : "No price"}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                );
+              })}
             </div>
           ) : (
-            !query.trim() &&
-            suggestedProducts.length > 0 && (
-              <div className="mt-10">
-                <p className="text-[15px] text-gray-500">Suggestions</p>
-                <div className="mt-2">
-                  {suggestedProducts.map((product) => (
-                    <button
-                      key={product.id}
-                      type="button"
-                      onClick={() => openProduct(product)}
-                      className="block py-2 text-left text-[15px] text-gray-800 transition-colors hover:text-black"
-                    >
-                      {product.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )
+            <p className="mt-6 text-sm text-gray-500">
+              {query.trim()
+                ? `No products found for "${query.trim()}"`
+                : "Start typing to search products."}
+            </p>
           )}
 
-          {/* Discover similar categories / collections */}
           {discoverItems.length > 0 && (
             <>
               <div className="my-8 h-px bg-gray-200" />
-              <p className="text-[15px] text-gray-500">
-                Discover similar product categories or collections
-              </p>
-              <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <p className="text-base text-gray-900">Discover</p>
+              <div className="mt-4 flex flex-wrap gap-2">
                 {discoverItems.map((item) => (
                   <Link
                     key={item.key}
                     href={item.href}
                     onClick={onClose}
-                    className="rounded-xl border border-gray-200 px-4 py-4 transition-colors hover:border-gray-400"
+                    className="rounded-full border border-gray-300 px-4 py-2 text-sm text-gray-800 transition-colors hover:border-gray-900"
                   >
-                    <span className="block text-[15px] font-medium text-gray-900">
-                      {item.title}
-                    </span>
-                    {item.subtitle && (
-                      <span className="mt-0.5 block text-sm text-gray-500">
-                        {item.subtitle}
-                      </span>
-                    )}
+                    {item.title}
                   </Link>
                 ))}
               </div>

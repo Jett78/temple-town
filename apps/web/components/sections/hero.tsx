@@ -14,7 +14,7 @@ export async function Hero() {
   if (heroBanners.length === 1 && heroBanners[0]) {
     const banner = heroBanners[0];
     return (
-      <section className="relative -mt-16 h-screen w-full md:h-[140vh]">
+      <section className="relative -mt-16 h-screen w-full">
         <BannerMedia banner={banner} className="object-cover" priority />
         <BannerOverlay banner={banner} />
       </section>

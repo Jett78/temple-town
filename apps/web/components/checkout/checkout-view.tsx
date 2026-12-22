@@ -363,30 +363,21 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12 pt-10 sm:pt-14 pb-20">
-        {/* Header — centred */}
-        <div className="mb-10 text-center">
-        
-          <h1 className="mt-2 text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">
-            Checkout
-          </h1>
-         
-        </div>
-
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
         <form onSubmit={handleSubmit}>
-          <div className="grid gap-6 lg:grid-cols-5">
+          <div className="grid lg:grid-cols-[55%_45%]">
             {/* Left Column */}
-            <div className="lg:col-span-3 space-y-8">
+            <div className="space-y-10 py-10 lg:pr-14">
               {/* Contact Information */}
-              <div className="border-t border-gray-200 pt-6">
+              <div>
                 <SectionHeader
-                  title="Contact Information"
-                  subtitle="How can we reach you?"
+                  title="Contact"
+                  subtitle=""
                   icon={<User className="h-4 w-4" />}
                 />
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-3.5 sm:grid-cols-2">
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-1.5">
+                    <label className="sr-only">
                       Full Name <span className="text-red-400">*</span>
                     </label>
                     <input
@@ -395,12 +386,12 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       value={form.customerName}
                       onChange={handleFormChange}
                       required
-                      placeholder="John Doe"
-                      className="block w-full border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
+                      placeholder="Full name"
+                      className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-1.5">
+                    <label className="sr-only">
                       Email <span className="text-red-400">*</span>
                     </label>
                     <input
@@ -409,12 +400,12 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       value={form.customerEmail}
                       onChange={handleFormChange}
                       required
-                      placeholder="you@example.com"
-                      className="block w-full border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
+                      placeholder="Email"
+                      className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-1.5">
+                    <label className="sr-only">
                       Phone <span className="text-red-400">*</span>
                     </label>
                     <input
@@ -424,7 +415,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       onChange={handleFormChange}
                       required
                       placeholder="+977 98XXXXXXXX"
-                      className="block w-full border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
+                      className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -432,7 +423,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 
               {/* Delivery Address */}
               {isAuthenticated && (
-                <div className="border-t border-gray-200 pt-6">
+                <div>
                   <SavedAddressSelector selectedId={selectedAddressId} onApply={applyAddress} />
                 </div>
               )}
@@ -462,10 +453,10 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
               )}
 
               {/* Order Notes */}
-              <div className="border-t border-gray-200 pt-6">
+              <div>
                 <SectionHeader
-                  title="Order Notes"
-                  subtitle="Any special delivery instructions?"
+                  title="Order notes"
+                  subtitle=""
                   icon={<FileText className="h-4 w-4" />}
                 />
                 <textarea
@@ -473,27 +464,23 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                   value={form.notes}
                   onChange={handleFormChange}
                   rows={3}
-                  placeholder="Apartment number, gate code, preferred delivery time..."
-                  className="block w-full border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none resize-none"
+                  placeholder="Order notes (optional)"
+                  className="block w-full rounded-lg border border-gray-300 bg-white px-4 py-3.5 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none resize-none"
                 />
               </div>
 
               {/* Payment Method */}
-              <div className="border-t border-gray-200 pt-6">
+              <div>
                 <SectionHeader
-                  title="Payment Method"
-                  subtitle="How would you like to pay?"
+                  title="Payment"
+                  subtitle="All transactions are secure and encrypted."
                   icon={<CreditCard className="h-4 w-4" />}
                 />
-                <div className="space-y-2.5">
+                <div className="overflow-hidden rounded-lg border border-gray-300">
                   {availablePaymentMethods.map((method) => (
                     <label
                       key={method.id}
-                      className={`group flex cursor-pointer items-center gap-3 border p-3.5 transition-all ${
-                        paymentMethod === method.id
-                          ? "border-gray-900 bg-gray-50"
-                          : "border-gray-200 hover:border-gray-300"
-                      }`}
+                      className={`group flex cursor-pointer items-center gap-3 border-b border-gray-200 p-4 transition-colors last:border-b-0 ${paymentMethod === method.id ? "bg-[#f4f6f8]" : "bg-white hover:bg-gray-50"}`}
                     >
                       <input
                         type="radio"
@@ -534,26 +521,20 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
             </div>
 
             {/* Right Column — Order Summary */}
-            <div className="lg:col-span-2">
-              <div className="sticky top-10">
-                <div className="border border-gray-200 bg-gray-50/60 p-6">
-                  <div className="flex items-center gap-2.5 mb-4">
-                    <Package className="h-4 w-4 text-gray-400" />
-                    <div>
-                      <h2 className="text-[13px] font-bold uppercase tracking-[0.12em] text-gray-900">Order Summary</h2>
-                      <p className="text-[11px] text-gray-400">{items.length} {items.length === 1 ? "item" : "items"}</p>
-                    </div>
-                  </div>
+            <div className="bg-[#f5f5f5] lg:border-l lg:border-gray-200">
+              <div className="sticky top-0 px-0 py-10 lg:px-10">
+                <div>
 
-                  <div className="max-h-64 space-y-3 overflow-y-auto pr-1 mb-4">
+                  <div className="space-y-4 mb-6">
                     {pricedItems.map((item) => (
                       <div key={item.variantId} className="flex items-center gap-3">
-                        <div className="h-12 w-12 flex-shrink-0 overflow-hidden bg-gray-50 border border-gray-100">
+                        <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
                           {item.imageUrl ? (
                             <img src={item.imageUrl} alt={item.productName} className="h-full w-full object-cover" />
                           ) : (
                             <div className="flex h-full items-center justify-center text-[10px] text-gray-300">IMG</div>
                           )}
+                          <span className="absolute -right-0 -top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-black px-1 text-[11px] font-medium text-white">{item.quantity}</span>
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="truncate text-sm font-medium text-gray-900">{item.productName}</p>
@@ -562,7 +543,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                               {item.attributes.map((a) => a.attributeValue).join(", ")}
                             </p>
                           )}
-                          <p className="text-[11px] text-gray-300 mt-0.5">Qty: {item.quantity} × Rs. {item.effectivePrice.toLocaleString()}{item.tierApplied ? " · Bulk price" : ""}</p>
+                          {item.tierApplied && <p className="text-[11px] text-gray-400 mt-0.5">Bulk price</p>}
                         </div>
                         <p className="text-sm font-semibold text-gray-900">
                           Rs. {(item.effectivePrice * item.quantity).toLocaleString()}
@@ -593,14 +574,14 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                           type="text"
                           value={couponCode}
                           onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); setCouponError(""); }}
-                          placeholder="Coupon code"
-                          className="flex-1 border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:border-gray-900 focus:outline-none"
+                          placeholder="Discount code"
+                          className="h-[52px] flex-1 rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={handleApplyCoupon}
                           disabled={couponLoading || !couponCode.trim()}
-                          className="flex items-center gap-1.5 border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 transition-all hover:border-gray-900 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="flex h-[52px] items-center gap-1.5 rounded-lg bg-gray-200 px-5 text-sm font-medium text-gray-700 transition-all hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {couponLoading ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -618,7 +599,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 
                   <div className="space-y-2 border-t border-gray-100 pt-4">
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-400">Subtotal</span>
+                      <span className="text-gray-600">Subtotal · {items.reduce((n, i) => n + i.quantity, 0)} items</span>
                       <span className="font-semibold text-gray-900">Rs. {subtotal.toLocaleString()}</span>
                     </div>
                     {appliedCoupon && appliedCoupon.discountAmount > 0 && (
@@ -663,8 +644,8 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                     )}
                     <div className="border-t border-gray-100 pt-3">
                       <div className="flex justify-between items-baseline">
-                        <span className="text-sm font-bold text-gray-900">Total</span>
-                        <span className="text-xl font-bold text-gray-900">Rs. {totalWithDelivery.toLocaleString()}</span>
+                        <span className="text-lg font-semibold text-gray-900">Total</span>
+                        <span className="text-lg font-semibold text-gray-900"><span className="mr-1 text-xs font-normal text-gray-500">NPR</span>Rs. {totalWithDelivery.toLocaleString()}</span>
                       </div>
                     </div>
                   </div>
@@ -678,7 +659,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                   <button
                     type="submit"
                     disabled={create.isPending}
-                    className="mt-4 flex h-[52px] w-full items-center justify-center gap-2 bg-black px-6 text-[13px] font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-lg bg-black px-6 text-base font-semibold text-white transition-colors hover:bg-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {create.isPending ? (
                       <>
@@ -687,7 +668,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                       </>
                     ) : (
                       <>
-                        Place Order — Rs. {totalWithDelivery.toLocaleString()}
+                        Pay now&nbsp;&nbsp;Rs. {totalWithDelivery.toLocaleString()}
                         <ChevronRight className="h-4 w-4" />
                       </>
                     )}
@@ -706,21 +687,15 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 function SectionHeader({
   title,
   subtitle,
-  icon,
 }: {
   title: string;
   subtitle: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
 }) {
   return (
-    <div className="mb-4 flex items-start gap-2.5">
-      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center bg-gray-900 text-white">
-        {icon}
-      </div>
-      <div className="flex-1">
-        <h2 className="text-[13px] font-bold uppercase tracking-[0.12em] text-gray-900">{title}</h2>
-        <p className="text-[11px] text-gray-400 mt-0.5">{subtitle}</p>
-      </div>
+    <div className="mb-4">
+      <h2 className="text-[21px] font-semibold text-gray-900">{title}</h2>
+      {subtitle && <p className="mt-1 text-sm text-gray-500">{subtitle}</p>}
     </div>
   );
 }
