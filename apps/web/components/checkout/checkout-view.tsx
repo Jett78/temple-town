@@ -254,7 +254,9 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
     ? [selectedAddress.streetAddress, selectedAddress.municipality, effectiveDistrict, `Province ${selectedAddress.provinceId}`, "Nepal"]
         .filter(Boolean)
         .join(", ")
-    : "";
+    : [addressLine, apartment, district, selectedProvince?.name, "Nepal"]
+        .filter(Boolean)
+        .join(", ");
 
   const cancelOrder = async (orderId: string) => {
     try {
