@@ -419,7 +419,8 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
           <div className="grid lg:grid-cols-[55%_45%]">
             {/* Left Column */}
             <div className="space-y-10 py-10 lg:pr-12">
-              {/* Contact — email OR phone, guest-friendly (Step 125) */}
+              {/* Contact — guests only; signed-in email is already known (Step 127) */}
+              {!isAuthenticated && (
               <div>
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="text-[21px] font-semibold text-gray-900">Contact</h2>
@@ -435,6 +436,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                   Email me with news and offers
                 </label>
               </div>
+              )}
 
               {/* Delivery — inline form for guests, saved addresses for signed-in */}
               <div>
