@@ -36,9 +36,9 @@ function Tile({ collection }: { collection: CollectionTile }) {
       )}
 
       {/* Soft shade at the bottom so the button stays readable */}
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/70 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/70 to-transparent transition-opacity duration-300 lg:opacity-0 lg:group-hover:opacity-100" />
       <div className="absolute inset-x-0 bottom-0 flex justify-center p-5 sm:p-7">
-        <span className="whitespace-nowrap inline-block border border-white sm:px-6 px-4 py-3 text-[8px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-300 group-hover:bg-white group-hover:text-black sm:text-xs">
+        <span className="whitespace-nowrap inline-block border border-white sm:px-6 px-4 py-3 text-[8px] font-medium uppercase tracking-[0.18em] text-white transition-all duration-300 group-hover:bg-white group-hover:text-black sm:text-xs lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
           View Collection
         </span>
       </div>

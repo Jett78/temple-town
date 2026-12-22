@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Product, ProductVariant } from "@/types/product";
 import type { ActiveFlashSaleProduct } from "@/types/flash-sale";
@@ -27,6 +27,12 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale, s
     product.variants?.[0] ?? null
   );
   // const [ratingFilter, setRatingFilter] = useState<number | null>(null); // reviews commented out
+
+  // Always land at the very top of the product page (Step 113) —
+  // client navigation was keeping part of the previous scroll.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  }, [product.id]);
 
   const displayImages = product.images || [];
   const currentStock = selectedVariant?.stockQuantity ?? product.stockQuantity ?? 0;
@@ -56,7 +62,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale, s
             />
           </div>
 
-          <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+          <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <ProductInfo
               sizeGuide={sizeGuide ?? null}
               sizeGuideImageUrl={sizeGuideImageUrl ?? null}
