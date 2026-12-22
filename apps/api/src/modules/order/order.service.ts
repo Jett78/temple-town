@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException, Logger, Inject } from '@nestjs/common';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { eq } from 'drizzle-orm';
+import { eq, and, isNull, or, sql } from 'drizzle-orm';
 import { OrderRepository } from './order.repository';
 import { VariantRepository } from '../product/variant.repository';
 import { DiscountRepository } from '../discount/discount.repository';
@@ -451,6 +451,34 @@ export class OrderService {
   }
 
   async getUserOrders(userId: string, page: number = 1, limit: number = 10) {
+    // Claim guest orders (Step 133): orders placed as guest with the
+    // same email or phone as this account become theirs on sign-in.
+    try {
+      const [account] = await this.db
+        .select()
+        .from(schema.user)
+        .where(eq(schema.user.id, userId))
+        .limit(1);
+      if (account) {
+        const digits = (account.phone || '').replace(/\D/g, '').slice(-10);
+        await this.db
+          .update(schema.orders)
+          .set({ userId })
+          .where(
+            and(
+              isNull(schema.orders.userId),
+              or(
+                sql`lower(${schema.orders.customerEmail}) = ${account.email.toLowerCase()}`,
+                digits
+                  ? sql`right(regexp_replace(coalesce(${schema.orders.customerPhone}, ''), '\D', '', 'g'), 10) = ${digits}`
+                  : sql`false`,
+              ),
+            ),
+          );
+      }
+    } catch (err) {
+      this.logger.warn(`Guest order claim failed for ${userId}: ${err}`);
+    }
     return this.orderRepository.findOrdersByUserId(userId, page, limit);
   }
 

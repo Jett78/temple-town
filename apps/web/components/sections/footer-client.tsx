@@ -224,6 +224,8 @@ export function FooterClient({
                 <Link href="/track-order" className={LINK_CLASS}>
                   Track Order
                 </Link>
+              </li>
+              <li>
                 <Link href="/faq" className={LINK_CLASS}>
                   Help Center
                 </Link>
