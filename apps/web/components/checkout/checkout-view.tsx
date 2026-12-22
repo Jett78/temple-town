@@ -127,13 +127,18 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
   const [lastName, setLastName] = React.useState("");
   const [addressLine, setAddressLine] = React.useState("");
   const [apartment, setApartment] = React.useState("");
-  const [city, setCity] = React.useState("");
+  const [provinceId, setProvinceId] = React.useState("");
   const [district, setDistrict] = React.useState("");
   const [phone, setPhone] = React.useState("");
   const [placedOrder, setPlacedOrder] = React.useState<any>(null);
+  const selectedProvince = provinces.find((pr) => pr.id === Number(provinceId));
   const allDistricts = React.useMemo(
-    () => provinces.flatMap((pr) => pr.districts.map((d) => d.name)).sort(),
-    [],
+    () =>
+      (selectedProvince
+        ? selectedProvince.districts.map((d) => d.name)
+        : provinces.flatMap((pr) => pr.districts.map((d) => d.name))
+      ).sort(),
+    [selectedProvince],
   );
   const contactIsEmail = contact.includes("@");
   const guestName = `${firstName} ${lastName}`.trim();
@@ -354,8 +359,12 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
       showError("Enter your first and last name");
       return;
     }
-    if (!selectedAddress && (!addressLine.trim() || !city.trim() || !district)) {
-      showError("Enter your delivery address, city and district");
+    if (isAuthenticated && !selectedAddress) {
+      showError("Please select a delivery address");
+      return;
+    }
+    if (!selectedAddress && (!addressLine.trim() || !provinceId || !district)) {
+      showError("Enter your delivery address, province and district");
       return;
     }
     if (!phone.trim()) {
@@ -419,8 +428,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
           <div className="grid lg:grid-cols-[55%_45%]">
             {/* Left Column */}
             <div className="space-y-10 py-10 lg:pr-12">
-              {/* Contact — guests only; signed-in email is already known (Step 127) */}
-              {!isAuthenticated && (
+              {/* Contact — guests: email-or-phone; signed-in: previous flow (Step 128) */}
               <div>
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="text-[21px] font-semibold text-gray-900">Contact</h2>
@@ -430,13 +438,22 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                     </button>
                   )}
                 </div>
-                <input type="text" value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Email or mobile phone number" className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none" />
-                <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm text-gray-700">
-                  <input type="checkbox" checked={newsOptIn} onChange={(e) => setNewsOptIn(e.target.checked)} className="h-4 w-4 rounded border-gray-300 accent-black" />
-                  Email me with news and offers
-                </label>
+                {isAuthenticated ? (
+                  <div className="grid gap-3.5">
+                    <input type="text" value={guestName} onChange={(e) => { const parts = e.target.value.split(" "); setFirstName(parts[0] || ""); setLastName(parts.slice(1).join(" ")); }} placeholder="Full name" className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none" />
+                    <input type="email" value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Email" className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none" />
+                    <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+977 98XXXXXXXX" className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none" />
+                  </div>
+                ) : (
+                  <>
+                    <input type="text" value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Email or mobile phone number" className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none" />
+                    <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm text-gray-700">
+                      <input type="checkbox" checked={newsOptIn} onChange={(e) => setNewsOptIn(e.target.checked)} className="h-4 w-4 rounded border-gray-300 accent-black" />
+                      Email me with news and offers
+                    </label>
+                  </>
+                )}
               </div>
-              )}
 
               {/* Delivery — inline form for guests, saved addresses for signed-in */}
               <div>
@@ -446,7 +463,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                     <SavedAddressSelector selectedId={selectedAddressId} onApply={applyAddress} />
                   </div>
                 )}
-                {!selectedAddress && (
+                {!isAuthenticated && !selectedAddress && (
                   <div className="grid gap-3.5 sm:grid-cols-2">
                     <div className="sm:col-span-2">
                       <select value="Nepal" disabled className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none appearance-none bg-gray-50 text-gray-500">
@@ -461,22 +478,18 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                     <div className="sm:col-span-2">
                       <input type="text" value={apartment} onChange={(e) => setApartment(e.target.value)} placeholder="Apartment, suite, etc. (optional)" className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none" />
                     </div>
-                    <input type="text" value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none" />
+                    <select value={provinceId} onChange={(e) => { setProvinceId(e.target.value); setDistrict(""); }} className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none appearance-none">
+                      <option value="">Province</option>
+                      {provinces.map((pr) => (
+                        <option key={pr.id} value={pr.id}>{pr.name}</option>
+                      ))}
+                    </select>
                     <select value={district} onChange={(e) => setDistrict(e.target.value)} className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none appearance-none">
                       <option value="">District</option>
                       {allDistricts.map((d) => (
                         <option key={d} value={d}>{d}</option>
                       ))}
                     </select>
-                    <div className="sm:col-span-2">
-                      <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone" className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none" />
-                    </div>
-                  </div>
-                )}
-                {selectedAddress && (
-                  <div className="grid gap-3.5 sm:grid-cols-2">
-                    <input type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="First name" className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none" />
-                    <input type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Last name" className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none" />
                     <div className="sm:col-span-2">
                       <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone" className="block h-[52px] w-full rounded-lg border border-gray-300 bg-white px-4 text-[15px] text-gray-900 placeholder-gray-500 transition-colors focus:border-gray-900 focus:outline-none" />
                     </div>
