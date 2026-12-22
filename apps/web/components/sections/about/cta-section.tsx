@@ -7,7 +7,7 @@ export default function CTASection() {
         <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-gray-400">
           Just In
         </p>
-        <h2 className="font-display mt-4 text-[34px] font-semibold leading-none text-white md:text-[42px]">
+        <h2 className="font-display mt-4 text-[34px] font-medium uppercase tracking-wide leading-none text-white md:text-[42px]">
           The New Drop Is Live
         </h2>
         <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-gray-400">

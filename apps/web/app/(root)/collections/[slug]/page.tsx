@@ -35,10 +35,10 @@ export default async function CollectionPage({ params }: PageProps) {
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
         {/* Header */}
         <div className="mb-12 text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-gray-400">
+          <p className="text-[11px] uppercase tracking-[0.25em] text-gray-400">
             Collection
           </p>
-          <h1 className="mt-3 font-display text-[26px] font-semibold tracking-wider uppercase leading-none text-gray-900 md:text-[32px]">
+          <h1 className="mt-3 text-center text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">
             {collection.name}
           </h1>
           <p className="mt-4 text-sm text-gray-500">

@@ -11,7 +11,7 @@ import ProductCard from "@/components/product-card";
 import ProductFilter from "@/components/product-filter";
 import NoData from "@/components/no-data";
 import { getActiveFlashSaleProducts } from "@/actions/flash-sale-action";
-import { ChevronDown, ChevronLeft, ChevronRight, X, Check } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, X, Check, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const SORT_OPTIONS = [
@@ -147,18 +147,16 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
+      <div className="mx-auto max-w-screen px-4 pb-24 sm:px-6 lg:px-12">
         {/* Breadcrumb */}
         <nav className="mt-12 text-center text-[11px] uppercase tracking-[0.15em] text-gray-400">
           <Link href="/" className="transition-colors hover:text-black">
             Home
           </Link>
           <span className="mx-2 text-gray-300">/</span>
-          <Link href="/products" className="transition-colors hover:text-black">
+          <Link href="/products" className="text-gray-900 transition-colors hover:text-black">
             Shop
           </Link>
-          <span className="mx-2 text-gray-300">/</span>
-          <span className="text-gray-900">{pageTitle}</span>
         </nav>
 
         {/* Title */}
@@ -220,10 +218,11 @@ export default function ProductsPage() {
 
             <button
               onClick={() => setFilterOpen(true)}
-              className="flex items-center gap-2 text-xs uppercase tracking-[0.15em] text-gray-900"
+              aria-label="Filter"
+              className="relative flex items-center text-gray-900 transition-opacity hover:opacity-60"
             >
-              Filter
-              {hasActiveFilters && <span className="h-1.5 w-1.5 rounded-full bg-black" />}
+              <SlidersHorizontal size={18} strokeWidth={1.5} />
+              {hasActiveFilters && <span className="absolute -right-1.5 -top-1.5 h-1.5 w-1.5 rounded-full bg-black" />}
             </button>
           </div>
         </div>
