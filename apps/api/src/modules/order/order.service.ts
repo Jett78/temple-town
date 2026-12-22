@@ -27,7 +27,7 @@ export class OrderService {
     items: { variantId?: string; quantity: number; priceAtAdd: number; customName?: string; discountType?: string; discountValue?: number }[];
     paymentMethod: string;
     customerName: string;
-    customerEmail: string;
+    customerEmail?: string;
     customerPhone?: string;
     shippingAddress: string;
     billingAddress?: string;

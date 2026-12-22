@@ -61,10 +61,10 @@ export class CreateOrderDto {
   @IsNotEmpty()
   customerName: string;
 
-  @ApiProperty({ description: "Customer's email address", example: 'ram.sharma@example.com' })
+  @ApiPropertyOptional({ description: "Customer's email address (optional for guest checkout with phone)", example: 'ram.sharma@example.com' })
   @IsEmail()
-  @IsNotEmpty()
-  customerEmail: string;
+  @IsOptional()
+  customerEmail?: string;
 
   @ApiPropertyOptional({ description: "Customer's phone number", example: '+977 9800000000' })
   @IsString()
