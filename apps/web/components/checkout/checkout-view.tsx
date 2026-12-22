@@ -78,7 +78,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
   const totalWithDelivery = subtotal + deliveryCharge;
   const { rate: deliveryRate, isLoading: deliveryLoading, error: deliveryError, calculateCharge, reset: resetDelivery } = useDeliveryCharge();
 
-  const { data: session } = useSession() as any;
+  const { data: session, isPending: sessionPending } = useSession() as any;
   const isAuthenticated = !!session?.user;
   const { openLogin } = useAuthModal();
 
@@ -327,7 +327,55 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
       showError("Please select a delivery address");
       return;
     }
-    if (items.length === 0) {
+    // Login before checkout (Step 119): signed-out visitors get the
+  // login modal immediately and never see the contact form.
+  const loginPrompted = React.useRef(false);
+  React.useEffect(() => {
+    if (!sessionPending && !isAuthenticated && !loginPrompted.current) {
+      loginPrompted.current = true;
+      openLogin("/checkout");
+    }
+    if (isAuthenticated) loginPrompted.current = false;
+  }, [sessionPending, isAuthenticated, openLogin]);
+
+  if (sessionPending) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center bg-white">
+        <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="bg-white px-4 py-20">
+        <div className="mx-auto max-w-md text-center">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-gray-50">
+            <Lock className="h-7 w-7 text-gray-400" strokeWidth={1.5} />
+          </div>
+          <h1 className="text-[21px] font-semibold text-gray-900">Sign in to checkout</h1>
+          <p className="mt-2 text-sm text-gray-500">
+            Please sign in to continue to checkout.
+          </p>
+          <button
+            type="button"
+            onClick={() => openLogin("/checkout")}
+            className="mt-6 flex h-14 w-full items-center justify-center rounded-lg bg-black text-base font-semibold text-white transition-colors hover:bg-gray-900"
+          >
+            Sign in
+          </button>
+          <Link
+            href="/products"
+            className="mt-4 inline-block text-sm text-gray-500 underline underline-offset-4 hover:text-black"
+          >
+            Continue shopping
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
       showError("Your cart is empty");
       return;
     }
