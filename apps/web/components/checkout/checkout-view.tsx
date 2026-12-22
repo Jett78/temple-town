@@ -411,7 +411,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+      <div className="w-full px-4 sm:px-8 lg:px-12">
         <form onSubmit={handleSubmit}>
           <div className="grid lg:grid-cols-[55%_45%]">
             {/* Left Column */}
@@ -476,29 +476,6 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                 </div>
               )}
 
-              {!isAuthenticated && (
-                <div className="border border-gray-200 bg-gray-50 p-5">
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center bg-gray-200 text-gray-500">
-                      <Lock className="h-4 w-4" />
-                    </div>
-                    <div className="flex-1">
-                      <h2 className="text-sm font-bold text-gray-900">Sign in to continue</h2>
-                      <p className="mt-1 text-xs text-gray-500">
-                        Sign in to save your address and complete your order faster.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => openLogin("/checkout")}
-                        className="mt-3 inline-flex items-center gap-1.5 bg-black px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-gray-900"
-                      >
-                        Sign in
-                        <ChevronRight className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
 
               {/* Order Notes */}
               <div>
@@ -698,11 +675,6 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
                     </div>
                   </div>
 
-                  {!isAuthenticated && (
-                    <p className="mt-3 text-center text-[11px] text-gray-400">
-                      You&apos;ll be asked to sign in when you place your order.
-                    </p>
-                  )}
 
                   <button
                     type="submit"
