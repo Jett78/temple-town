@@ -44,6 +44,25 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
 
   const products = query.trim() ? results : suggestedProducts;
 
+  const [recentlyViewed, setRecentlyViewed] = React.useState<any[]>([]);
+  React.useEffect(() => {
+    if (!open) return;
+    try {
+      setRecentlyViewed(
+        JSON.parse(localStorage.getItem("tt-recently-viewed-v1") || "[]"),
+      );
+    } catch {
+      setRecentlyViewed([]);
+    }
+  }, [open]);
+
+  const clearRecentlyViewed = () => {
+    try {
+      localStorage.removeItem("tt-recently-viewed-v1");
+    } catch {}
+    setRecentlyViewed([]);
+  };
+
   return (
     <>
       <PanelBackdrop open={open} onClose={onClose} />
@@ -85,6 +104,57 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
         </form>
 
         <div className="flex-1 overflow-y-auto px-5 pb-8 pt-5 md:px-7">
+          {!query.trim() && recentlyViewed.length > 0 && (
+            <div className="mb-8">
+              <div className="flex items-center justify-between">
+                <p className="text-base text-gray-900">Recently viewed</p>
+                <button
+                  type="button"
+                  onClick={clearRecentlyViewed}
+                  className="text-sm text-gray-500 transition-colors hover:text-black"
+                >
+                  Clear
+                </button>
+              </div>
+              <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4">
+                {recentlyViewed.slice(0, 4).map((item) => (
+                  <Link
+                    key={item.id}
+                    href={`/products/${item.slug}`}
+                    onClick={onClose}
+                    className="text-left"
+                  >
+                    <span className="block aspect-square overflow-hidden bg-[#f6f6f6]">
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center text-2xl font-bold text-gray-300">
+                          {item.name?.charAt(0)}
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-3 block text-[15px] uppercase leading-snug text-gray-900">
+                      {item.name}
+                    </span>
+                    {item.price != null && (
+                      <span className="mt-0.5 block text-[15px] text-gray-900">
+                        NPR{" "}
+                        {Number(item.price).toLocaleString("en-IN", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </span>
+                    )}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
           <p className="text-base text-gray-900">Products</p>
 
           {products.length > 0 ? (

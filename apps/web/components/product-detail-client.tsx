@@ -32,6 +32,23 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale, s
   // client navigation was keeping part of the previous scroll.
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    // Recently viewed for the search modal (Step 120)
+    try {
+      const key = "tt-recently-viewed-v1";
+      const prev = JSON.parse(localStorage.getItem(key) || "[]") as any[];
+      const entry = {
+        id: product.id,
+        slug: product.slug,
+        name: product.name,
+        price: product.variants?.[0]?.price ?? product.price ?? null,
+        imageUrl:
+          product.images?.find((i: any) => i.isPrimary)?.url ||
+          product.images?.[0]?.url ||
+          null,
+      };
+      const next = [entry, ...prev.filter((x) => x.id !== product.id)].slice(0, 8);
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {}
   }, [product.id]);
 
   const displayImages = product.images || [];
