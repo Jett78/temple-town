@@ -367,7 +367,7 @@ export function CheckoutView({ onClose }: { onClose?: () => void }) {
         {/* Header — centred */}
         <div className="mb-10 text-center">
         
-          <h1 className="font-display mt-2 text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
+          <h1 className="mt-2 text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">
             Checkout
           </h1>
          

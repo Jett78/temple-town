@@ -12,7 +12,7 @@ export default async function TeamSection() {
         <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
           Our Team
         </p>
-        <h2 className="font-display mt-4 text-[30px] font-semibold leading-none text-gray-900 md:text-[36px]">
+        <h2 className="mt-4 text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">
           The People Behind the Prints
         </h2>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-gray-500">

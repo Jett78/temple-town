@@ -34,7 +34,7 @@ export default function WhyChooseSection() {
         <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
           Good to Know
         </p>
-        <h2 className="font-display mt-4 text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
+        <h2 className="mt-4 text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">
           Shopping With Us
         </h2>
 

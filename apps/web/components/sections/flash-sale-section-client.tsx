@@ -60,7 +60,7 @@ export default function FlashSaleSectionClient({
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
         {/* Header — same as Best Sellers, with the countdown added */}
         <div className="mb-12 text-center">
-          <h2 className="font-display text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">
+          <h2 className="text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">
             {sale.name}
           </h2>
           <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500">

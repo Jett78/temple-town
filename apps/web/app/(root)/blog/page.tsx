@@ -32,7 +32,7 @@ export default async function BlogPage() {
               Blog
             </span>
 
-            <h1 className="font-display mt-4 text-[26px] font-medium uppercase tracking-wide leading-none text-gray-900 md:text-[32px]">Our Journal</h1>
+            <h1 className="mt-4 text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">Our Journal</h1>
 
             <p className="mt-4 text-base leading-7 text-gray-500">Stories, styling notes and care guides — from the studio, for your everyday rotation.</p>
           </div>
