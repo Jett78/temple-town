@@ -733,6 +733,18 @@ export const newsletterSubscribers = pgTable('newsletter_subscribers', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const stockNotifications = pgTable('stock_notifications', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  productId: uuid('product_id').notNull(),
+  variantId: uuid('variant_id'),
+  sizeLabel: varchar('size_label', { length: 50 }),
+  email: varchar('email', { length: 320 }),
+  phone: varchar('phone', { length: 30 }),
+  status: varchar('status', { length: 20 }).default('pending').notNull(), // pending | notified
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const newsletterCampaigns = pgTable('newsletter_campaigns', {
   id: uuid('id').defaultRandom().primaryKey(),
   subject: varchar('subject', { length: 300 }).notNull(),

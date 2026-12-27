@@ -34,6 +34,7 @@ import { BannerModule } from './modules/banner/banner.module';
 import { FlashSaleModule } from './modules/flash-sale/flash-sale.module';
 import { CollectionModule } from './modules/collection/collection.module';
 import { NewsletterModule } from './modules/newsletter/newsletter.module';
+import { StockNotificationModule } from './modules/stock-notification/stock-notification.module';
 import { PageViewsModule } from './modules/page-views/page-views.module';
 import { PermissionGuard } from './guards/permission.guard';
 
@@ -70,6 +71,7 @@ import { PermissionGuard } from './guards/permission.guard';
     FlashSaleModule,
     CollectionModule,
     NewsletterModule,
+    StockNotificationModule,
     PageViewsModule,
   ],
   controllers: [AppController],

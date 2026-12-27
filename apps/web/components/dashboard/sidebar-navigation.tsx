@@ -184,6 +184,12 @@ const navigation: NavItem[] = [
         permission: "newsletter.read",
       },
       {
+        name: "Stock Notifications",
+        href: "/dashboard/stock-notifications",
+        icon: Mail,
+        permission: "newsletter.read",
+      },
+      {
         name: "Reviews",
         href: "/dashboard/reviews",
         icon: Star,

@@ -289,7 +289,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                       <button
                         key={value}
                         onClick={() => handleSelectValue(attrName, value)}
-                        disabled={!isAvailable}
+                        disabled={!pageLayout && !isAvailable}
                         className={cn(
                           pageLayout
                             ? "h-10 flex-1 rounded-md px-2 text-[13px] uppercase tracking-wide transition-colors"
@@ -332,7 +332,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       )}
 
       {/* Quantity */}
-      {canAdd && !pageLayout && (
+      {canAdd && (
         <div className="mt-9 flex items-center gap-4">
           <div className="flex items-center border border-black">
             <button
@@ -382,12 +382,12 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
           Buy It Now
         </button>
       )}
-      {pageLayout && !isInStock && (
+      {pageLayout && !canAdd && (
         <button
           onClick={() => setNotifyOpen(true)}
           className="mt-3 h-11 w-full border border-black text-[13px] font-semibold uppercase tracking-[0.2em] text-black transition-colors hover:bg-black hover:text-white"
         >
-          Notify Me
+          Notify Me When Available
         </button>
       )}
       {!canAdd && isInStock && alreadyInCart > 0 && (
@@ -566,8 +566,8 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                 if (!email && !phone) { showError("Enter your email or phone number"); return; }
                 if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError("Enter a valid email"); return; }
                 try {
-                  if (email) await fetch(API_ROUTES.NEWSLETTER_SUBSCRIBE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
-                  if (phone) { try { localStorage.setItem("tt-notify-phone", phone); } catch {} }
+                  const res = await fetch(API_ROUTES.STOCK_NOTIFICATIONS, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId: product.id, variantId: currentVariantId, sizeLabel: sizeGroupKey ? selectedAttrs[sizeGroupKey] : undefined, email: email || undefined, phone: phone || undefined }) });
+                  if (!res.ok) throw new Error("save failed");
                   showSuccess("We will notify you when it is back");
                   setNotifyOpen(false);
                 } catch { showError("Could not save. Try again."); }
