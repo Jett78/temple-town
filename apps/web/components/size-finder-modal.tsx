@@ -117,7 +117,7 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
 
   const inputCls =
     "h-11 w-full rounded-lg border border-gray-300 bg-white/70 px-3 text-sm text-gray-900 outline-none transition-colors focus:border-black";
-  const labelCls = "text-[11px] font-bold uppercase tracking-[0.15em] text-gray-900";
+  const labelCls = "text-[11px] font-medium uppercase tracking-[0.15em] text-gray-900";
   const toggleBtn = (active: boolean) =>
     cn(
       "px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide transition-colors",
@@ -138,7 +138,7 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
       >
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-[13px] font-bold uppercase tracking-[0.2em] text-gray-900">
+            <h2 className="text-[13px] font-medium uppercase tracking-[0.2em] text-gray-900">
               Find your perfect size
             </h2>
           </div>
