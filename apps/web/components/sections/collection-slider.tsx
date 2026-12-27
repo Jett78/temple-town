@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import Slider from "react-slick";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
@@ -15,19 +14,16 @@ export interface CollectionTile {
   coverUrl: string | null;
 }
 
-function Tile({ collection }: { collection: CollectionTile }) {
+function Banner({ collection }: { collection: CollectionTile }) {
   return (
-    <Link
-      href={`/collections/${collection.slug}`}
-      className="group relative block aspect-[3/4] overflow-hidden bg-gray-900 lg:aspect-[3/5]"
-    >
+    <div className="relative h-[70vh] w-full overflow-hidden bg-gray-900">
       {collection.coverUrl ? (
         <Image
           src={collection.coverUrl}
           alt={collection.name}
           fill
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
-          sizes="(max-width: 1024px) 50vw, 33vw"
+          className="object-cover"
+          sizes="100vw"
         />
       ) : (
         <div className="flex h-full items-center justify-center bg-linear-to-br from-gray-700 to-gray-900 text-6xl font-bold text-white/20">
@@ -35,79 +31,69 @@ function Tile({ collection }: { collection: CollectionTile }) {
         </div>
       )}
 
-      {/* Soft shade at the bottom so the button stays readable */}
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/70 to-transparent transition-opacity duration-300 lg:opacity-0 lg:group-hover:opacity-100" />
-      <div className="absolute inset-x-0 bottom-0 flex justify-center p-5 sm:p-7">
-        <span className="whitespace-nowrap inline-block border border-white sm:px-6 px-4 py-3 text-[8px] font-medium uppercase tracking-[0.18em] text-white transition-all duration-300 group-hover:bg-white group-hover:text-black sm:text-xs lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
-          View Collection
-        </span>
+      {/* Left text: eyebrow + collection name */}
+      <div className="absolute left-[4%] top-1/2 -translate-y-1/2 text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">
+        <p className="text-[11px] font-medium uppercase tracking-[0.35em]">Collection</p>
+        <h2 className="mt-2 font-display text-5xl font-bold uppercase leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
+          {collection.name}
+        </h2>
       </div>
-    </Link>
+
+      {/* Bottom-centre outlined button */}
+      <div className="absolute inset-x-0 bottom-10 flex justify-center">
+        <Link
+          href={`/collections/${collection.slug}`}
+          className="border border-white bg-transparent px-10 py-3 text-[11px] font-medium uppercase tracking-[0.25em] text-white transition-colors hover:bg-white hover:text-black"
+        >
+          View Collection
+        </Link>
+      </div>
+    </div>
   );
 }
 
 /**
- * Collection tiles: a plain grid up to three collections; beyond that a
- * slider showing three at a time, same behaviour as the product sliders.
+ * Collection banner (Draft 1 p.9): full width, ~70vh, one collection at a
+ * time. Swipe/drag, auto-advance every 5 seconds, small dots, no arrows.
  */
 export default function CollectionSlider({
   collections,
 }: {
   collections: CollectionTile[];
 }) {
-  const sliderRef = React.useRef<Slider>(null);
-
-  if (collections.length <= 3) {
-    return (
-      <div className="grid grid-cols-2 lg:grid-cols-3">
-        {collections.map((collection) => (
-          <Tile key={collection.id} collection={collection} />
-        ))}
-      </div>
-    );
+  if (collections.length === 1) {
+    return <Banner collection={collections[0]} />;
   }
 
   const settings = {
-    dots: false,
+    dots: true,
     infinite: true,
-    slidesToShow: 3,
+    slidesToShow: 1,
     slidesToScroll: 1,
-    speed: 500,
-    autoplay: false,
+    speed: 600,
+    autoplay: true,
+    autoplaySpeed: 5000,
     arrows: false,
-    responsive: [
-      { breakpoint: 1280, settings: { slidesToShow: 3 } },
-      { breakpoint: 1023, settings: { slidesToShow: 2 } },
-      { breakpoint: 640, settings: { slidesToShow: 2 } },
-    ],
+    swipe: true,
+    draggable: true,
+    appendDots: (dots: React.ReactNode) => (
+      <div className="absolute inset-x-0 bottom-3">
+        <ul className="flex justify-center gap-2 [&_li]:m-0 [&_li_button]:h-1.5 [&_li_button]:w-1.5 [&_li_button]:rounded-full [&_li_button]:bg-white/40 [&_li_button:before]:hidden [&_li.slick-active_button]:bg-white">
+          {dots}
+        </ul>
+      </div>
+    ),
   };
 
   return (
-    <div className="relative">
-      <Slider {...settings} ref={sliderRef}>
+    <div className="relative [&_.slick-dots]:bottom-3">
+      <Slider {...settings}>
         {collections.map((collection) => (
           <div key={collection.id}>
-            <Tile collection={collection} />
+            <Banner collection={collection} />
           </div>
         ))}
       </Slider>
-
-      <button
-        type="button"
-        aria-label="Previous collections"
-        onClick={() => sliderRef.current?.slickPrev()}
-        className="absolute left-3 top-1/2 z-10 -translate-y-1/2 p-1 transition-opacity hover:opacity-60"
-      >
-        <ArrowLeft className="h-5 w-5 text-gray-900" strokeWidth={1.5} />
-      </button>
-      <button
-        type="button"
-        aria-label="Next collections"
-        onClick={() => sliderRef.current?.slickNext()}
-        className="absolute right-3 top-1/2 z-10 -translate-y-1/2 p-1 transition-opacity hover:opacity-60"
-      >
-        <ArrowRight className="h-5 w-5 text-gray-900" strokeWidth={1.5} />
-      </button>
     </div>
   );
 }
