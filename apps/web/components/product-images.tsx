@@ -70,7 +70,7 @@ export default function ProductImages({ images, productName, isInStock }: Produc
             priority
           />
           {!isInStock && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/80">
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/40">
               <div className="text-center">
                 <X size={40} className="mx-auto mb-3 text-red-400" />
                 <span className="text-sm font-bold tracking-widest text-white">OUT OF STOCK</span>
@@ -130,7 +130,7 @@ export default function ProductImages({ images, productName, isInStock }: Produc
 
         {/* Out of Stock Overlay */}
         {!isInStock && (
-          <div className="absolute inset-0 bg-black/80 flex items-center justify-center z-20">
+          <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-20">
             <div className="text-center">
               <X size={40} className="mx-auto mb-3 text-red-400" />
               <span className="text-white text-sm font-bold tracking-widest">OUT OF STOCK</span>
