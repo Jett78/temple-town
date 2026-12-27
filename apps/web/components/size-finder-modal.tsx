@@ -60,10 +60,19 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
     chestInValue <= 65;
 
   const guideRows = (sizeGuide ?? []).filter((r) => r && r.size);
-  const recommendation = valid
+  const filled = weightKg > 0 && heightCmValue > 0 && chestInValue > 0;
+  // Out-of-range measurements still get the nearest size: clamp each
+  // value into the chart range instead of showing nothing.
+  const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+  const rawRecommendation = filled
     ? guideRows.length > 0
-      ? matchSizeGuide(guideRows, { weightKg, heightCm: heightCmValue, chestIn: chestInRounded, availableSizes: sizes })
-      : recommendFromChart({ weightKg, heightCm: heightCmValue, chestIn: chestInRounded, availableSizes: sizes })
+      ? matchSizeGuide(guideRows, { weightKg: clamp(weightKg, 30, 250), heightCm: clamp(heightCmValue, 120, 230), chestIn: clamp(chestInRounded, 26, 65), availableSizes: sizes })
+      : recommendFromChart({ weightKg: clamp(weightKg, 30, 250), heightCm: clamp(heightCmValue, 120, 230), chestIn: clamp(chestInRounded, 26, 65), availableSizes: sizes })
+    : null;
+  const recommendation = rawRecommendation
+    ? valid
+      ? rawRecommendation
+      : { ...rawRecommendation, notes: ["Your measurements are outside the usual range — showing the nearest size. Check the chest unit (inches/cm) if this looks wrong.", ...rawRecommendation.notes] }
     : null;
 
   // Switching units converts the typed value instead of silently
@@ -279,7 +288,9 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
           </div>
         ) : (
           <p className="mt-7 border border-dashed border-gray-300 px-5 py-4 text-center text-xs leading-relaxed text-gray-400">
-            Enter your weight, height and chest and your size will appear here automatically.
+            {filled
+              ? "No size found for these measurements. Check your weight, height and chest (and the inches/cm unit) and try again."
+              : "Enter your weight, height and chest and your size will appear here automatically."}
           </p>
         )}
       </div>
