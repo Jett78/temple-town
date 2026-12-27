@@ -107,7 +107,7 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
   };
 
   const inputCls =
-    "h-11 w-full border border-gray-300 bg-white px-3 text-sm text-gray-900 outline-none transition-colors focus:border-black";
+    "h-11 w-full border border-black bg-white/60 px-3 text-sm text-gray-900 outline-none transition-colors focus:border-black";
   const labelCls = "text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-900";
   const toggleBtn = (active: boolean) =>
     cn(
@@ -117,14 +117,14 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[90] flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/30 p-4 backdrop-blur-md"
       onClick={(e) => {
         e.stopPropagation();
         onClose();
       }}
     >
       <div
-        className="max-h-[92vh] w-full max-w-md overflow-y-auto bg-white p-6 shadow-xl sm:p-8"
+        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border border-white/60 bg-white/75 shadow-2xl backdrop-blur-2xl p-6 sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between">

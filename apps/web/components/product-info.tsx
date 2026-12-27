@@ -3,7 +3,9 @@
 import * as React from "react";
 import type { Product, ProductVariant } from "@/types/product";
 import type { ActiveFlashSaleProduct } from "@/types/flash-sale";
-import { Plus, Minus } from "lucide-react";
+import { Plus, Minus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { API_ROUTES } from "@/config/api-routes";
 import { flyToCart } from "@/components/cart/cart-icon";
 import { useCartStore } from "@/stores/cart-store";
 import { showSuccess, showError } from "@/lib/toast-helper";
@@ -25,6 +27,9 @@ interface ProductInfoProps {
   sizeGuide?: SizeGuideRow[] | null;
   /** Uploaded size-chart image URL; falls back to the built-in chart. */
   sizeGuideImageUrl?: string | null;
+  /** Draft 1 product page: title/description live in the left column,
+      size chart + notify-me are frosted pop-ups, Buy It Now shown. */
+  pageLayout?: boolean;
 }
 
 /** Atelio-style price: "NPR 1,550.00" (same format as the product card). */
@@ -35,7 +40,11 @@ function formatDetailPrice(price: number): string {
   })}`;
 }
 
-export default function ProductInfo({ product, selectedVariant, onSelectVariant, flashSale, onAddToCart, showStickyBar, sizeGuide, sizeGuideImageUrl }: ProductInfoProps) {
+export default function ProductInfo({ product, selectedVariant, onSelectVariant, flashSale, onAddToCart, showStickyBar, sizeGuide, sizeGuideImageUrl, pageLayout }: ProductInfoProps) {
+  const router = useRouter();
+  const [chartPopupOpen, setChartPopupOpen] = React.useState(false);
+  const [notifyOpen, setNotifyOpen] = React.useState(false);
+  const [notifyEmail, setNotifyEmail] = React.useState("");
   const hasVariants = product.variants && product.variants.length > 0;
   const [quantity, setQuantity] = React.useState(1);
   const [sizeFinderOpen, setSizeFinderOpen] = React.useState(false);
@@ -171,9 +180,11 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
   return (
     <div>
       {/* Title */}
+      {!pageLayout && (
       <h1 className="text-xl font-medium uppercase leading-snug tracking-[0.12em] text-gray-900 md:text-[22px]">
         {product.name}
       </h1>
+      )}
 
       {/* Flash sale note */}
       {hasFlashSale && (
@@ -238,7 +249,16 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                     {group.displayName}:{" "}
                     <span className="text-gray-500">{selectedValue ?? ""}</span>
                   </h3>
-                  {attrName === sizeGroupKey && (
+                  {attrName === sizeGroupKey && pageLayout && (
+                    <button
+                      type="button"
+                      onClick={() => setChartPopupOpen(true)}
+                      className="shrink-0 text-xs text-gray-500 underline underline-offset-4 transition-colors hover:text-gray-900"
+                    >
+                      Size chart
+                    </button>
+                  )}
+                  {attrName === sizeGroupKey && !pageLayout && (
                     <button
                       type="button"
                       onClick={() => setSizeFinderOpen(true)}
@@ -289,6 +309,16 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
         </div>
       )}
 
+      {pageLayout && sizeGroupKey && (
+        <button
+          type="button"
+          onClick={() => setSizeFinderOpen(true)}
+          className="mt-4 text-xs text-gray-500 underline underline-offset-4 transition-colors hover:text-gray-900"
+        >
+          Find your perfect size
+        </button>
+      )}
+
       {/* Quantity */}
       {canAdd && (
         <div className="mt-9 flex items-center gap-4">
@@ -332,6 +362,22 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       >
         {canAdd ? "Add to Cart" : "Out of Stock"}
       </button>
+      {pageLayout && canAdd && (
+        <button
+          onClick={(e) => { handleAddToCart(e); router.push("/checkout"); }}
+          className="mt-3 h-[52px] w-full border border-black text-[13px] font-medium uppercase tracking-[0.2em] text-black transition-colors hover:bg-black hover:text-white"
+        >
+          Buy It Now
+        </button>
+      )}
+      {pageLayout && !isInStock && (
+        <button
+          onClick={() => setNotifyOpen(true)}
+          className="mt-3 h-[52px] w-full border border-black text-[13px] font-medium uppercase tracking-[0.2em] text-black transition-colors hover:bg-black hover:text-white"
+        >
+          Notify Me
+        </button>
+      )}
       {!canAdd && isInStock && alreadyInCart > 0 && (
         <p className="mt-3 text-xs text-gray-400">
           All available stock is already in your cart.
@@ -339,7 +385,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       )}
 
       {/* Description accordion */}
-      {product.description && (
+      {!pageLayout && product.description && (
         <div className="mt-10 border-y border-gray-200">
           <button
             onClick={() => setDescOpen((o) => !o)}
@@ -366,7 +412,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       {/* Size Chart accordion — below Description (Step 67). Shows the
           chart image uploaded in Dashboard -> Products -> Size Guide,
           or the built-in chart when none is uploaded. */}
-      {sizeGroupKey && sizeGroup && (
+      {!pageLayout && sizeGroupKey && sizeGroup && (
         <div
           className={cn(
             "border-b border-gray-200",
@@ -428,6 +474,44 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
           >
             {canAdd ? "Add to Cart" : "Out of Stock"}
           </button>
+        </div>
+      )}
+
+      {chartPopupOpen && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/30 p-4 backdrop-blur-md" onClick={() => setChartPopupOpen(false)}>
+          <div className="max-h-[92vh] w-[min(94vw,880px)] overflow-y-auto rounded-3xl border border-white/60 bg-white/75 shadow-2xl backdrop-blur-2xl p-6 md:p-8" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <span className="text-base font-semibold uppercase tracking-[0.12em] text-gray-900">Size Chart</span>
+              <button onClick={() => setChartPopupOpen(false)} aria-label="Close size chart" className="text-gray-800 hover:text-black"><X className="h-5 w-5" strokeWidth={1.5} /></button>
+            </div>
+            <img src={sizeGuideImageUrl || "/images/size-chart-guide.png"} alt="Size chart" className="mt-6 w-full" />
+          </div>
+        </div>
+      )}
+
+      {notifyOpen && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/30 p-4 backdrop-blur-md" onClick={() => setNotifyOpen(false)}>
+          <div className="w-[min(94vw,480px)] rounded-3xl border border-white/60 bg-white/75 shadow-2xl backdrop-blur-2xl p-6 md:p-8" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <span className="text-base font-semibold uppercase tracking-[0.12em] text-gray-900">Notify Me</span>
+              <button onClick={() => setNotifyOpen(false)} aria-label="Close notify me" className="text-gray-800 hover:text-black"><X className="h-5 w-5" strokeWidth={1.5} /></button>
+            </div>
+            <p className="mt-4 text-sm font-light text-gray-700">This item is sold out. Leave your email and we will let you know when it is back.</p>
+            <input type="email" value={notifyEmail} onChange={(e) => setNotifyEmail(e.target.value)} placeholder="Email" className="mt-5 h-12 w-full border border-black bg-white/60 px-4 text-sm text-gray-900 outline-none" />
+            <button
+              onClick={async () => {
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notifyEmail.trim())) { showError("Enter a valid email"); return; }
+                try {
+                  await fetch(API_ROUTES.NEWSLETTER_SUBSCRIBE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: notifyEmail.trim() }) });
+                  showSuccess("We will notify you when it is back");
+                  setNotifyOpen(false);
+                } catch { showError("Could not save. Try again."); }
+              }}
+              className="mt-4 h-[52px] w-full bg-black text-[13px] font-medium uppercase tracking-[0.2em] text-white hover:bg-gray-900"
+            >
+              Notify Me
+            </button>
+          </div>
         </div>
       )}
 

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Product, ProductVariant } from "@/types/product";
 import type { ActiveFlashSaleProduct } from "@/types/flash-sale";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Plus } from "lucide-react";
 import ProductImages from "@/components/product-images";
 import ProductInfo from "@/components/product-info";
 import type { SizeGuideRow } from "@/lib/size-guide";
@@ -23,9 +23,13 @@ interface ProductDetailClientProps {
 }
 
 export default function ProductDetailClient({ product, relatedSlot, flashSale, sizeGuide, sizeGuideImageUrl }: ProductDetailClientProps) {
+  // Draft 1: first available size pre-selected
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
-    product.variants?.[0] ?? null
+    product.variants?.find((v) => v.stockQuantity > 0 || v.allowBackorder) ??
+      product.variants?.[0] ??
+      null
   );
+  const [descOpen, setDescOpen] = useState(false);
   // const [ratingFilter, setRatingFilter] = useState<number | null>(null); // reviews commented out
 
   // Always land at the very top of the product page (Step 113) —
@@ -70,8 +74,38 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale, s
           Back to shop
         </Link>
 
-        <div className="grid lg:grid-cols-2 max-w-350 mx-auto gap-8 lg:gap-14">
-          <div className="min-w-0">
+        {/* Draft 1: name + description left, gallery centre, buy panel right */}
+        <div className="grid max-w-350 mx-auto gap-8 lg:grid-cols-[1fr_1.4fr_1fr] lg:gap-12">
+          <div className="order-2 min-w-0 lg:order-1 lg:sticky lg:top-24 lg:self-start">
+            <h1 className="text-xl font-medium uppercase leading-snug tracking-[0.12em] text-gray-900 md:text-[22px]">
+              {product.name}
+            </h1>
+            {product.description && (
+              <div className="mt-8 border-y border-gray-200">
+                <button
+                  onClick={() => setDescOpen((o) => !o)}
+                  aria-expanded={descOpen}
+                  className="flex w-full items-center justify-between py-6 text-left"
+                >
+                  <span className="text-xs font-medium uppercase tracking-[0.2em] text-gray-900">
+                    Description
+                  </span>
+                  <Plus
+                    size={16}
+                    className={`text-gray-500 transition-transform duration-300 ${descOpen ? "rotate-45" : ""}`}
+                  />
+                </button>
+                {descOpen && (
+                  <div
+                    className="prose prose-sm max-w-none pb-7 text-sm leading-relaxed text-gray-600"
+                    dangerouslySetInnerHTML={{ __html: product.description }}
+                  />
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="order-1 min-w-0 lg:order-2">
             <ProductImages
               images={displayImages}
               productName={product.name}
@@ -79,7 +113,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale, s
             />
           </div>
 
-          <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+          <div className="order-3 min-w-0 lg:sticky lg:top-24 lg:self-start">
             <ProductInfo
               sizeGuide={sizeGuide ?? null}
               sizeGuideImageUrl={sizeGuideImageUrl ?? null}
@@ -88,6 +122,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale, s
               onSelectVariant={setSelectedVariant}
               flashSale={matchingFlashSale}
               showStickyBar
+              pageLayout
             />
           </div>
         </div>
