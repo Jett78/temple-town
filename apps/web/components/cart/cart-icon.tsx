@@ -27,6 +27,7 @@ export function CartIcon({ onClick, className = "" }: { onClick?: () => void; cl
 
   return (
     <button
+      id="tt-cart-icon"
       onClick={onClick}
       className={`relative inline-flex h-10 w-9 items-center justify-center rounded-lg text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900 ${className}`}
       aria-label={hydrated ? `Shopping cart with ${itemCount} items` : "Shopping cart"}
@@ -39,6 +40,29 @@ export function CartIcon({ onClick, className = "" }: { onClick?: () => void; cl
       )}
     </button>
   );
+}
+
+/** Draft 1 cart behaviour: a small black icon flies from the
+ *  Add-to-cart button to the header cart icon; the cart does not open. */
+export function flyToCart(fromEl: HTMLElement | null) {
+  if (typeof window === "undefined" || !fromEl) return;
+  const target = document.getElementById("tt-cart-icon");
+  if (!target) return;
+  const from = fromEl.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
+  const dot = document.createElement("div");
+  dot.style.cssText = `position:fixed;z-index:100;left:${from.left + from.width / 2 - 14}px;top:${from.top + from.height / 2 - 14}px;width:28px;height:28px;border-radius:9999px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:all .7s cubic-bezier(.5,-0.1,.3,1)`;
+  dot.innerHTML =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
+  document.body.appendChild(dot);
+  requestAnimationFrame(() => {
+    dot.style.left = `${to.left + to.width / 2 - 10}px`;
+    dot.style.top = `${to.top + to.height / 2 - 10}px`;
+    dot.style.width = "20px";
+    dot.style.height = "20px";
+    dot.style.opacity = "0.4";
+  });
+  setTimeout(() => dot.remove(), 750);
 }
 
 export function dispatchOpenCart() {

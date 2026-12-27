@@ -69,7 +69,7 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
 
       <aside
         className={cn(
-          "fixed left-1/2 top-[6%] z-[80] flex max-h-[86vh] w-[min(94vw,880px)] -translate-x-1/2 flex-col overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-300",
+          "fixed left-1/2 top-[6%] z-[80] flex max-h-[86vh] w-[min(94vw,880px)] -translate-x-1/2 flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-2xl backdrop-blur-2xl transition-all duration-300",
           open
             ? "translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-3 opacity-0",
@@ -124,7 +124,7 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
                     onClick={onClose}
                     className="text-left"
                   >
-                    <span className="block aspect-square overflow-hidden bg-[#f6f6f6]">
+                    <span className="block aspect-square overflow-hidden bg-white/50">
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
@@ -170,7 +170,7 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
                     onClick={() => openProduct(product)}
                     className="text-left"
                   >
-                    <span className="block aspect-square overflow-hidden bg-[#f6f6f6]">
+                    <span className="block aspect-square overflow-hidden bg-white/50">
                       {productImage?.url ? (
                         <img
                           src={productImage.url}

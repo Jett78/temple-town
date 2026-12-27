@@ -38,26 +38,12 @@ function CartItemRow({
 
   return (
     <div className="flex items-start gap-4 py-6">
-      {/* Checkbox */}
-      <button
-        onClick={onToggle}
-        aria-label={selected ? "Deselect item" : "Select item"}
-        className={cn(
-          "mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center border transition-colors",
-          selected
-            ? "border-primarymain bg-primarymain text-white"
-            : "border-gray-300 hover:border-gray-500"
-        )}
-      >
-        {selected && <Check className="h-2.5 w-2.5" />}
-      </button>
-
       {/* Image */}
       <Link
         href={productHref}
         onClick={onNavigate}
         aria-label={`View ${item.productName}`}
-        className="h-24 w-24 flex-shrink-0 overflow-hidden border border-gray-100 bg-gray-50"
+        className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-2xl bg-white/50"
       >
         {item.imageUrl ? (
           <img
@@ -212,6 +198,10 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
   const totalQty = selectedItems.reduce((sum, i) => sum + i.quantity, 0);
   const allSelected = items.length > 0 && selectedVariantIds.length === items.length;
 
+  React.useEffect(() => {
+    if (open && items.length > 0) selectAllVariants();
+  }, [open]);
+
   const handleSelectAll = () => {
     if (allSelected) {
       deselectAllVariants();
@@ -225,7 +215,7 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
       {/* Backdrop */}
       <div
         className={cn(
-          "fixed inset-0 z-[60] bg-black/30 transition-opacity duration-300",
+          "fixed inset-0 z-[60] bg-black/30 backdrop-blur-md transition-opacity duration-300",
           open ? "opacity-100" : "pointer-events-none opacity-0"
         )}
         onClick={onClose}
@@ -234,62 +224,26 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
       {/* Sidebar */}
       <div
         className={cn(
-          "fixed top-0 right-0 z-[70] flex h-full w-full max-w-[480px] flex-col border-l border-gray-100 bg-white shadow-xl transition-transform duration-300 ease-out",
-          open ? "translate-x-0" : "translate-x-full"
+          "fixed left-1/2 top-[6%] z-[70] flex max-h-[86vh] w-[min(94vw,880px)] -translate-x-1/2 flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-2xl backdrop-blur-2xl transition-all duration-300",
+          open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-3 opacity-0"
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center bg-gray-900 text-white">
-              <ShoppingBag className="h-4 w-4" />
-            </span>
-            <span className="text-sm font-bold text-gray-900">Your Cart</span>
-            {items.length > 0 && (
-              <span className="bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">
-                {items.length} {items.length === 1 ? "item" : "items"}
-              </span>
-            )}
-          </div>
+        <div className="flex items-center justify-between px-6 py-5 md:px-7">
+          <span className="text-base font-semibold uppercase tracking-[0.12em] text-gray-900">
+            Cart ({items.reduce((sum, i) => sum + i.quantity, 0)})
+          </span>
           <button
             onClick={onClose}
             aria-label="Close cart"
-            className="p-1.5 text-gray-400 transition-colors hover:text-gray-900"
+            className="text-gray-800 transition-colors hover:text-black"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" strokeWidth={1.5} />
           </button>
         </div>
 
-        {/* Select All */}
-        {items.length > 0 && (
-          <div className="flex items-center justify-between border-b border-gray-100 px-6 py-3">
-            <button
-              onClick={handleSelectAll}
-              className="flex items-center gap-2 text-sm font-medium text-gray-600 transition-colors hover:text-gray-900"
-            >
-              <span
-                className={cn(
-                  "flex h-4 w-4 items-center justify-center border transition-colors",
-                  allSelected
-                    ? "border-primarymain bg-primarymain text-white"
-                    : "border-gray-300"
-                )}
-              >
-                {allSelected && <Check className="h-2.5 w-2.5" />}
-              </span>
-              Select all ({items.length})
-            </button>
-            <button
-              onClick={clearCart}
-              className="text-xs font-medium text-gray-400 transition-colors hover:text-red-500"
-            >
-              Clear cart
-            </button>
-          </div>
-        )}
-
         {/* Items */}
-        <div className="flex flex-1 flex-col overflow-y-auto px-6">
+        <div className="flex flex-1 flex-col overflow-y-auto px-6 md:px-7">
           {items.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
               <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-50 text-gray-300">
@@ -300,13 +254,13 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
               <Link
                 href="/products"
                 onClick={onClose}
-                className="mt-6 inline-flex items-center justify-center bg-primarymain px-8 py-3 text-sm font-bold text-white transition-colors hover:bg-primarymain/90"
+                className="mt-6 inline-flex items-center justify-center rounded-lg bg-black px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-gray-900"
               >
                 SHOP NOW
               </Link>
             </div>
           ) : (
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-black/5">
               {effectiveItems.map((item) => (
                 <CartItemRow
                   key={item.variantId}
@@ -322,43 +276,24 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="space-y-3 border-t border-gray-100 px-6 py-5">
+          <div className="space-y-3 px-6 py-5 md:px-7">
             {totalSavings > 0 && (
               <div className="flex justify-between text-sm">
                 <span className="font-medium text-emerald-600">Bulk savings</span>
                 <span className="font-semibold text-emerald-600">− {fmt(totalSavings)}</span>
               </div>
             )}
-            <div className="flex justify-between text-sm">
-              <span className="font-medium text-gray-500">Total</span>
-              <span className="font-bold text-gray-900">{fmt(total)}</span>
+            <div className="flex justify-between text-base">
+              <span className="font-medium text-gray-900">Subtotal</span>
+              <span className="font-semibold text-gray-900">{fmt(total)}</span>
             </div>
-            <div className="flex justify-between text-[11px] text-gray-400">
-              <span>Shipping</span>
-              <span>Calculated at checkout</span>
-            </div>
-            {selectedVariantIds.length > 0 ? (
-              <Link
-                href="/checkout"
-                onClick={onClose}
-                className="flex w-full items-center justify-center bg-primarymain py-3.5 text-sm font-bold text-white transition-colors hover:bg-primarymain/90"
-              >
-                CHECKOUT ({totalQty})
-              </Link>
-            ) : (
-              <button
-                disabled
-                className="flex w-full cursor-not-allowed items-center justify-center bg-gray-200 py-3.5 text-sm font-bold text-gray-400"
-              >
-                SELECT ITEMS TO CHECKOUT
-              </button>
-            )}
-            <button
+            <Link
+              href="/checkout"
               onClick={onClose}
-              className="w-full text-center text-xs font-medium text-gray-400 underline-offset-2 transition-colors hover:text-gray-900 hover:underline"
+              className="flex w-full items-center justify-center rounded-lg bg-black py-3.5 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-gray-900"
             >
-              Continue shopping
-            </button>
+              Checkout
+            </Link>
           </div>
         )}
       </div>

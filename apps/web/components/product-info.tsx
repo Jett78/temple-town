@@ -4,7 +4,7 @@ import * as React from "react";
 import type { Product, ProductVariant } from "@/types/product";
 import type { ActiveFlashSaleProduct } from "@/types/flash-sale";
 import { Plus, Minus } from "lucide-react";
-import { dispatchOpenCart } from "@/components/cart/cart-icon";
+import { flyToCart } from "@/components/cart/cart-icon";
 import { useCartStore } from "@/stores/cart-store";
 import { showSuccess, showError } from "@/lib/toast-helper";
 import CountdownTimer from "@/components/countdown-timer";
@@ -137,7 +137,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
     setQuantity((q) => Math.min(Math.max(1, q), remainingStock || 1));
   }, [remainingStock]);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (e?: React.MouseEvent<HTMLElement>) => {
     if (!canAdd) return;
     if (!currentVariantId) {
       showError("This product is not available for purchase");
@@ -163,7 +163,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       attributes: selectedVariant?.attributes?.map((a) => ({ attributeName: a.attributeName, attributeValue: a.attributeValue })),
     }, addQuantity);
 
-    dispatchOpenCart();
+    flyToCart(e?.currentTarget ?? null);
     showSuccess("Added to cart");
     onAddToCart?.();
   };
