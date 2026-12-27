@@ -4,6 +4,7 @@ import { DB_CONNECTION } from '../../db/db.module';
 import * as schema from '../../db/schema';
 import { and, desc, eq, ilike, or, sql } from 'drizzle-orm';
 import { CreateStockNotificationDto } from './dto/create-stock-notification.dto';
+import { sendNewsletterEmail } from '../newsletter/newsletter-mailer';
 
 @Injectable()
 export class StockNotificationService {
@@ -80,6 +81,50 @@ export class StockNotificationService {
       .leftJoin(schema.products, eq(schema.stockNotifications.productId, schema.products.id))
       .where(where);
     return { items, total: count };
+  }
+
+  /** Stock returned: email pending requesters for the restocked
+   *  variants (or whole product when variantIds empty), mark notified.
+   *  Phone-only requests stay pending for manual WhatsApp contact. */
+  async notifyRestocked(productId: string, variantIds: string[] = []) {
+    const pending = await this.db
+      .select()
+      .from(schema.stockNotifications)
+      .where(
+        and(
+          eq(schema.stockNotifications.productId, productId),
+          eq(schema.stockNotifications.status, 'pending'),
+        ),
+      );
+    const targets = pending.filter(
+      (r) => r.email && (variantIds.length === 0 || !r.variantId || variantIds.includes(r.variantId)),
+    );
+    if (targets.length === 0) return { sent: 0 };
+    const [product] = await this.db.select().from(schema.products).where(eq(schema.products.id, productId));
+    const name = product?.name || 'Your item';
+    const url = `${process.env.FRONTEND_URL || ''}/products/${product?.slug || ''}`;
+    let sent = 0;
+    for (const r of targets) {
+      try {
+        await sendNewsletterEmail(
+          r.email!,
+          `${name} is back in stock`,
+          `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #18181b;">
+            <h1 style="font-size:20px;">${name} is back in stock</h1>
+            <p style="line-height:1.6;">Good news — ${name}${r.sizeLabel ? ` (size ${r.sizeLabel})` : ''} is available again.</p>
+            ${url.startsWith('http') ? `<p><a href="${url}" style="display:inline-block;background:#000;color:#fff;padding:12px 24px;text-decoration:none;">Shop now</a></p>` : ''}
+          </div>`,
+        );
+        await this.db
+          .update(schema.stockNotifications)
+          .set({ status: 'notified', updatedAt: new Date() })
+          .where(eq(schema.stockNotifications.id, r.id));
+        sent++;
+      } catch {
+        // Leave pending so owner can contact manually / retry on next restock
+      }
+    }
+    return { sent };
   }
 
   async markNotified(id: string) {

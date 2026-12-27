@@ -11,6 +11,7 @@ import { CreateReviewReplyDto } from './dto/create-review-reply.dto';
 import { GetProductsQueryDto } from './dto/get-products-query.dto';
 import { GetReviewsQueryDto } from './dto/get-reviews-query.dto';
 import { AdjustStockDto } from './dto/adjust-stock.dto';
+import { StockNotificationService } from '../stock-notification/stock-notification.service';
 
 @Injectable()
 export class ProductService {
@@ -95,7 +96,14 @@ export class ProductService {
     private readonly productRepository: ProductRepository,
     private readonly variantRepository: VariantRepository,
     private readonly reviewRepository: ReviewRepository,
+    private readonly stockNotifications: StockNotificationService,
   ) {}
+
+  private notifyRestock(productId: string, variantIds: string[] = []) {
+    this.stockNotifications
+      .notifyRestocked(productId, variantIds)
+      .catch((e) => this.logger.error(`Restock notify failed: ${e.message}`));
+  }
 
   async createProduct(dto: CreateProductDto) {
     try {
@@ -371,6 +379,7 @@ export class ProductService {
           if (key && !existingByCombo.has(key)) existingByCombo.set(key, ev);
         }
         const matchedIds = new Set<string>();
+        const restockedVariantIds: string[] = [];
         const syncedVariants: any[] = [];
 
         for (let i = 0; i < dto.variants!.length; i++) {
@@ -399,6 +408,9 @@ export class ProductService {
               isActive: v.isActive ?? true,
               sortOrder: v.sortOrder ?? i,
             });
+            if ((match.stockQuantity ?? 0) <= 0 && (v.stockQuantity ?? 0) > 0) {
+              restockedVariantIds.push(match.id);
+            }
             syncedVariants.push(await this.variantRepository.findVariantById(match.id));
             continue;
           }
@@ -446,6 +458,7 @@ export class ProductService {
           throw new NotFoundException(`Product with id "${id}" not found after update`);
         }
         result.variants = syncedVariants;
+        if (restockedVariantIds.length > 0) this.notifyRestock(id, restockedVariantIds);
         return this.cleanProduct(result);
       }
 
@@ -474,6 +487,9 @@ export class ProductService {
         });
       }
 
+      if ((existing.stockQuantity ?? 0) <= 0 && (dto.stockQuantity ?? 0) > 0) {
+        this.notifyRestock(id);
+      }
       return this.cleanProduct(updated);
     } catch (error) {
       this.logger.error(`Failed to update product: ${error.message}`, error.stack);
@@ -620,6 +636,9 @@ export class ProductService {
       if (!updatedVariant) {
         throw new NotFoundException(`Failed to retrieve updated variant`);
       }
+      if ((existing.stockQuantity ?? 0) <= 0 && (dto.stockQuantity ?? 0) > 0) {
+        this.notifyRestock(updatedVariant.productId, [variantId]);
+      }
       return updatedVariant;
     } catch (error) {
       this.logger.error(`Failed to update variant: ${error.message}`, error.stack);
@@ -653,7 +672,11 @@ export class ProductService {
         throw new BadRequestException(`Insufficient stock. Available: ${variant.stockQuantity}, Requested: ${Math.abs(dto.quantity)}`);
       }
 
-      return await this.variantRepository.adjustStock(variantId, dto.quantity, dto.reference, dto.notes, userId);
+      const adjusted = await this.variantRepository.adjustStock(variantId, dto.quantity, dto.reference, dto.notes, userId);
+      if ((variant.stockQuantity ?? 0) <= 0 && dto.quantity > 0) {
+        this.notifyRestock(variant.productId, [variantId]);
+      }
+      return adjusted;
     } catch (error) {
       this.logger.error(`Failed to adjust stock: ${error.message}`, error.stack);
       throw error;

@@ -7,5 +7,6 @@ import { DbModule } from '../../db/db.module';
   imports: [DbModule],
   controllers: [StockNotificationController],
   providers: [StockNotificationService],
+  exports: [StockNotificationService],
 })
 export class StockNotificationModule {}
