@@ -46,6 +46,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
   const [notifyOpen, setNotifyOpen] = React.useState(false);
   const [notifyEmail, setNotifyEmail] = React.useState("");
   const [notifyPhone, setNotifyPhone] = React.useState("");
+  const [notifySubmitting, setNotifySubmitting] = React.useState(false);
   const hasVariants = product.variants && product.variants.length > 0;
   const [quantity, setQuantity] = React.useState(1);
   const [sizeFinderOpen, setSizeFinderOpen] = React.useState(false);
@@ -565,16 +566,26 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                 const phone = notifyPhone.trim();
                 if (!email && !phone) { showError("Enter your email or phone number"); return; }
                 if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError("Enter a valid email"); return; }
+                setNotifySubmitting(true);
                 try {
                   const res = await fetch(API_ROUTES.STOCK_NOTIFICATIONS, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId: product.id, variantId: currentVariantId, sizeLabel: sizeGroupKey ? selectedAttrs[sizeGroupKey] : undefined, email: email || undefined, phone: phone || undefined }) });
                   if (!res.ok) throw new Error("save failed");
                   showSuccess("We will notify you when it is back");
                   setNotifyOpen(false);
                 } catch { showError("Could not save. Try again."); }
+                finally { setNotifySubmitting(false); }
               }}
-              className="mt-6 h-11 w-full bg-black text-[13px] font-bold uppercase tracking-[0.2em] text-white hover:bg-gray-900"
+              disabled={notifySubmitting}
+              className="mt-6 flex h-11 w-full items-center justify-center gap-2 bg-black text-[13px] font-bold uppercase tracking-[0.2em] text-white hover:bg-gray-900 disabled:opacity-70"
             >
-              Confirm
+              {notifySubmitting ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                  Submitting…
+                </>
+              ) : (
+                "Confirm"
+              )}
             </button>
           </div>
         </div>
