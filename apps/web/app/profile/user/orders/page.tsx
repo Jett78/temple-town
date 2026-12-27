@@ -61,7 +61,7 @@ export default function ProfileOrdersPage() {
       key: "orderId",
       label: "Order",
       render: (row) => (
-        <span className="font-bold text-slate-900">#{row.orderId.slice(-8)}</span>
+        <span className="font-bold text-slate-900">#{row.orderId}</span>
       ),
     },
     {

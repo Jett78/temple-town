@@ -134,7 +134,7 @@ export default function AdminOrdersPage() {
   const sendOrdersToCourier = async (orderIds: string[], orders: Order[]) => {
     const items: OrderSendItem[] = orderIds.map((id) => {
       const order = orders.find((o) => o.id === id);
-      return { id, orderId: order?.orderId?.slice(-8) ?? id.slice(0, 8), status: "pending" as const };
+      return { id, orderId: order?.orderId ?? id, status: "pending" as const };
     });
     setSendItems(items);
     setSendModalOpen(true);
@@ -233,7 +233,7 @@ export default function AdminOrdersPage() {
       key: "orderId",
       label: "Order ID",
       render: (order) => (
-        <span className="text-sm font-medium text-gray-900">#{order.orderId.slice(-8)}</span>
+        <span className="text-sm font-medium text-gray-900">#{order.orderId}</span>
       ),
     },
     {

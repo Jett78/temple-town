@@ -143,7 +143,7 @@ export default function ProfileOrderDetailPage() {
               <h1 className="mt-1.5 flex flex-wrap items-center gap-2 text-2xl font-black tracking-tight text-slate-900">
                 Order
                 <span className="rounded-lg bg-slate-900 px-2.5 py-1 font-mono text-sm font-bold text-white">
-                  #{order.orderId.slice(-8)}
+                  #{order.orderId}
                 </span>
                 <button
                   type="button"

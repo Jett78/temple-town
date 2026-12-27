@@ -96,7 +96,7 @@ export default async function OrderDetailPage({
             </Link>
             <div className="min-w-0">
               <h1 className="truncate text-xl font-semibold tracking-tight text-zinc-900">
-                Order #{order.orderId.slice(-8)}
+                Order #{order.orderId}
               </h1>
               <p className="text-sm text-zinc-500">
                 Placed on {formatDate(order.createdAt)} · {items.length} item

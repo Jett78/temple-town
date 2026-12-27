@@ -73,7 +73,7 @@ export function ProfileOrders() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-semibold text-slate-900">
-                        Order #{order.orderId.slice(-8)}
+                        Order #{order.orderId}
                       </p>
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${status.color}`}

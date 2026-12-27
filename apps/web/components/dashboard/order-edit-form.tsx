@@ -282,7 +282,7 @@ export default function OrderEditForm({ order }: { order: EditOrder }) {
           </Link>
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
-              Edit order #{order.orderId.slice(-8)}
+              Edit order #{order.orderId}
             </h1>
             <p className="text-sm text-zinc-500">
               Stock adjusts automatically when quantities change

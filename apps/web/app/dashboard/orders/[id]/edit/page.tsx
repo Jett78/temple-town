@@ -27,7 +27,7 @@ export default async function EditOrderPage({
     return (
       <div className="mx-auto max-w-6xl space-y-6 pb-10">
         <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
-          Edit order #{order.orderId.slice(-8)}
+          Edit order #{order.orderId}
         </h1>
         <div className="rounded-2xl border border-zinc-200 bg-white p-6">
           <p className="text-sm text-zinc-600">
