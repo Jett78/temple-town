@@ -34,7 +34,7 @@ function Banner({ collection }: { collection: CollectionTile }) {
       {/* Left text: eyebrow + collection name */}
       <div className="absolute left-[4%] top-1/2 -translate-y-1/2 text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">
         <p className="text-[11px] font-medium uppercase tracking-[0.35em]">Collection</p>
-        <h2 className="mt-2 font-display text-5xl font-bold uppercase leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
+        <h2 className="mt-2 font-display text-4xl font-medium uppercase leading-[0.95] tracking-[0.08em] sm:text-5xl lg:text-6xl">
           {collection.name}
         </h2>
       </div>
