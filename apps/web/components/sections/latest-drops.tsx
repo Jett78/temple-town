@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getNewArrivals } from "@/actions/homepage-actions";
-import LatestDropsCard from "@/components/sections/latest-drops-card";
+import ProductCard from "@/components/product-card";
 
 /**
  * Latest Drops (Draft 1 p.10): newest products, 4 in a row on white,
@@ -23,9 +23,9 @@ export default async function LatestDrops() {
           View All
         </Link>
       </div>
-      <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
+      <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {products.map((product) => (
-          <LatestDropsCard key={product.id} product={product} />
+          <ProductCard key={product.id} product={product} />
         ))}
       </div>
     </section>
