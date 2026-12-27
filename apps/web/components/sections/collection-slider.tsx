@@ -62,7 +62,7 @@ export default function CollectionSlider({
   collections: CollectionTile[];
 }) {
   if (collections.length === 1) {
-    return <Banner collection={collections[0]} />;
+    return <Banner collection={collections[0]!} />;
   }
 
   const settings = {
