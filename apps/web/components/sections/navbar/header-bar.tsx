@@ -124,7 +124,7 @@ export function HeaderBar({
                 alt={company.companyName || "Logo"}
                 width={140}
                 height={44}
-                className="h-10 w-auto object-contain"
+                className={cn("h-10 w-auto object-contain transition-[filter] duration-300", overHero && "invert")} 
               />
             ) : (
               <span
