@@ -157,7 +157,17 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
 
           <p className="text-base text-gray-900">Products</p>
 
-          {products.length > 0 ? (
+          {isSearching && query.trim() ? (
+            <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4" aria-label="Searching products">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="animate-pulse">
+                  <span className="block aspect-square bg-black/10" />
+                  <span className="mt-3 block h-4 w-3/4 bg-black/10" />
+                  <span className="mt-2 block h-4 w-1/3 bg-black/10" />
+                </div>
+              ))}
+            </div>
+          ) : products.length > 0 ? (
             <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4">
               {products.slice(0, 8).map((product) => {
                 const productImage =
