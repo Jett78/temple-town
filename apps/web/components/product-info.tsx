@@ -495,7 +495,48 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
             <div className="flex items-center justify-end">
               <button onClick={() => setChartPopupOpen(false)} aria-label="Close size chart" className="text-gray-800 hover:text-black"><X className="h-5 w-5" strokeWidth={1.5} /></button>
             </div>
-            <img src={sizeGuideImageUrl || "/images/size-chart-guide.png"} alt="Size chart" className="mt-2 w-full" />
+            {(() => {
+              const rows = (sizeGuide ?? []).filter((r) => r && r.size);
+              const chart = rows.length > 0 ? rows : [
+                { size: "XS", chestMin: 32, chestMax: 35 }, { size: "S", chestMin: 35, chestMax: 38 },
+                { size: "M", chestMin: 38, chestMax: 40 }, { size: "L", chestMin: 40, chestMax: 42 },
+                { size: "XL", chestMin: 42, chestMax: 44 }, { size: "2XL", chestMin: 44, chestMax: 46 },
+              ];
+              const range = (min?: number, max?: number) =>
+                min !== undefined && max !== undefined ? `${min}–${max}` : min !== undefined ? `${min}+` : max !== undefined ? `up to ${max}` : "—";
+              const lines: { label: string; get: (r: any) => string }[] = [
+                { label: "Chest (in)", get: (r) => range(r.chestMin, r.chestMax) },
+                ...(chart.some((r: any) => r.heightMin !== undefined || r.heightMax !== undefined)
+                  ? [{ label: "Height (cm)", get: (r: any) => range(r.heightMin, r.heightMax) }] : []),
+                ...(chart.some((r: any) => r.weightMin !== undefined || r.weightMax !== undefined)
+                  ? [{ label: "Weight (kg)", get: (r: any) => range(r.weightMin, r.weightMax) }] : []),
+              ];
+              return (
+                <div className="mt-2 overflow-x-auto">
+                  <table className="w-full text-sm text-gray-900">
+                    <thead>
+                      <tr className="border-b border-gray-300">
+                        <th className="py-3 pr-4 text-left text-xs font-bold uppercase tracking-wider">Size</th>
+                        {chart.map((r) => (
+                          <th key={r.size} className="px-3 py-3 text-center text-xs font-bold uppercase tracking-wider">{r.size}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {lines.map((line) => (
+                        <tr key={line.label} className="border-b border-gray-200">
+                          <td className="py-3 pr-4 font-semibold">{line.label}</td>
+                          {chart.map((r) => (
+                            <td key={r.size} className="px-3 py-3 text-center">{line.get(r)}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="mt-4 text-center text-[11px] text-gray-400">All measurements in inches unless noted. Garment laid flat.</p>
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}
