@@ -3,7 +3,7 @@
 import * as React from "react";
 import type { Product, ProductVariant } from "@/types/product";
 import type { ActiveFlashSaleProduct } from "@/types/flash-sale";
-import { Plus, Minus, X } from "lucide-react";
+import { Plus, Minus, X, Ruler } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { API_ROUTES } from "@/config/api-routes";
 import { flyToCart } from "@/components/cart/cart-icon";
@@ -197,8 +197,8 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       )}
 
       {/* Price */}
-      <div className="mt-6 flex items-baseline gap-3">
-        <span className="text-base text-gray-900">{formatDetailPrice(displayPrice)}</span>
+      <div className={pageLayout ? "flex items-baseline gap-3" : "mt-6 flex items-baseline gap-3"}>
+        <span className={pageLayout ? "text-sm text-gray-900" : "text-base text-gray-900"}>{formatDetailPrice(displayPrice)}</span>
         {displayOriginalPrice != null && displayOriginalPrice > displayPrice && (
           <span className="text-sm text-gray-400 line-through">
             {formatDetailPrice(displayOriginalPrice)}
@@ -239,7 +239,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
 
       {/* Variant selectors */}
       {hasVariants && Object.keys(attributeGroups).length > 0 && (
-        <div className="mt-9 space-y-7">
+        <div className={pageLayout ? "mt-10 space-y-6" : "mt-9 space-y-7"}>
           {Object.entries(attributeGroups).map(([attrName, group]) => {
             const selectedValue = selectedAttrs[attrName];
             return (
@@ -270,9 +270,11 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                 </div>
                 <div
                   className={
-                    attrName === sizeGroupKey
-                      ? "mt-3.5 grid max-w-[240px] grid-cols-2 gap-2"
-                      : "mt-3.5 flex flex-wrap gap-2"
+                    pageLayout
+                      ? "mt-3 flex gap-2"
+                      : attrName === sizeGroupKey
+                        ? "mt-3.5 grid max-w-[240px] grid-cols-2 gap-2"
+                        : "mt-3.5 flex flex-wrap gap-2"
                   }
                 >
                   {Array.from(group.values).map((value) => {
@@ -288,14 +290,22 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                         onClick={() => handleSelectValue(attrName, value)}
                         disabled={!isAvailable}
                         className={cn(
-                          attrName === sizeGroupKey
-                            ? "h-11 w-full border px-3 text-sm uppercase tracking-wide transition-colors"
-                            : "h-11 min-w-[52px] border px-3 text-sm uppercase tracking-wide transition-colors",
-                          isSelected
-                            ? "border-black bg-black text-white"
-                            : isAvailable
-                              ? "border-black bg-white text-gray-900 hover:bg-black hover:text-white"
-                              : "cursor-not-allowed border-gray-200 bg-white text-gray-300"
+                          pageLayout
+                            ? "h-10 flex-1 rounded-md px-2 text-[13px] uppercase tracking-wide transition-colors"
+                            : attrName === sizeGroupKey
+                              ? "h-11 w-full border px-3 text-sm uppercase tracking-wide transition-colors"
+                              : "h-11 min-w-[52px] border px-3 text-sm uppercase tracking-wide transition-colors",
+                          pageLayout
+                            ? isSelected
+                              ? "border border-black bg-white text-gray-900"
+                              : isAvailable
+                                ? "border border-transparent bg-gray-100 text-gray-900 hover:border-black"
+                                : "cursor-not-allowed border border-transparent bg-gray-100 text-gray-300 line-through"
+                            : isSelected
+                              ? "border-black bg-black text-white"
+                              : isAvailable
+                                ? "border-black bg-white text-gray-900 hover:bg-black hover:text-white"
+                                : "cursor-not-allowed border-gray-200 bg-white text-gray-300"
                         )}
                       >
                         {value}
@@ -313,14 +323,15 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
         <button
           type="button"
           onClick={() => setSizeFinderOpen(true)}
-          className="mt-4 text-xs text-gray-500 underline underline-offset-4 transition-colors hover:text-gray-900"
+          className="mt-3 flex h-10 w-full items-center justify-center gap-2 bg-gray-100 text-[13px] text-gray-900 transition-colors hover:bg-gray-200"
         >
           Find your perfect size
+          <Ruler size={14} strokeWidth={1.5} />
         </button>
       )}
 
       {/* Quantity */}
-      {canAdd && (
+      {canAdd && !pageLayout && (
         <div className="mt-9 flex items-center gap-4">
           <div className="flex items-center border border-black">
             <button
@@ -354,7 +365,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
         onClick={handleAddToCart}
         disabled={!canAdd}
         className={cn(
-          "mt-9 h-[52px] w-full text-[13px] font-medium uppercase tracking-[0.2em] transition-colors",
+          pageLayout ? "mt-6 h-11 w-full text-[13px] font-semibold uppercase tracking-[0.2em] transition-colors" : "mt-9 h-[52px] w-full text-[13px] font-medium uppercase tracking-[0.2em] transition-colors",
           canAdd
             ? "bg-black text-white hover:bg-gray-900"
             : "cursor-not-allowed bg-gray-100 text-gray-400"
@@ -365,7 +376,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       {pageLayout && canAdd && (
         <button
           onClick={(e) => { handleAddToCart(e); router.push("/checkout"); }}
-          className="mt-3 h-[52px] w-full border border-black text-[13px] font-medium uppercase tracking-[0.2em] text-black transition-colors hover:bg-black hover:text-white"
+          className="mt-3 h-11 w-full border border-black text-[13px] font-semibold uppercase tracking-[0.2em] text-black transition-colors hover:bg-black hover:text-white"
         >
           Buy It Now
         </button>
@@ -373,7 +384,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       {pageLayout && !isInStock && (
         <button
           onClick={() => setNotifyOpen(true)}
-          className="mt-3 h-[52px] w-full border border-black text-[13px] font-medium uppercase tracking-[0.2em] text-black transition-colors hover:bg-black hover:text-white"
+          className="mt-3 h-11 w-full border border-black text-[13px] font-semibold uppercase tracking-[0.2em] text-black transition-colors hover:bg-black hover:text-white"
         >
           Notify Me
         </button>

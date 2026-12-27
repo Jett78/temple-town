@@ -76,18 +76,18 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale, s
 
         {/* Draft 1: name + description left, gallery centre, buy panel right */}
         <div className="grid max-w-350 mx-auto gap-8 lg:grid-cols-[1fr_1.4fr_1fr] lg:gap-12">
-          <div className="order-2 min-w-0 lg:order-1 lg:sticky lg:top-24 lg:self-start">
-            <h1 className="text-xl font-medium uppercase leading-snug tracking-[0.12em] text-gray-900 md:text-[22px]">
+          <div className="order-2 min-w-0 lg:order-1 lg:mt-[42vh]">
+            <h1 className="text-xl font-medium uppercase leading-snug tracking-wide text-gray-900">
               {product.name}
             </h1>
             {product.description && (
-              <div className="mt-8 border-y border-gray-200">
+              <div className="mt-5 border-y border-gray-200">
                 <button
                   onClick={() => setDescOpen((o) => !o)}
                   aria-expanded={descOpen}
-                  className="flex w-full items-center justify-between py-6 text-left"
+                  className="flex w-full items-center justify-between py-3 text-left"
                 >
-                  <span className="text-xs font-medium uppercase tracking-[0.2em] text-gray-900">
+                  <span className="text-[13px] text-gray-900">
                     Description
                   </span>
                   <Plus
@@ -113,7 +113,7 @@ export default function ProductDetailClient({ product, relatedSlot, flashSale, s
             />
           </div>
 
-          <div className="order-3 min-w-0 lg:sticky lg:top-24 lg:self-start">
+          <div className="order-3 min-w-0 lg:mt-[24vh]">
             <ProductInfo
               sizeGuide={sizeGuide ?? null}
               sizeGuideImageUrl={sizeGuideImageUrl ?? null}
