@@ -45,7 +45,10 @@ export class CompanyProfileService {
       const [chestMin, chestMax] = range(r.chestMin, r.chestMax);
       const [heightMin, heightMax] = range(r.heightMin, r.heightMax);
       const [weightMin, weightMax] = range(r.weightMin, r.weightMax);
-      if ([chestMin, chestMax, heightMin, heightMax, weightMin, weightMax].every((v) => v === undefined)) continue;
+      const shoulder = num(r.shoulder);
+      const length = num(r.length);
+      const sleeve = num(r.sleeve);
+      if ([chestMin, chestMax, heightMin, heightMax, weightMin, weightMax, shoulder, length, sleeve].every((v) => v === undefined)) continue;
       const row: Record<string, any> = { size };
       if (chestMin !== undefined) row.chestMin = chestMin;
       if (chestMax !== undefined) row.chestMax = chestMax;
@@ -53,6 +56,9 @@ export class CompanyProfileService {
       if (heightMax !== undefined) row.heightMax = heightMax;
       if (weightMin !== undefined) row.weightMin = weightMin;
       if (weightMax !== undefined) row.weightMax = weightMax;
+      if (shoulder !== undefined) row.shoulder = shoulder;
+      if (length !== undefined) row.length = length;
+      if (sleeve !== undefined) row.sleeve = sleeve;
       rows.push(row);
     }
     return rows.length > 0 ? rows : null;

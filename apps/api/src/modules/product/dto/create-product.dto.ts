@@ -56,6 +56,24 @@ export class SizeGuideRowDto {
   @IsNumber()
   @Min(0)
   weightMax?: number;
+
+  @ApiPropertyOptional({ example: 18, description: 'Shoulder measurement, inches' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  shoulder?: number;
+
+  @ApiPropertyOptional({ example: 26, description: 'Length measurement, inches' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  length?: number;
+
+  @ApiPropertyOptional({ example: 24, description: 'Sleeve measurement, inches' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  sleeve?: number;
 }
 
 export class CreateProductSeoMetaDto {
