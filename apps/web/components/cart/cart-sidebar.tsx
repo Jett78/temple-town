@@ -224,8 +224,8 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
       {/* Sidebar */}
       <div
         className={cn(
-          "fixed left-1/2 top-[6%] z-[70] flex max-h-[86vh] w-[min(94vw,880px)] -translate-x-1/2 flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-2xl backdrop-blur-2xl transition-all duration-300",
-          open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-3 opacity-0"
+          "fixed left-1/2 top-1/2 z-[70] flex max-h-[86vh] w-[min(94vw,880px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-2xl backdrop-blur-2xl transition-all duration-300",
+          open ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
         )}
       >
         {/* Header */}
@@ -245,7 +245,7 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
         {/* Items */}
         <div className="flex flex-1 flex-col overflow-y-auto px-6 md:px-7">
           {items.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center text-center">
+            <div className="flex flex-1 flex-col items-center justify-center pb-12 pt-4 text-center">
               <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-50 text-gray-300">
                 <ShoppingBag className="h-7 w-7" />
               </span>
