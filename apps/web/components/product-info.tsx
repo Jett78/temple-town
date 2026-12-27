@@ -45,6 +45,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
   const [chartPopupOpen, setChartPopupOpen] = React.useState(false);
   const [notifyOpen, setNotifyOpen] = React.useState(false);
   const [notifyEmail, setNotifyEmail] = React.useState("");
+  const [notifyPhone, setNotifyPhone] = React.useState("");
   const hasVariants = product.variants && product.variants.length > 0;
   const [quantity, setQuantity] = React.useState(1);
   const [sizeFinderOpen, setSizeFinderOpen] = React.useState(false);
@@ -491,11 +492,10 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
       {chartPopupOpen && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/30 p-4 backdrop-blur-md" onClick={() => setChartPopupOpen(false)}>
           <div className="max-h-[92vh] w-[min(94vw,880px)] overflow-y-auto rounded-3xl border border-white/60 bg-white/75 shadow-2xl backdrop-blur-2xl p-6 md:p-8" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <span className="text-base font-semibold uppercase tracking-[0.12em] text-gray-900">Size Chart</span>
+            <div className="flex items-center justify-end">
               <button onClick={() => setChartPopupOpen(false)} aria-label="Close size chart" className="text-gray-800 hover:text-black"><X className="h-5 w-5" strokeWidth={1.5} /></button>
             </div>
-            <img src={sizeGuideImageUrl || "/images/size-chart-guide.png"} alt="Size chart" className="mt-6 w-full" />
+            <img src={sizeGuideImageUrl || "/images/size-chart-guide.png"} alt="Size chart" className="mt-2 w-full" />
           </div>
         </div>
       )}
@@ -504,23 +504,30 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/30 p-4 backdrop-blur-md" onClick={() => setNotifyOpen(false)}>
           <div className="w-[min(94vw,480px)] rounded-3xl border border-white/60 bg-white/75 shadow-2xl backdrop-blur-2xl p-6 md:p-8" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <span className="text-base font-semibold uppercase tracking-[0.12em] text-gray-900">Notify Me</span>
+              <span className="text-[13px] font-bold uppercase tracking-[0.2em] text-gray-900">Notify me when available</span>
               <button onClick={() => setNotifyOpen(false)} aria-label="Close notify me" className="text-gray-800 hover:text-black"><X className="h-5 w-5" strokeWidth={1.5} /></button>
             </div>
-            <p className="mt-4 text-sm font-light text-gray-700">This item is sold out. Leave your email and we will let you know when it is back.</p>
-            <input type="email" value={notifyEmail} onChange={(e) => setNotifyEmail(e.target.value)} placeholder="Email" className="mt-5 h-12 w-full border border-black bg-white/60 px-4 text-sm text-gray-900 outline-none" />
+            <p className="mt-2 text-[13px] text-gray-700">Enter your email or your phone / WhatsApp number. Either one is enough.</p>
+            <label className="mt-6 block text-[11px] font-bold uppercase tracking-[0.15em] text-gray-900">Email</label>
+            <input type="email" value={notifyEmail} onChange={(e) => setNotifyEmail(e.target.value)} placeholder="name@email.com" className="mt-2 h-11 w-full rounded-lg border border-gray-300 bg-white/70 px-3 text-sm text-gray-900 outline-none focus:border-black" />
+            <label className="mt-5 block text-[11px] font-bold uppercase tracking-[0.15em] text-gray-900">Phone / WhatsApp</label>
+            <input type="tel" value={notifyPhone} onChange={(e) => setNotifyPhone(e.target.value)} placeholder="98XXXXXXXX" className="mt-2 h-11 w-full rounded-lg border border-gray-300 bg-white/70 px-3 text-sm text-gray-900 outline-none focus:border-black" />
             <button
               onClick={async () => {
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notifyEmail.trim())) { showError("Enter a valid email"); return; }
+                const email = notifyEmail.trim();
+                const phone = notifyPhone.trim();
+                if (!email && !phone) { showError("Enter your email or phone number"); return; }
+                if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError("Enter a valid email"); return; }
                 try {
-                  await fetch(API_ROUTES.NEWSLETTER_SUBSCRIBE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: notifyEmail.trim() }) });
+                  if (email) await fetch(API_ROUTES.NEWSLETTER_SUBSCRIBE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+                  if (phone) { try { localStorage.setItem("tt-notify-phone", phone); } catch {} }
                   showSuccess("We will notify you when it is back");
                   setNotifyOpen(false);
                 } catch { showError("Could not save. Try again."); }
               }}
-              className="mt-4 h-[52px] w-full bg-black text-[13px] font-medium uppercase tracking-[0.2em] text-white hover:bg-gray-900"
+              className="mt-6 h-11 w-full bg-black text-[13px] font-bold uppercase tracking-[0.2em] text-white hover:bg-gray-900"
             >
-              Notify Me
+              Confirm
             </button>
           </div>
         </div>

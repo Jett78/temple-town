@@ -116,8 +116,8 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
   };
 
   const inputCls =
-    "h-11 w-full border border-black bg-white/60 px-3 text-sm text-gray-900 outline-none transition-colors focus:border-black";
-  const labelCls = "text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-900";
+    "h-11 w-full rounded-lg border border-gray-300 bg-white/70 px-3 text-sm text-gray-900 outline-none transition-colors focus:border-black";
+  const labelCls = "text-[11px] font-bold uppercase tracking-[0.15em] text-gray-900";
   const toggleBtn = (active: boolean) =>
     cn(
       "px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide transition-colors",
@@ -138,12 +138,9 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
       >
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-base font-semibold uppercase tracking-[0.15em] text-gray-900">
-              Know your size
+            <h2 className="text-[13px] font-bold uppercase tracking-[0.2em] text-gray-900">
+              Find your perfect size
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-gray-500">
-              Tell us a little about you and we&apos;ll pick the size that fits best.
-            </p>
           </div>
           <button
             onClick={onClose}
@@ -157,7 +154,7 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
         <div className="mt-6 space-y-5">
           {/* Weight */}
           <div>
-            <label className={labelCls}>Weight</label>
+            <label className={labelCls}>Weight (kg)</label>
             <div className="mt-2 flex items-center gap-2">
               <input
                 type="number"
@@ -169,22 +166,14 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
                 placeholder="e.g. 70"
                 className={inputCls}
               />
-              <span className="w-8 text-sm text-gray-500">kg</span>
+              
             </div>
           </div>
 
           {/* Height */}
           <div>
             <div className="flex items-center justify-between">
-              <label className={labelCls}>Height</label>
-              <div className="flex border border-gray-300">
-                <button type="button" className={toggleBtn(heightMode === "cm")} onClick={() => switchHeightMode("cm")}>
-                  cm
-                </button>
-                <button type="button" className={toggleBtn(heightMode === "ft")} onClick={() => switchHeightMode("ft")}>
-                  ft / in
-                </button>
-              </div>
+              <label className={labelCls}>Height (cm)</label>
             </div>
             <div className="mt-2">
               {heightMode === "cm" ? (
@@ -199,7 +188,7 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
                     placeholder="e.g. 170"
                     className={inputCls}
                   />
-                  <span className="w-8 text-sm text-gray-500">cm</span>
+                  
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
@@ -233,15 +222,7 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
           {/* Chest */}
           <div>
             <div className="flex items-center justify-between">
-              <label className={labelCls}>Chest</label>
-              <div className="flex border border-gray-300">
-                <button type="button" className={toggleBtn(chestMode === "in")} onClick={() => switchChestMode("in")}>
-                  inches
-                </button>
-                <button type="button" className={toggleBtn(chestMode === "cm")} onClick={() => switchChestMode("cm")}>
-                  cm
-                </button>
-              </div>
+              <label className={labelCls}>Chest (inches)</label>
             </div>
             <div className="mt-2 flex items-center gap-2">
               <input
@@ -252,38 +233,30 @@ export function SizeFinderModal({ sizes, sizeGuide, onClose, onSelect }: SizeFin
                 placeholder={chestMode === "in" ? "e.g. 40" : "e.g. 102"}
                 className={inputCls}
               />
-              <span className="w-8 text-sm text-gray-500">{chestMode === "in" ? "in" : "cm"}</span>
+              
             </div>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-gray-400">
-              Measure around the fullest part of your chest, under your arms.
-            </p>
           </div>
         </div>
 
         {/* Recommendation */}
         {recommendation ? (
-          <div className="mt-7 border border-gray-900 px-5 py-5 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
-              Your recommended size
-            </p>
-            <p className="mt-2 text-4xl font-semibold uppercase tracking-wide text-gray-900">
-              {recommendation.size}
-            </p>
-            <ul className="mt-3 space-y-1">
-              {recommendation.notes.map((n) => (
-                <li key={n} className="text-xs leading-relaxed text-gray-500">
-                  {n}
-                </li>
-              ))}
-            </ul>
+          <div>
             <button
               onClick={handleSelect}
-              className="mt-5 h-12 w-full bg-black text-xs font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-gray-900"
+              className="mt-7 w-full rounded-xl border border-gray-800 px-5 py-4 text-center transition-colors hover:bg-white/50"
             >
-              Select size {recommendation.size}
+              <span className="block text-[13px] text-gray-700">Recommended size</span>
+              <span className="mt-1 block text-xl font-bold uppercase text-gray-900">{recommendation.size}</span>
             </button>
+            {recommendation.notes.length > 0 && (
+              <ul className="mt-3 space-y-1">
+                {recommendation.notes.map((n) => (
+                  <li key={n} className="text-xs leading-relaxed text-gray-500">{n}</li>
+                ))}
+              </ul>
+            )}
             <p className="mt-3 text-[11px] text-gray-400">
-              Recommended for a relaxed fit. Between sizes? We suggest sizing up.
+              Based on height, weight and chest. If between sizes, size up.
             </p>
           </div>
         ) : (
