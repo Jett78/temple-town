@@ -88,12 +88,12 @@ function CartItemRow({
         </p>
 
         <div className="mt-3.5 flex items-center gap-3">
-          <div className="inline-flex items-center border border-gray-300">
+          <div className="inline-flex items-center border border-black">
             <button
               onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
               disabled={item.quantity <= 1}
               aria-label="Decrease quantity"
-              className="flex h-9 w-9 items-center justify-center text-gray-500 transition-colors hover:bg-gray-50 disabled:opacity-30"
+              className="flex h-9 w-9 items-center justify-center text-black transition-colors hover:bg-black/5 disabled:opacity-30"
             >
               <Minus className="h-3 w-3" />
             </button>
@@ -104,7 +104,7 @@ function CartItemRow({
               onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
               disabled={item.quantity >= item.stockQuantity}
               aria-label="Increase quantity"
-              className="flex h-9 w-9 items-center justify-center text-gray-500 transition-colors hover:bg-gray-50 disabled:opacity-30"
+              className="flex h-9 w-9 items-center justify-center text-black transition-colors hover:bg-black/5 disabled:opacity-30"
             >
               <Plus className="h-3 w-3" />
             </button>
