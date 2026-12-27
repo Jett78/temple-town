@@ -21,6 +21,10 @@ export interface SizeGuideRow {
   heightMax?: number;
   weightMin?: number;
   weightMax?: number;
+  /** Garment measurements (inches) shown in the size chart table. */
+  shoulder?: number;
+  length?: number;
+  sleeve?: number;
 }
 
 export interface SizeMatch {

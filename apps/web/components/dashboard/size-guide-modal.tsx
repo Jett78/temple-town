@@ -17,6 +17,9 @@ interface GuideRowState {
   heightMax: string;
   weightMin: string;
   weightMax: string;
+  shoulder: string;
+  length: string;
+  sleeve: string;
 }
 
 const emptyRow = (size = ""): GuideRowState => ({
@@ -27,6 +30,9 @@ const emptyRow = (size = ""): GuideRowState => ({
   heightMax: "",
   weightMin: "",
   weightMax: "",
+  shoulder: "",
+  length: "",
+  sleeve: "",
 });
 
 const STANDARD_CHEST: Record<string, [string, string]> = {
@@ -48,6 +54,9 @@ const toState = (rows?: SizeGuideRow[] | null): GuideRowState[] =>
     heightMax: r.heightMax?.toString() ?? "",
     weightMin: r.weightMin?.toString() ?? "",
     weightMax: r.weightMax?.toString() ?? "",
+    shoulder: r.shoulder?.toString() ?? "",
+    length: r.length?.toString() ?? "",
+    sleeve: r.sleeve?.toString() ?? "",
   }));
 
 /**
@@ -110,11 +119,14 @@ export function SizeGuideButton() {
         heightMax: n(r.heightMax),
         weightMin: n(r.weightMin),
         weightMax: n(r.weightMax),
+        shoulder: n(r.shoulder),
+        length: n(r.length),
+        sleeve: n(r.sleeve),
       }))
       .filter(
         (r) =>
           r.size &&
-          [r.chestMin, r.chestMax, r.heightMin, r.heightMax, r.weightMin, r.weightMax].some(
+          [r.chestMin, r.chestMax, r.heightMin, r.heightMax, r.weightMin, r.weightMax, r.shoulder, r.length, r.sleeve].some(
             (v) => v !== undefined,
           ),
       );
@@ -163,7 +175,7 @@ export function SizeGuideButton() {
           onClick={() => setOpen(false)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl sm:p-8"
+            className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between">
@@ -190,11 +202,14 @@ export function SizeGuideButton() {
 
             <div className="mt-6">
               {rows.length > 0 && !loading && (
-                <div className="grid grid-cols-[64px_1fr_1fr_1fr_32px] items-center gap-3 px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="grid grid-cols-[56px_1.2fr_1.2fr_1.2fr_0.7fr_0.7fr_0.7fr_32px] items-center gap-3 px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   <span>Size</span>
                   <span className="text-center">Chest (in)</span>
                   <span className="text-center">Height (cm)</span>
                   <span className="text-center">Weight (kg)</span>
+                  <span className="text-center">Shoulder</span>
+                  <span className="text-center">Length</span>
+                  <span className="text-center">Sleeve</span>
                   <span />
                 </div>
               )}
@@ -215,7 +230,7 @@ export function SizeGuideButton() {
                   return (
                     <div
                       key={i}
-                      className="grid grid-cols-[64px_1fr_1fr_1fr_32px] items-center gap-3 rounded-xl border border-slate-200 px-3 py-2.5 transition-colors hover:border-slate-300"
+                      className="grid grid-cols-[56px_1.2fr_1.2fr_1.2fr_0.7fr_0.7fr_0.7fr_32px] items-center gap-3 rounded-xl border border-slate-200 px-3 py-2.5 transition-colors hover:border-slate-300"
                     >
                       <input
                         value={row.size}
@@ -238,6 +253,9 @@ export function SizeGuideButton() {
                         –
                         <input type="number" value={row.weightMax} onChange={set("weightMax")} placeholder="75" className={numCls} />
                       </div>
+                      <input type="number" value={row.shoulder} onChange={set("shoulder")} placeholder="18" className={numCls} />
+                      <input type="number" value={row.length} onChange={set("length")} placeholder="26" className={numCls} />
+                      <input type="number" value={row.sleeve} onChange={set("sleeve")} placeholder="24" className={numCls} />
                       <button
                         type="button"
                         onClick={() => setRows((prev) => prev.filter((_, ri) => ri !== i))}

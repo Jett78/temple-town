@@ -510,6 +510,12 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                   ? [{ label: "Height (cm)", get: (r: any) => range(r.heightMin, r.heightMax) }] : []),
                 ...(chart.some((r: any) => r.weightMin !== undefined || r.weightMax !== undefined)
                   ? [{ label: "Weight (kg)", get: (r: any) => range(r.weightMin, r.weightMax) }] : []),
+                ...(chart.some((r: any) => r.shoulder !== undefined)
+                  ? [{ label: "Shoulder (in)", get: (r: any) => (r.shoulder !== undefined ? String(r.shoulder) : "—") }] : []),
+                ...(chart.some((r: any) => r.length !== undefined)
+                  ? [{ label: "Length (in)", get: (r: any) => (r.length !== undefined ? String(r.length) : "—") }] : []),
+                ...(chart.some((r: any) => r.sleeve !== undefined)
+                  ? [{ label: "Sleeve (in)", get: (r: any) => (r.sleeve !== undefined ? String(r.sleeve) : "—") }] : []),
               ];
               return (
                 <div className="mt-2 overflow-x-auto">
