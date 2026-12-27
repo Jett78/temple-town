@@ -35,7 +35,6 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
     inputRef,
     handleSubmit,
     openProduct,
-    discoverItems,
   } = search;
 
   React.useEffect(() => {
@@ -211,24 +210,6 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
             </p>
           )}
 
-          {discoverItems.length > 0 && (
-            <>
-              <div className="my-8 h-px bg-gray-200" />
-              <p className="text-base text-gray-900">Discover</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {discoverItems.map((item) => (
-                  <Link
-                    key={item.key}
-                    href={item.href}
-                    onClick={onClose}
-                    className="rounded-full border border-gray-300 px-4 py-2 text-sm text-gray-800 transition-colors hover:border-gray-900"
-                  >
-                    {item.title}
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
         </div>
       </aside>
     </>
