@@ -9,6 +9,7 @@ import BestSellers from "@/components/sections/best-seller-products";
 import BrandSection from "@/components/sections/brand-section";
 import CategoryProducts from "@/components/sections/category-products";
 import CollectionSection from "@/components/sections/collection-section";
+import LatestDrops from "@/components/sections/latest-drops";
 import TrustFeatures from "@/components/sections/trust-features";
 import WhyChooseUs from "@/components/sections/why-choose-us";
 import FlashSaleSection from "@/components/sections/flash-sale-section";
@@ -25,6 +26,7 @@ export default async function Home() {
       {/* <WhyChooseUs /> */}
       <BrandSection />
       <CollectionSection />
+      <LatestDrops />
       <FeaturedProducts />
       {/* <BlogSection posts={posts} />
       <TrustFeatures />
