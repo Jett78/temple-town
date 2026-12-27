@@ -61,12 +61,23 @@ export default function CollectionSlider({
 }: {
   collections: CollectionTile[];
 }) {
+  const [active, setActive] = React.useState(0);
+  const sliderRef = React.useRef<Slider>(null);
+
   if (collections.length === 1) {
-    return <Banner collection={collections[0]!} />;
+    return (
+      <div className="relative">
+        <Banner collection={collections[0]!} />
+        <div className="absolute inset-x-0 bottom-3 flex justify-center">
+          <span className="h-1.5 w-1.5 rounded-full bg-white" />
+        </div>
+      </div>
+    );
   }
 
   const settings = {
-    dots: true,
+    dots: false,
+    beforeChange: (_: number, next: number) => setActive(next),
     infinite: true,
     slidesToShow: 1,
     slidesToScroll: 1,
@@ -76,24 +87,28 @@ export default function CollectionSlider({
     arrows: false,
     swipe: true,
     draggable: true,
-    appendDots: (dots: React.ReactNode) => (
-      <div className="absolute inset-x-0 bottom-3">
-        <ul className="flex justify-center gap-2 [&_li]:m-0 [&_li_button]:h-1.5 [&_li_button]:w-1.5 [&_li_button]:rounded-full [&_li_button]:bg-white/40 [&_li_button:before]:hidden [&_li.slick-active_button]:bg-white">
-          {dots}
-        </ul>
-      </div>
-    ),
   };
 
   return (
-    <div className="relative [&_.slick-dots]:bottom-3">
-      <Slider {...settings}>
+    <div className="relative">
+      <Slider {...settings} ref={sliderRef}>
         {collections.map((collection) => (
           <div key={collection.id}>
             <Banner collection={collection} />
           </div>
         ))}
       </Slider>
+      <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center gap-2">
+        {collections.map((c, i) => (
+          <button
+            key={c.id}
+            type="button"
+            aria-label={`Go to collection ${i + 1}`}
+            onClick={() => sliderRef.current?.slickGoTo(i)}
+            className={`h-1.5 w-1.5 rounded-full transition-colors ${i === active ? "bg-white" : "bg-white/40"}`}
+          />
+        ))}
+      </div>
     </div>
   );
 }
