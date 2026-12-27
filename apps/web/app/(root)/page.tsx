@@ -19,7 +19,8 @@ export default async function Home() {
   return (
     <>
       <Hero />
-      <CategoryProducts />
+      <FeaturedProducts />
+      {/* <CategoryProducts /> */}
       <FlashSaleSection />
       <MidBanner />
       {/* <BestSellers /> — retired: Best Sellers are now the dashboard-flagged products in the section below */}
@@ -27,7 +28,6 @@ export default async function Home() {
       <BrandSection />
       <CollectionSection />
       <LatestDrops />
-      <FeaturedProducts />
       {/* <BlogSection posts={posts} />
       <TrustFeatures />
       <Testimonials />
