@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DB_CONNECTION } from '../../db/db.module';
 import * as schema from '../../db/schema';
@@ -8,6 +8,7 @@ import { sendNewsletterEmail } from '../newsletter/newsletter-mailer';
 
 @Injectable()
 export class StockNotificationService {
+  private readonly logger = new Logger(StockNotificationService.name);
   constructor(@Inject(DB_CONNECTION) private readonly db: NodePgDatabase<typeof schema>) {}
 
   async create(dto: CreateStockNotificationDto) {
@@ -99,6 +100,7 @@ export class StockNotificationService {
     const targets = pending.filter(
       (r) => r.email && (variantIds.length === 0 || !r.variantId || variantIds.includes(r.variantId)),
     );
+    this.logger.log(`Restock check product=${productId} variants=[${variantIds.join(',')}] pending=${pending.length} emailTargets=${targets.length}`);
     if (targets.length === 0) return { sent: 0 };
     const [product] = await this.db.select().from(schema.products).where(eq(schema.products.id, productId));
     const name = product?.name || 'Your item';
@@ -120,8 +122,9 @@ export class StockNotificationService {
           .set({ status: 'notified', updatedAt: new Date() })
           .where(eq(schema.stockNotifications.id, r.id));
         sent++;
-      } catch {
+      } catch (e: any) {
         // Leave pending so owner can contact manually / retry on next restock
+        this.logger.error(`Restock email to ${r.email} failed: ${e?.message}. Check MAIL_HOST/MAIL_PORT/MAIL_USER/MAIL_PASSWORD/MAIL_FROM env.`);
       }
     }
     return { sent };
