@@ -11,8 +11,10 @@ import type { Banner } from "@/types/banner";
 export function BannerOverlay({
   banner,
   strongGradient = false,
+  titleClassName,
 }: {
   banner: Banner;
+  titleClassName?: string;
   /** Stronger black gradient from the bottom (mid banner, Step 92) so
    *  the white title/button stay readable on bright images. */
   strongGradient?: boolean;
@@ -33,7 +35,7 @@ export function BannerOverlay({
       >
         <div className="px-6 pb-14 text-center md:pb-20">
           {banner.title?.trim() && (
-            <h2 className=" text-4xl font-bold uppercase leading-none wider text-white md:text-6xl">
+            <h2 className={titleClassName ?? "text-4xl font-bold uppercase leading-none tracking-wide text-white md:text-6xl"}>
               {banner.title}
             </h2>
           )}
