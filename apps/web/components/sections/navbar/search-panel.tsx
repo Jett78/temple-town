@@ -124,7 +124,7 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
                     onClick={onClose}
                     className="text-left"
                   >
-                    <span className="block aspect-square overflow-hidden bg-white/50">
+                    <span className="block aspect-square overflow-hidden bg-transparent">
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
@@ -137,11 +137,11 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
                         </span>
                       )}
                     </span>
-                    <span className="mt-3 block text-[15px] uppercase leading-snug text-gray-900">
+                    <span className="mt-3 block text-[15px] font-light uppercase leading-snug text-gray-900">
                       {item.name}
                     </span>
                     {item.price != null && (
-                      <span className="mt-0.5 block text-[15px] text-gray-900">
+                      <span className="mt-0.5 block text-[15px] font-light text-gray-900">
                         NPR{" "}
                         {Number(item.price).toLocaleString("en-IN", {
                           minimumFractionDigits: 2,
@@ -180,7 +180,7 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
                     onClick={() => openProduct(product)}
                     className="text-left"
                   >
-                    <span className="block aspect-square overflow-hidden bg-white/50">
+                    <span className="block aspect-square overflow-hidden bg-transparent">
                       {productImage?.url ? (
                         <img
                           src={productImage.url}
@@ -193,10 +193,10 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
                         </span>
                       )}
                     </span>
-                    <span className="mt-3 block text-[15px] uppercase leading-snug text-gray-900">
+                    <span className="mt-3 block text-[15px] font-light uppercase leading-snug text-gray-900">
                       {product.name}
                     </span>
-                    <span className="mt-0.5 block text-[15px] text-gray-900">
+                    <span className="mt-0.5 block text-[15px] font-light text-gray-900">
                       {formatPrice(product)}
                     </span>
                   </button>
