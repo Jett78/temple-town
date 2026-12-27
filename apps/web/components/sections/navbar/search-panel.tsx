@@ -137,11 +137,11 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
                         </span>
                       )}
                     </span>
-                    <span className="mt-3 block text-[15px] font-light uppercase leading-snug text-gray-900">
+                    <span className="mt-3 block text-[13px] font-light uppercase leading-snug text-gray-900">
                       {item.name}
                     </span>
                     {item.price != null && (
-                      <span className="mt-0.5 block text-[15px] font-light text-gray-900">
+                      <span className="mt-0.5 block text-xs font-light text-gray-900">
                         NPR{" "}
                         {Number(item.price).toLocaleString("en-IN", {
                           minimumFractionDigits: 2,
@@ -193,10 +193,10 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
                         </span>
                       )}
                     </span>
-                    <span className="mt-3 block text-[15px] font-light uppercase leading-snug text-gray-900">
+                    <span className="mt-3 block text-[13px] font-light uppercase leading-snug text-gray-900">
                       {product.name}
                     </span>
-                    <span className="mt-0.5 block text-[15px] font-light text-gray-900">
+                    <span className="mt-0.5 block text-xs font-light text-gray-900">
                       {formatPrice(product)}
                     </span>
                   </button>
