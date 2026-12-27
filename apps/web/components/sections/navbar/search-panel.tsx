@@ -157,7 +157,7 @@ export function SearchPanel({ open, onClose, search }: SearchPanelProps) {
 
           <p className="text-base text-gray-900">Products</p>
 
-          {isSearching && query.trim() ? (
+          {(isSearching && query.trim()) || (!query.trim() && products.length === 0) ? (
             <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4" aria-label="Searching products">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="animate-pulse">
