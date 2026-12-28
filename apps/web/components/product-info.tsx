@@ -273,7 +273,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                 <div
                   className={
                     pageLayout
-                      ? "mt-3 flex gap-2"
+                      ? "mt-3 grid grid-cols-4 gap-2"
                       : attrName === sizeGroupKey
                         ? "mt-3.5 grid max-w-[240px] grid-cols-2 gap-2"
                         : "mt-3.5 flex flex-wrap gap-2"
@@ -293,7 +293,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                         disabled={!pageLayout && !isAvailable}
                         className={cn(
                           pageLayout
-                            ? "h-10 flex-1 rounded-md px-2 text-[13px] uppercase tracking-wide transition-colors"
+                            ? "h-10 w-full rounded-md px-2 text-[13px] uppercase tracking-wide transition-colors"
                             : attrName === sizeGroupKey
                               ? "h-11 w-full border px-3 text-sm uppercase tracking-wide transition-colors"
                               : "h-11 min-w-[52px] border px-3 text-sm uppercase tracking-wide transition-colors",
