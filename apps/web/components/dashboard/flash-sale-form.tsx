@@ -202,9 +202,9 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
         {/* Main Form */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="min-w-0 space-y-6">
           <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
             <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Basic Info</h2>
 
@@ -467,7 +467,7 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
         </div>
 
         {/* Sidebar */}
-        <div className="space-y-6">
+        <aside className="space-y-6 lg:sticky lg:top-6">
           <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
             <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Settings</h2>
 
@@ -498,7 +498,7 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
             </div>
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex flex-col gap-3">
             <PrimaryButton
               type="submit"
               text={isEditing ? "Update Flash Sale" : "Create Flash Sale"}
@@ -513,7 +513,7 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
               Cancel
             </button>
           </div>
-        </div>
+        </aside>
       </div>
     </form>
   );

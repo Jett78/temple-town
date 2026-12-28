@@ -71,8 +71,9 @@ export function BannerForm({ banner }: BannerFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
       {isPending && <SubmittingLoader status={isEditing ? "Updating Banner" : "Creating Banner"} />}
+      <div className="min-w-0 space-y-6">
 
       <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
@@ -163,6 +164,9 @@ export function BannerForm({ banner }: BannerFormProps) {
         </div>
       </div>
 
+      </div>
+
+      <aside className="space-y-6 lg:sticky lg:top-6">
       {isEditing && (
         <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
           <div>
@@ -170,7 +174,7 @@ export function BannerForm({ banner }: BannerFormProps) {
             <p className="text-xs text-slate-500 mt-1">Control display order and visibility.</p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-4">
             <FormField
               label="Sort Order"
               name="sortOrder"
@@ -196,7 +200,7 @@ export function BannerForm({ banner }: BannerFormProps) {
         </div>
       )}
 
-      <div className="flex gap-4">
+      <div className="flex flex-col gap-3">
         <PrimaryButton
           type="submit"
           text={isEditing ? "Update Banner" : "Create Banner"}
@@ -210,6 +214,7 @@ export function BannerForm({ banner }: BannerFormProps) {
           Cancel
         </Button>
       </div>
+      </aside>
     </form>
   );
 }

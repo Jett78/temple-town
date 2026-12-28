@@ -297,8 +297,8 @@ export default function OrderEditForm({ order }: { order: EditOrder }) {
         </Link>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <div className="min-w-0 space-y-6">
           {/* Customer */}
           <section className="rounded-2xl border border-zinc-200 bg-white p-4">
             <h2 className="mb-5 text-[15px] font-semibold text-zinc-900">Customer</h2>

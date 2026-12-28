@@ -82,8 +82,9 @@ export function BlogForm({ blog }: BlogFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
       {isPending && <SubmittingLoader status={isEditing ? "Updating blog" : "Creating blog"} />}
+      <div className="min-w-0 space-y-6">
       {/* Basic Info */}
       <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
@@ -133,6 +134,9 @@ export function BlogForm({ blog }: BlogFormProps) {
         />
       </div>
 
+      </div>
+
+      <aside className="space-y-6 lg:sticky lg:top-6">
       {/* SEO */}
       <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
@@ -140,7 +144,7 @@ export function BlogForm({ blog }: BlogFormProps) {
           <p className="text-xs text-slate-500 mt-1">Optimize for search engines.</p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-4">
           <FormField
             label="Meta Title"
             name="seoMeta.metaTitle"
@@ -161,8 +165,7 @@ export function BlogForm({ blog }: BlogFormProps) {
         />
       </div>
 
-      {/* Actions */}
-      <div className="flex gap-4">
+      <div className="flex flex-col gap-3">
         <PrimaryButton
           type="submit"
           text={isEditing ? "Update Blog" : "Create Blog"}
@@ -176,6 +179,7 @@ export function BlogForm({ blog }: BlogFormProps) {
           Cancel
         </Button>
       </div>
+      </aside>
     </form>
   );
 }
