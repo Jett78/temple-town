@@ -160,7 +160,7 @@ export default function AdminSecurityPage() {
       </div>
 
       {/* Security Info Card */}
-      <div className="flex items-start gap-4 bg-white rounded-2xl border border-slate-200 p-6">
+      <div className="flex items-start gap-4 bg-white rounded-2xl border border-slate-200 p-4">
         <div className="p-3 bg-primarymain/10 rounded-xl">
           <Shield className="size-5 text-primarymain" />
         </div>
@@ -198,7 +198,7 @@ export default function AdminSecurityPage() {
 
         <form
           onSubmit={hasPassword ? handleChangePassword : handleSetPassword}
-          className="p-6 space-y-6"
+          className="p-4 space-y-6"
         >
           {error && (
             <div className="flex items-center gap-2 p-3 bg-rose-50 border border-rose-200 rounded-xl text-sm text-rose-700">

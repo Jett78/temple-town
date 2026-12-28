@@ -209,7 +209,7 @@ export default function CollectionForm({ collection }: { collection?: Collection
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main Form */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white rounded-lg border border-slate-200 p-6 space-y-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
             <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Basic Info</h2>
 
             <div className="space-y-2">
@@ -237,7 +237,7 @@ export default function CollectionForm({ collection }: { collection?: Collection
           </div>
 
           {/* Products */}
-          <div className="bg-white rounded-lg border border-slate-200 p-6 space-y-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
             <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">
               Products ({selected.length})
             </h2>
@@ -329,7 +329,7 @@ export default function CollectionForm({ collection }: { collection?: Collection
 
         {/* Sidebar */}
         <div className="space-y-6">
-          <div className="bg-white rounded-lg border border-slate-200 p-6 space-y-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
             <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Settings</h2>
 
             <div className="flex items-center justify-between">
@@ -365,7 +365,7 @@ export default function CollectionForm({ collection }: { collection?: Collection
             )}
           </div>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-6 space-y-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
             <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Banner Image</h2>
             <FileUpload
               defaultImage={values.imageKey}

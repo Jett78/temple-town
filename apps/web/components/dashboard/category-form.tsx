@@ -72,7 +72,7 @@ export function CategoryForm({ category }: CategoryFormProps) {
     <form onSubmit={handleSubmit} className="space-y-8">
       {isPending && <SubmittingLoader status={isEditing ? "Updating category" : "Creating category"} />}
 
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Category Information</h3>
           <p className="text-xs text-slate-500 mt-1">Basic category details.</p>
@@ -88,7 +88,7 @@ export function CategoryForm({ category }: CategoryFormProps) {
         />
       </div>
 
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Category Image</h3>
           <p className="text-xs text-slate-500 mt-1">Upload a category image.</p>
@@ -103,7 +103,7 @@ export function CategoryForm({ category }: CategoryFormProps) {
       </div>
 
       {isEditing && (
-        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Settings</h3>
             <p className="text-xs text-slate-500 mt-1">Control display order and visibility.</p>

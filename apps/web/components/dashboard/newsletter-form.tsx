@@ -50,7 +50,7 @@ export function NewsletterForm({ campaign }: NewsletterFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="rounded-md border border-slate-200 bg-white p-6 shadow-xs space-y-5">
+      <div className="rounded-md border border-slate-200 bg-white p-4 shadow-xs space-y-5">
         <div>
           <h3 className="text-sm font-bold text-slate-900">{isEditing ? "Edit newsletter" : "New newsletter"}</h3>
           <p className="mt-1 text-xs text-slate-500">

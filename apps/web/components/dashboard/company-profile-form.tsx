@@ -131,7 +131,7 @@ export function CompanyProfileForm({ profile }: CompanyProfileFormProps) {
               </div>
             </div>
 
-            <div className="p-6 space-y-5">
+            <div className="p-4 space-y-5">
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
                   label="Company Name"
@@ -230,7 +230,7 @@ export function CompanyProfileForm({ profile }: CompanyProfileFormProps) {
               </div>
             </div>
 
-            <div className="p-6 space-y-4">
+            <div className="p-4 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1877F2]/10 flex-shrink-0">
@@ -308,7 +308,7 @@ export function CompanyProfileForm({ profile }: CompanyProfileFormProps) {
               </div>
             </div>
 
-            <div className="p-6 space-y-5">
+            <div className="p-4 space-y-5">
               <div className="space-y-3">
                 <label className="text-xs font-bold text-slate-700">Main Logo</label>
                 <FileUpload
@@ -353,7 +353,7 @@ export function CompanyProfileForm({ profile }: CompanyProfileFormProps) {
               </div>
             </div>
 
-            <div className="p-6 space-y-5">
+            <div className="p-4 space-y-5">
               <HslColorPicker
                 label="Primary Color"
                 value={values.primaryColor}

@@ -69,7 +69,7 @@ export function TeamMemberForm({ teamMember }: TeamMemberFormProps) {
     <form onSubmit={handleSubmit} className="space-y-8">
       {isPending && <SubmittingLoader status={isEditing ? "Updating team member" : "Creating team member"} />}
       {/* Basic Info */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Team Member Information</h3>
           <p className="text-xs text-slate-500 mt-1">Personal and professional details.</p>
@@ -121,7 +121,7 @@ export function TeamMemberForm({ teamMember }: TeamMemberFormProps) {
       </div>
 
       {/* Avatar */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Avatar</h3>
           <p className="text-xs text-slate-500 mt-1">Upload team member photo.</p>
@@ -137,7 +137,7 @@ export function TeamMemberForm({ teamMember }: TeamMemberFormProps) {
 
       {/* Sort Order (Edit only) */}
       {isEditing && (
-        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Sort Order</h3>
             <p className="text-xs text-slate-500 mt-1">Control display order. Changing this will swap positions.</p>

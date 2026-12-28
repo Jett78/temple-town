@@ -81,7 +81,7 @@ export function GoogleAnalyticsForm({ onSaved, currentSeo }: GoogleAnalyticsForm
           </div>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-4 space-y-5">
           <FormField
             label="Measurement ID"
             name="googleAnalyticsId"

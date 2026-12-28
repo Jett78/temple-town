@@ -93,7 +93,7 @@ export function RedirectForm({ redirect }: RedirectFormProps) {
         />
       )}
 
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4">
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="space-y-4">
             <div>

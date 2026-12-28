@@ -206,7 +206,7 @@ export function CourierSettingsForm({
             </div>
           </div>
         </div>
-        <div className="p-6 space-y-5">
+        <div className="p-4 space-y-5">
           {!hideName && (
             <FormField label="Provider Name" name="name" value={values.name} onChange={handleChange} placeholder="Pathao Courier" />
           )}
@@ -255,7 +255,7 @@ export function CourierSettingsForm({
             </div>
           </div>
         </div>
-        <div className="p-6 space-y-5">
+        <div className="p-4 space-y-5">
           <label className="flex items-center gap-3 cursor-pointer group">
             <div className="relative">
               <input

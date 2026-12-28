@@ -63,7 +63,7 @@ export function BrandForm({ brand }: BrandFormProps) {
     <form onSubmit={handleSubmit} className="space-y-8">
       {isPending && <SubmittingLoader status={isEditing ? "Updating brand" : "Creating brand"} />}
 
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Brand Information</h3>
           <p className="text-xs text-slate-500 mt-1">Basic brand details.</p>
@@ -79,7 +79,7 @@ export function BrandForm({ brand }: BrandFormProps) {
         />
       </div>
 
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Brand Logo</h3>
           <p className="text-xs text-slate-500 mt-1">Upload a brand logo image.</p>
@@ -94,7 +94,7 @@ export function BrandForm({ brand }: BrandFormProps) {
       </div>
 
       {isEditing && (
-        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Settings</h3>
             <p className="text-xs text-slate-500 mt-1">Control display order and visibility.</p>

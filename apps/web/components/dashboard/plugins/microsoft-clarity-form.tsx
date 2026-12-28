@@ -82,7 +82,7 @@ export function MicrosoftClarityForm({ onSaved, currentSeo }: MicrosoftClarityFo
           </div>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-4 space-y-5">
           <FormField
             label="Project ID"
             name="microsoftClarityId"

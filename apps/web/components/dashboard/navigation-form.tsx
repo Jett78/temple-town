@@ -55,7 +55,7 @@ export function NavigationForm({ item }: NavigationFormProps) {
 
   if (!mounted) {
     return <div className="space-y-8 animate-pulse">
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div className="h-4 bg-slate-200 rounded w-48"></div>
         <div className="h-10 bg-slate-100 rounded"></div>
       </div>
@@ -66,7 +66,7 @@ export function NavigationForm({ item }: NavigationFormProps) {
     <form onSubmit={handleSubmit} className="space-y-8">
       {isPending && <SubmittingLoader status="Updating navigation item" />}
 
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Navigation Information</h3>
           <p className="text-xs text-slate-500 mt-1">Edit the display label for this navigation link. The route path cannot be changed.</p>
@@ -105,7 +105,7 @@ export function NavigationForm({ item }: NavigationFormProps) {
         />
       </div>
 
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Settings</h3>
           <p className="text-xs text-slate-500 mt-1">Control display order and visibility.</p>

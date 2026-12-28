@@ -82,7 +82,7 @@ export function SubcategoryForm({ subcategory }: SubcategoryFormProps) {
     <form onSubmit={handleSubmit} className="space-y-8">
       {isPending && <SubmittingLoader status={isEditing ? "Updating subcategory" : "Creating subcategory"} />}
 
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Subcategory Information</h3>
           <p className="text-xs text-slate-500 mt-1">Basic subcategory details.</p>
@@ -115,7 +115,7 @@ export function SubcategoryForm({ subcategory }: SubcategoryFormProps) {
         </div>
       </div>
 
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Subcategory Image</h3>
           <p className="text-xs text-slate-500 mt-1">Upload a subcategory image.</p>
@@ -130,7 +130,7 @@ export function SubcategoryForm({ subcategory }: SubcategoryFormProps) {
       </div>
 
       {isEditing && (
-        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Settings</h3>
             <p className="text-xs text-slate-500 mt-1">Control display order and visibility.</p>

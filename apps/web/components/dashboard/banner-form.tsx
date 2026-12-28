@@ -74,7 +74,7 @@ export function BannerForm({ banner }: BannerFormProps) {
     <form onSubmit={handleSubmit} className="space-y-8">
       {isPending && <SubmittingLoader status={isEditing ? "Updating Banner" : "Creating Banner"} />}
 
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Banner Information</h3>
           <p className="text-xs text-slate-500 mt-1">Title, image, and type details.</p>
@@ -164,7 +164,7 @@ export function BannerForm({ banner }: BannerFormProps) {
       </div>
 
       {isEditing && (
-        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Settings</h3>
             <p className="text-xs text-slate-500 mt-1">Control display order and visibility.</p>

@@ -63,7 +63,7 @@ export function TestimonialForm({ testimonial }: TestimonialFormProps) {
     <form onSubmit={handleSubmit} className="space-y-8">
       {isPending && <SubmittingLoader status={isEditing ? "Updating testimonial" : "Creating testimonial"} />}
       {/* Basic Info */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Testimonial Information</h3>
           <p className="text-xs text-slate-500 mt-1">Customer testimonial details.</p>
@@ -98,7 +98,7 @@ export function TestimonialForm({ testimonial }: TestimonialFormProps) {
       </div>
 
       {/* Avatar */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Avatar</h3>
           <p className="text-xs text-slate-500 mt-1">Upload customer photo.</p>
@@ -114,7 +114,7 @@ export function TestimonialForm({ testimonial }: TestimonialFormProps) {
 
       {/* Sort Order (Edit only) */}
       {isEditing && (
-        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Sort Order</h3>
             <p className="text-xs text-slate-500 mt-1">Control display order.</p>

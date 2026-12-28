@@ -124,7 +124,7 @@ export function CouponForm({ coupon }: { coupon?: CouponData }) {
       {isPending && <SubmittingLoader status={isEditing ? "Updating coupon" : "Creating coupon"} />}
 
       {/* Basic Info */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Coupon Information</h3>
           <p className="text-xs text-slate-500 mt-1">Basic coupon details and discount configuration.</p>
@@ -188,7 +188,7 @@ export function CouponForm({ coupon }: { coupon?: CouponData }) {
       </div>
 
       {/* Restrictions */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Restrictions</h3>
           <p className="text-xs text-slate-500 mt-1">Set limits on how this coupon can be used.</p>
@@ -257,7 +257,7 @@ export function CouponForm({ coupon }: { coupon?: CouponData }) {
       </div>
 
       {/* Applicability */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Applicability</h3>
           <p className="text-xs text-slate-500 mt-1">Choose which categories and brands this coupon applies to. Leave empty to apply to all products.</p>
@@ -411,7 +411,7 @@ export function CouponForm({ coupon }: { coupon?: CouponData }) {
       </div>
 
       {/* Schedule & Status */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Schedule & Status</h3>
           <p className="text-xs text-slate-500 mt-1">Control when the coupon is active.</p>

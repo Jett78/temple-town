@@ -81,7 +81,7 @@ export function GoogleSearchConsoleForm({ onSaved, currentSeo }: GoogleSearchCon
           </div>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-4 space-y-5">
           <FormField
             label="Verification Code"
             name="googleSearchConsoleVerification"

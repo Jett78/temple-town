@@ -300,7 +300,7 @@ export default function OrderEditForm({ order }: { order: EditOrder }) {
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           {/* Customer */}
-          <section className="rounded-2xl border border-zinc-200 bg-white p-6">
+          <section className="rounded-2xl border border-zinc-200 bg-white p-4">
             <h2 className="mb-5 text-[15px] font-semibold text-zinc-900">Customer</h2>
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -370,7 +370,7 @@ export default function OrderEditForm({ order }: { order: EditOrder }) {
           </section>
 
           {/* Products */}
-          <section className="rounded-2xl border border-zinc-200 bg-white p-6">
+          <section className="rounded-2xl border border-zinc-200 bg-white p-4">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-[15px] font-semibold text-zinc-900">Products</h2>
               <button
@@ -677,7 +677,7 @@ export default function OrderEditForm({ order }: { order: EditOrder }) {
 
         {/* Payment & summary rail */}
         <div className="space-y-6 lg:sticky lg:top-6">
-          <section className="rounded-2xl border border-zinc-200 bg-white p-6">
+          <section className="rounded-2xl border border-zinc-200 bg-white p-4">
             <h2 className="mb-5 text-[15px] font-semibold text-zinc-900">Payment</h2>
             <div className="space-y-4">
               <div className="space-y-2">

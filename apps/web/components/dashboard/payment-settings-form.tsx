@@ -108,7 +108,7 @@ export function PaymentSettingsForm({ onSaved, hideApiUrl = false }: { onSaved?:
           </div>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-4 space-y-5">
           {/* Status Badge */}
           <div className="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200">
             <div className={`h-3 w-3 rounded-full ${values.isEnabled === "true" ? "bg-green-500" : "bg-slate-300"}`} />
@@ -184,7 +184,7 @@ export function PaymentSettingsForm({ onSaved, hideApiUrl = false }: { onSaved?:
           </div>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-4 space-y-5">
           <label className="flex items-center gap-3 cursor-pointer group">
             <div className="relative">
               <input

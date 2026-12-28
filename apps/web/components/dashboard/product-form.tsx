@@ -593,7 +593,7 @@ export function ProductForm({ product }: ProductFormProps) {
       {isPending && <SubmittingLoader status={isEditing ? "Updating product" : "Creating product"} />}
 
       {/* Product Information */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Product Information</h3>
           <p className="text-xs text-slate-500 mt-1">Basic product details.</p>
@@ -680,7 +680,7 @@ export function ProductForm({ product }: ProductFormProps) {
       </div>
 
       {/* Variants */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div className="flex items-start justify-between">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Pricing & Variants</h3>
@@ -1193,7 +1193,7 @@ export function ProductForm({ product }: ProductFormProps) {
 
       {/* Settings */}
       {isEditing && (
-        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Settings</h3>
             <p className="text-xs text-slate-500 mt-1">Control visibility and status.</p>
@@ -1289,7 +1289,7 @@ export function ProductForm({ product }: ProductFormProps) {
       )}
 
       {/* Bulk pricing — quantity price breaks */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-5">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-5">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Bulk Pricing (optional)</h3>
           <p className="text-xs text-slate-500 mt-1">
@@ -1361,7 +1361,7 @@ export function ProductForm({ product }: ProductFormProps) {
       </div>
 
       {/* Product Images */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Product Images</h3>
           <p className="text-xs text-slate-500 mt-1">Upload one or more product images.</p>

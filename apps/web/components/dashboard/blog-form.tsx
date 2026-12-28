@@ -85,7 +85,7 @@ export function BlogForm({ blog }: BlogFormProps) {
     <form onSubmit={handleSubmit} className="space-y-8">
       {isPending && <SubmittingLoader status={isEditing ? "Updating blog" : "Creating blog"} />}
       {/* Basic Info */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Blog Information</h3>
           <p className="text-xs text-slate-500 mt-1">Basic blog post details.</p>
@@ -119,7 +119,7 @@ export function BlogForm({ blog }: BlogFormProps) {
       </div>
 
       {/* Image */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Blog Image</h3>
           <p className="text-xs text-slate-500 mt-1">Upload a featured image.</p>
@@ -134,7 +134,7 @@ export function BlogForm({ blog }: BlogFormProps) {
       </div>
 
       {/* SEO */}
-      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
         <div>
           <h3 className="text-sm font-bold text-slate-900">SEO Settings</h3>
           <p className="text-xs text-slate-500 mt-1">Optimize for search engines.</p>

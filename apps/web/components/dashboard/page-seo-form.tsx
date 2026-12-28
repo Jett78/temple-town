@@ -78,7 +78,7 @@ export function PageSeoForm({ pageSeo }: PageSeoFormProps) {
             </div>
           </div>
         </div>
-        <div className="p-6">
+        <div className="p-4">
           <FormField
             label="Page Path"
             name="pagePath"
@@ -106,7 +106,7 @@ export function PageSeoForm({ pageSeo }: PageSeoFormProps) {
               </div>
             </div>
 
-            <div className="p-6 space-y-5">
+            <div className="p-4 space-y-5">
               <FormField
                 label="Page Title"
                 name="pageTitle"
@@ -149,7 +149,7 @@ export function PageSeoForm({ pageSeo }: PageSeoFormProps) {
               </div>
             </div>
 
-            <div className="p-6 space-y-5">
+            <div className="p-4 space-y-5">
               <FormField
                 label="OG Title"
                 name="ogTitle"

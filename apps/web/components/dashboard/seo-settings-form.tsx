@@ -73,7 +73,7 @@ export function SeoSettingsForm({ seo }: SeoSettingsFormProps) {
               </div>
             </div>
 
-            <div className="p-6 space-y-5">
+            <div className="p-4 space-y-5">
               <FormField
                 label="Meta Title"
                 name="metaTitle"
@@ -108,7 +108,7 @@ export function SeoSettingsForm({ seo }: SeoSettingsFormProps) {
               </div>
             </div>
 
-            <div className="p-6">
+            <div className="p-4">
               <FileUpload
                 defaultImage={values.ogImageKey}
                 onSuccess={({ url }) => setField("ogImageKey", url)}
@@ -135,7 +135,7 @@ export function SeoSettingsForm({ seo }: SeoSettingsFormProps) {
               </div>
             </div>
 
-            <div className="p-6 space-y-5">
+            <div className="p-4 space-y-5">
               <FormField
                 label="GTM Container ID"
                 name="gtmContainerId"
