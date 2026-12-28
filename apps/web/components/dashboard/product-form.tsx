@@ -589,8 +589,9 @@ export function ProductForm({ product }: ProductFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
       {isPending && <SubmittingLoader status={isEditing ? "Updating product" : "Creating product"} />}
+      <div className="space-y-6 lg:col-span-2">
 
       {/* Product Information */}
       <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
@@ -1192,103 +1193,6 @@ export function ProductForm({ product }: ProductFormProps) {
         )}
       </div>
 
-      {/* Settings */}
-      {isEditing && (
-        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900">Settings</h3>
-            <p className="text-xs text-slate-500 mt-1">Control visibility and status.</p>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">Status</label>
-              <select
-                name="status"
-                value={values.status}
-                onChange={(e) => setField("status", e.target.value)}
-                className={selectClass}
-              >
-                <option value="draft">Draft</option>
-                <option value="active">Active</option>
-                <option value="archived">Archived</option>
-              </select>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">Visibility</label>
-              <select
-                name="isActive"
-                value={values.isActive ? "true" : "false"}
-                onChange={(e) => setField("isActive", e.target.value === "true")}
-                className={selectClass}
-              >
-                <option value="true">Active</option>
-                <option value="false">Inactive</option>
-              </select>
-            </div>
-          </div>
-
-          <div
-            onClick={() => setField("isFeatured", !values.isFeatured)}
-            className={`flex items-center gap-4 rounded-lg border-2 p-4 cursor-pointer transition-all ${
-              values.isFeatured
-                ? 'border-amber-400 bg-amber-50'
-                : 'border-slate-200 bg-white hover:border-slate-300'
-            }`}
-          >
-            <div className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
-              values.isFeatured ? 'bg-amber-400 text-white' : 'bg-slate-100 text-slate-400'
-            }`}>
-              <svg className="h-5 w-5" fill={values.isFeatured ? "currentColor" : "none"} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-              </svg>
-            </div>
-            <div className="flex-1">
-              <p className={`text-sm font-semibold ${values.isFeatured ? 'text-amber-900' : 'text-slate-700'}`}>
-                Best Seller
-              </p>
-              <p className="text-xs text-slate-500">
-                Show this product in the Best Sellers section on the homepage
-              </p>
-            </div>
-            <div className={`relative h-6 w-11 rounded-full transition-colors ${values.isFeatured ? 'bg-amber-400' : 'bg-slate-200'}`}>
-              <div className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${values.isFeatured ? 'translate-x-5' : 'translate-x-0'}`} />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {!isEditing && (
-        <div
-          onClick={() => setField("isFeatured", !values.isFeatured)}
-          className={`flex items-center gap-4 rounded-lg border-2 p-4 cursor-pointer transition-all ${
-            values.isFeatured
-              ? 'border-amber-400 bg-amber-50'
-              : 'border-slate-200 bg-white hover:border-slate-300'
-          }`}
-        >
-          <div className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
-            values.isFeatured ? 'bg-amber-400 text-white' : 'bg-slate-100 text-slate-400'
-          }`}>
-            <svg className="h-5 w-5" fill={values.isFeatured ? "currentColor" : "none"} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-            </svg>
-          </div>
-          <div className="flex-1">
-            <p className={`text-sm font-semibold ${values.isFeatured ? 'text-amber-900' : 'text-slate-700'}`}>
-              Best Seller
-            </p>
-            <p className="text-xs text-slate-500">
-              Show this product in the Best Sellers section on the homepage
-            </p>
-          </div>
-          <div className={`relative h-6 w-11 rounded-full transition-colors ${values.isFeatured ? 'bg-amber-400' : 'bg-slate-200'}`}>
-            <div className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${values.isFeatured ? 'translate-x-5' : 'translate-x-0'}`} />
-          </div>
-        </div>
-      )}
-
       {/* Bulk pricing — quantity price breaks */}
       <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-5">
         <div>
@@ -1319,7 +1223,7 @@ export function ProductForm({ product }: ProductFormProps) {
                   placeholder="10"
                   className="w-24 rounded-md border border-slate-300 px-3 py-2 text-sm text-right focus:border-slate-500 focus:outline-none"
                 />
-                <span className="text-xs text-slate-500">or more pcs → price per piece (Rs)</span>
+                <span className="text-xs text-slate-500">or more pcs → price per piece (NPR)</span>
                 <input
                   type="number"
                   min={1}
@@ -1343,7 +1247,7 @@ export function ProductForm({ product }: ProductFormProps) {
                     <p className="w-full text-[11px] leading-relaxed text-amber-600">
                       This tier will never apply — NPR {parseInt(tier.price, 10).toLocaleString()} is not
                       lower than your selling price (NPR {maxSellingPrice.toLocaleString()}). Customers
-                      always pay the lower price, so set the tier below Rs{" "}
+                      always pay the lower price, so set the tier below NPR{" "}
                       {maxSellingPrice.toLocaleString()} to make it work.
                     </p>
                   )}
@@ -1437,6 +1341,76 @@ export function ProductForm({ product }: ProductFormProps) {
           Cancel
         </Button>
       </div>
+      </div>
+
+      {/* Settings — sticky right column */}
+      <aside className="space-y-6 lg:sticky lg:top-6">
+      {/* Settings */}
+        <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">Settings</h3>
+            <p className="text-xs text-slate-500 mt-1">Control visibility and status.</p>
+          </div>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-slate-700">Status</label>
+              <select
+                name="status"
+                value={values.status}
+                onChange={(e) => setField("status", e.target.value)}
+                className={selectClass}
+              >
+                <option value="draft">Draft</option>
+                <option value="active">Active</option>
+                <option value="archived">Archived</option>
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-slate-700">Visibility</label>
+              <select
+                name="isActive"
+                value={values.isActive ? "true" : "false"}
+                onChange={(e) => setField("isActive", e.target.value === "true")}
+                className={selectClass}
+              >
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          <div
+            onClick={() => setField("isFeatured", !values.isFeatured)}
+            className={`flex items-center gap-4 rounded-lg border-2 p-4 cursor-pointer transition-all ${
+              values.isFeatured
+                ? 'border-amber-400 bg-amber-50'
+                : 'border-slate-200 bg-white hover:border-slate-300'
+            }`}
+          >
+            <div className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+              values.isFeatured ? 'bg-amber-400 text-white' : 'bg-slate-100 text-slate-400'
+            }`}>
+              <svg className="h-5 w-5" fill={values.isFeatured ? "currentColor" : "none"} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+              </svg>
+            </div>
+            <div className="flex-1">
+              <p className={`text-sm font-semibold ${values.isFeatured ? 'text-amber-900' : 'text-slate-700'}`}>
+                Featured Product
+              </p>
+              <p className="text-xs text-slate-500">
+                Show this product in the Featured Products section on the homepage
+              </p>
+            </div>
+            <div className={`relative h-6 w-11 rounded-full transition-colors ${values.isFeatured ? 'bg-amber-400' : 'bg-slate-200'}`}>
+              <div className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${values.isFeatured ? 'translate-x-5' : 'translate-x-0'}`} />
+            </div>
+          </div>
+        </div>
+
+      </aside>
     </form>
   );
 }
