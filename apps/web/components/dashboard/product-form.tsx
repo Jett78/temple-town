@@ -1386,9 +1386,6 @@ export function ProductForm({ product }: ProductFormProps) {
               <p className={`text-sm font-semibold ${values.isFeatured ? 'text-amber-900' : 'text-slate-700'}`}>
                 Featured Product
               </p>
-              <p className="text-xs text-slate-500">
-                Show this product in the Featured Products section on the homepage
-              </p>
             </div>
             <div className={`relative h-6 w-11 rounded-full transition-colors ${values.isFeatured ? 'bg-amber-400' : 'bg-slate-200'}`}>
               <div className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${values.isFeatured ? 'translate-x-5' : 'translate-x-0'}`} />
