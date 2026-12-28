@@ -471,7 +471,6 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
                 defaultImage={values.imageUrl}
                 folder="flash-sales"
               />
-            </div>
           </div>
         </div>
 
