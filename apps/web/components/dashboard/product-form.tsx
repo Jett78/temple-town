@@ -589,7 +589,7 @@ export function ProductForm({ product }: ProductFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
       {isPending && <SubmittingLoader status={isEditing ? "Updating product" : "Creating product"} />}
       <div className="min-w-0 space-y-6">
 
@@ -1383,7 +1383,7 @@ export function ProductForm({ product }: ProductFormProps) {
               </svg>
             </div>
             <div className="flex-1">
-              <p className={`text-sm font-semibold ${values.isFeatured ? 'text-amber-900' : 'text-slate-700'}`}>
+              <p className={`text-[13px] font-semibold ${values.isFeatured ? 'text-amber-900' : 'text-slate-700'}`}>
                 Featured Product
               </p>
             </div>
