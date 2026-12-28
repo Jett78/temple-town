@@ -14,12 +14,12 @@ export default async function FeaturedProducts() {
   return (
     <section className="bg-white px-4 py-14 sm:px-8 lg:px-12">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-[13px] font-medium uppercase tracking-[0.25em] text-gray-900">
+        <h2 className="text-xs font-medium uppercase tracking-[0.2em] sm:text-[13px] sm:tracking-[0.25em] text-gray-900">
           Featured Products
         </h2>
         <Link
           href="/products?isFeatured=true"
-          className="text-[13px] font-medium uppercase tracking-[0.25em] text-gray-900 underline underline-offset-4 hover:opacity-60"
+          className="text-xs font-medium uppercase tracking-[0.2em] sm:text-[13px] sm:tracking-[0.25em] text-gray-900 underline underline-offset-4 hover:opacity-60"
         >
           View All
         </Link>
