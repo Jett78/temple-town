@@ -425,7 +425,7 @@ export default function ProductsPage() {
           icon={Star}
           iconBg="bg-purple-50"
           iconColor="text-purple-600"
-          label="Best Seller Products"
+          label="Featured Products"
           value={featuredCount}
         />
       </div>
@@ -530,9 +530,9 @@ export default function ProductsPage() {
               onChange={(e) => handleFilterChange(setIsFeatured)(e.target.value)}
               className={selectClass}
             >
-              <option value="">All Best Sellers</option>
-              <option value="true">Best Seller</option>
-              <option value="false">Not Best Seller</option>
+              <option value="">All Featured</option>
+              <option value="true">Featured</option>
+              <option value="false">Not Featured</option>
             </select>
             {hasActiveFilters && (
               <Button

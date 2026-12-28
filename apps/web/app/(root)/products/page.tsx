@@ -141,7 +141,7 @@ export default function ProductsPage() {
     });
   };
 
-  const pageTitle = searchQuery ? searchQuery : isFeatured ? "Best Sellers" : "Shop All";
+  const pageTitle = searchQuery ? searchQuery : isFeatured ? "Featured Products" : "Shop All";
 
   const gridClass = "grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
 
