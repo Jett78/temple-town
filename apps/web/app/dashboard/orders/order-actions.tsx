@@ -70,7 +70,7 @@ function StatusControl({
   return (
     <div
       className={cn(
-        "rounded-xl p-3.5 transition-colors",
+        "rounded-xl p-2.5 transition-colors",
         canShowDirty ? "bg-amber-50" : "bg-zinc-50"
       )}
     >
