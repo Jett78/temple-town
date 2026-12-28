@@ -589,9 +589,9 @@ export function ProductForm({ product }: ProductFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       {isPending && <SubmittingLoader status={isEditing ? "Updating product" : "Creating product"} />}
-      <div className="space-y-6 lg:col-span-2">
+      <div className="min-w-0 space-y-6">
 
       {/* Product Information */}
       <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
@@ -1327,20 +1327,6 @@ export function ProductForm({ product }: ProductFormProps) {
         )}
       </div>
 
-      <div className="flex gap-4">
-        <PrimaryButton
-          type="submit"
-          text={isEditing ? "Update Product" : "Create Product"}
-          disabled={isPending}
-        />
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => window.history.back()}
-        >
-          Cancel
-        </Button>
-      </div>
       </div>
 
       {/* Settings — sticky right column */}
@@ -1410,6 +1396,20 @@ export function ProductForm({ product }: ProductFormProps) {
           </div>
         </div>
 
+      <div className="flex flex-col gap-3">
+        <PrimaryButton
+          type="submit"
+          text={isEditing ? "Update Product" : "Create Product"}
+          disabled={isPending}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => window.history.back()}
+        >
+          Cancel
+        </Button>
+      </div>
       </aside>
     </form>
   );
