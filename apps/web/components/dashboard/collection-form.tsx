@@ -329,6 +329,16 @@ export default function CollectionForm({ collection }: { collection?: Collection
               </div>
             )}
           </div>
+          <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
+            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Banner Image</h2>
+            <FileUpload
+              defaultImage={values.imageKey}
+              onSuccess={({ url }) => setField("imageKey", url)}
+              returnType="url"
+              folder="collections"
+            />
+            <p className="text-xs text-slate-400">Shown on the homepage tile and at the top of the collection page. Leave empty to use the first product&apos;s photo.</p>
+          </div>
         </div>
 
         {/* Sidebar */}
@@ -366,17 +376,6 @@ export default function CollectionForm({ collection }: { collection?: Collection
               />
               <p className="text-xs text-slate-400">Lower numbers show first. Changing this swaps places with the collection currently at that position.</p>
             </div>
-          </div>
-
-          <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
-            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Banner Image</h2>
-            <FileUpload
-              defaultImage={values.imageKey}
-              onSuccess={({ url }) => setField("imageKey", url)}
-              returnType="url"
-              folder="collections"
-            />
-            <p className="text-xs text-slate-400">Shown on the homepage tile and at the top of the collection page. Leave empty to use the first product&apos;s photo.</p>
           </div>
 
           <div className="flex flex-col gap-3">

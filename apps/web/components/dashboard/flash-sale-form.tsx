@@ -464,6 +464,15 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
                   </div>
                 )}
           </div>
+          <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
+            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Banner Image</h2>
+              <FileUpload
+                onSuccess={(file) => setField("imageUrl", file.url)}
+                defaultImage={values.imageUrl}
+                folder="flash-sales"
+              />
+            </div>
+          </div>
         </div>
 
         {/* Sidebar */}
@@ -488,14 +497,6 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
               </button>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">Banner Image</label>
-              <FileUpload
-                onSuccess={(file) => setField("imageUrl", file.url)}
-                defaultImage={values.imageUrl}
-                folder="flash-sales"
-              />
-            </div>
           </div>
 
           <div className="flex flex-col gap-3">
