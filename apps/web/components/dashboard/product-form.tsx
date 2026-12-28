@@ -589,7 +589,7 @@ export function ProductForm({ product }: ProductFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_240px]">
       {isPending && <SubmittingLoader status={isEditing ? "Updating product" : "Creating product"} />}
       <div className="min-w-0 space-y-6">
 
