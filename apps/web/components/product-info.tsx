@@ -271,13 +271,7 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                   )}
                 </div>
                 <div
-                  className={
-                    pageLayout
-                      ? "mt-3 grid grid-cols-4 gap-2"
-                      : attrName === sizeGroupKey
-                        ? "mt-3.5 grid max-w-[240px] grid-cols-2 gap-2"
-                        : "mt-3.5 flex flex-wrap gap-2"
-                  }
+                  className="mt-3 grid grid-cols-4 gap-2"
                 >
                   {Array.from(group.values).map((value) => {
                     const isSelected = selectedValue === value;
@@ -292,22 +286,12 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
                         onClick={() => handleSelectValue(attrName, value)}
                         disabled={!pageLayout && !isAvailable}
                         className={cn(
-                          pageLayout
-                            ? "h-10 w-full rounded-md px-2 text-[13px] uppercase tracking-wide transition-colors"
-                            : attrName === sizeGroupKey
-                              ? "h-11 w-full border px-3 text-sm uppercase tracking-wide transition-colors"
-                              : "h-11 min-w-[52px] border px-3 text-sm uppercase tracking-wide transition-colors",
-                          pageLayout
-                            ? isSelected
-                              ? "border border-black bg-white text-gray-900"
-                              : isAvailable
-                                ? "border border-transparent bg-gray-100 text-gray-900 hover:border-black"
-                                : "cursor-not-allowed border border-transparent bg-gray-100 text-gray-300 line-through"
-                            : isSelected
-                              ? "border-black bg-black text-white"
-                              : isAvailable
-                                ? "border-black bg-white text-gray-900 hover:bg-black hover:text-white"
-                                : "cursor-not-allowed border-gray-200 bg-white text-gray-300"
+                          "h-10 w-full rounded-md px-2 text-[13px] uppercase tracking-wide transition-colors",
+                          isSelected
+                            ? "border border-black bg-white text-gray-900"
+                            : isAvailable
+                              ? "border border-transparent bg-gray-100 text-gray-900 hover:border-black"
+                              : "cursor-not-allowed border border-transparent bg-gray-100 text-gray-300 line-through"
                         )}
                       >
                         {value}
