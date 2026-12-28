@@ -11,6 +11,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { apiClient } from "@/lib/api-client";
 import { API_ROUTES } from "@/config/api-routes";
 import { revalidateFlashSales } from "@/actions/revalidate-action";
+import BreadCrumbs from "@/components/ui/bread-crumbs";
 import SubmittingLoader from "@/components/dashboard/submitting-loader";
 import { showSuccess, showError } from "@/lib/toast-helper";
 import { formatPrice, generateSlug } from "@/lib/utils";
@@ -188,18 +189,9 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
         <SubmittingLoader status={isEditing ? "Updating flash sale" : "Creating flash sale"} />
       )}
 
-      <div className="flex items-center gap-3">
-        <div className="flex items-center justify-center w-10 h-10 bg-red-100 rounded-lg">
-          <Zap className="h-5 w-5 text-red-600" />
-        </div>
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">
-            {isEditing ? "Edit Flash Sale" : "New Flash Sale"}
-          </h1>
-          <p className="text-sm text-slate-500">
-            {isEditing ? "Update flash sale details" : "Create a new time-limited flash sale"}
-          </p>
-        </div>
+      <div className="mb-8 flex flex-wrap justify-between gap-x-8 gap-y-6">
+        <h2 className="text-base font-black tracking-tight text-primarymain">{isEditing ? "Edit Flash Sale" : "New Flash Sale"}</h2>
+        <BreadCrumbs path="flash-sales" page={isEditing ? "Edit" : "Add"} />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">

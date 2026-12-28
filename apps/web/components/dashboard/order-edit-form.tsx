@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import BreadCrumbs from "@/components/ui/bread-crumbs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -281,20 +282,15 @@ export default function OrderEditForm({ order }: { order: EditOrder }) {
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
-              Edit order #{order.orderId}
-            </h1>
+            <h2 className="text-base font-black tracking-tight text-primarymain">
+              Edit Order #{order.orderId}
+            </h2>
             <p className="text-sm text-zinc-500">
               Stock adjusts automatically when quantities change
             </p>
           </div>
         </div>
-        <Link
-          href={detailHref}
-          className="text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-900"
-        >
-          Discard changes
-        </Link>
+        <BreadCrumbs path="orders" page="Edit" />
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">

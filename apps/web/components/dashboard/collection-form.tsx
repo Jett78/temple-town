@@ -11,6 +11,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { apiClient } from "@/lib/api-client";
 import { API_ROUTES } from "@/config/api-routes";
 import { revalidateCollections } from "@/actions/revalidate-action";
+import BreadCrumbs from "@/components/ui/bread-crumbs";
 import SubmittingLoader from "@/components/dashboard/submitting-loader";
 import { showError } from "@/lib/toast-helper";
 import { formatPrice, generateSlug, getImageUrl } from "@/lib/utils";
@@ -196,18 +197,9 @@ export default function CollectionForm({ collection }: { collection?: Collection
         <SubmittingLoader status={isEditing ? "Updating collection" : "Creating collection"} />
       )}
 
-      <div className="flex items-center gap-3">
-        <div className="flex items-center justify-center w-10 h-10 bg-amber-100 rounded-lg">
-          <Layers className="h-5 w-5 text-amber-700" />
-        </div>
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">
-            {isEditing ? "Edit Collection" : "New Collection"}
-          </h1>
-          <p className="text-sm text-slate-500">
-            {isEditing ? "Update collection details" : "Group products into a collection, e.g. Winter Collection"}
-          </p>
-        </div>
+      <div className="mb-8 flex flex-wrap justify-between gap-x-8 gap-y-6">
+        <h2 className="text-base font-black tracking-tight text-primarymain">{isEditing ? "Edit Collection" : "New Collection"}</h2>
+        <BreadCrumbs path="collections" page={isEditing ? "Edit" : "Add"} />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">

@@ -1,4 +1,5 @@
 import { getCampaignById } from "@/actions/newsletter-action";
+import BreadCrumbs from "@/components/ui/bread-crumbs";
 import { NewsletterForm } from "@/components/dashboard/newsletter-form";
 import NoData from "@/components/no-data";
 
@@ -16,7 +17,10 @@ export default async function EditNewsletterPage({ params }: PageProps) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-lg font-bold text-slate-900">Edit Newsletter</h1>
+      <div className="mb-8 flex flex-wrap justify-between gap-x-8 gap-y-6">
+        <h2 className="text-base font-black tracking-tight text-primarymain">Edit Newsletter</h2>
+        <BreadCrumbs path="newsletter" page="Edit" />
+      </div>
       {campaign ? (
         <NewsletterForm campaign={campaign} />
       ) : (
