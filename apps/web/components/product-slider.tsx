@@ -14,9 +14,10 @@ interface ProductSliderProps {
   products: Product[];
   title: string;
   subtitle?: string;
+  titleClassName?: string;
 }
 
-const ProductSlider = ({ products, title, subtitle }: ProductSliderProps) => {
+const ProductSlider = ({ products, title, subtitle, titleClassName }: ProductSliderProps) => {
   const sliderRef = useRef<Slider | null>(null);
   const [flashSaleProducts, setFlashSaleProducts] = useState<
     ActiveFlashSaleProduct[]
@@ -64,7 +65,7 @@ const ProductSlider = ({ products, title, subtitle }: ProductSliderProps) => {
     <section className="py-12 sm:py-16">
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
         <div className="mb-12 text-center">
-          <h2 className="text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">
+          <h2 className={titleClassName ?? "text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]"}>
             {title}
           </h2>
         </div>

@@ -38,7 +38,7 @@ export default async function CollectionPage({ params }: PageProps) {
           <p className="text-[11px] uppercase tracking-[0.25em] text-gray-400">
             Collection
           </p>
-          <h1 className="mt-3 text-center text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">
+          <h1 className="mt-3 text-center text-lg font-light uppercase tracking-[0.12em] text-gray-900 md:text-xl">
             {collection.name}
           </h1>
           <p className="mt-4 text-sm text-gray-500">

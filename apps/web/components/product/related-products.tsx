@@ -14,6 +14,7 @@ export default function RelatedProducts({ products }: RelatedProductsProps) {
         products={products}
         title="Related Products"
         subtitle="Similar Products"
+        titleClassName="text-lg font-light uppercase tracking-[0.12em] text-gray-900 md:text-xl"
       />
     </div>
   );
