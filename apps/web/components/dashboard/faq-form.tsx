@@ -15,7 +15,7 @@ import type { FaqFormProps } from "@/types/components";
 export function FaqForm({ faq }: FaqFormProps) {
   const isEditing = !!faq;
 
-  const { create, put } = useCrud<Record<string, any>>({
+  const { create, put, getAll } = useCrud<Record<string, any>>({
     endpoint: API_ROUTES.FAQ,
     queryKey: "faqs",
     isAuthenticated: true,
@@ -29,6 +29,10 @@ export function FaqForm({ faq }: FaqFormProps) {
   });
 
   const isPending = isEditing ? put.isPending : create.isPending;
+  const { data: existingItems } = getAll(undefined, { enabled: !isEditing });
+  const nextSortOrder = Array.isArray(existingItems)
+    ? Math.max(0, ...existingItems.map((item: any) => Number(item?.sortOrder) || 0)) + 1
+    : "";
 
   const { onSuccess, onError } = useFormSubmit({
     entityName: "FAQ",
@@ -90,7 +94,6 @@ export function FaqForm({ faq }: FaqFormProps) {
       </div>
 
       <aside className="space-y-6 lg:sticky lg:top-6">
-      {isEditing && (
         <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Settings</h3>
@@ -121,7 +124,6 @@ export function FaqForm({ faq }: FaqFormProps) {
             </div>
           </div>
         </div>
-      )}
 
       <div className="flex flex-col gap-3">
         <PrimaryButton

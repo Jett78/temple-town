@@ -15,7 +15,7 @@ import type { SubcategoryFormProps } from "@/types/components";
 export function SubcategoryForm({ subcategory }: SubcategoryFormProps) {
   const isEditing = !!subcategory;
 
-  const { create, put } = useCrud<Record<string, any>>({
+  const { create, put, getAll: getAllSubcategories } = useCrud<Record<string, any>>({
     endpoint: API_ROUTES.SUBCATEGORY,
     queryKey: "subcategories",
     isAuthenticated: true,
@@ -39,6 +39,10 @@ export function SubcategoryForm({ subcategory }: SubcategoryFormProps) {
   });
 
   const isPending = isEditing ? put.isPending : create.isPending;
+  const { data: existingItems } = getAllSubcategories(undefined, { enabled: !isEditing });
+  const nextSortOrder = Array.isArray(existingItems)
+    ? Math.max(0, ...existingItems.map((item: any) => Number(item?.sortOrder) || 0)) + 1
+    : "";
 
   const { onSuccess, onError } = useFormSubmit({
     entityName: "Subcategory",
@@ -133,7 +137,6 @@ export function SubcategoryForm({ subcategory }: SubcategoryFormProps) {
       </div>
 
       <aside className="space-y-6 lg:sticky lg:top-6">
-      {isEditing && (
         <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Settings</h3>
@@ -145,9 +148,10 @@ export function SubcategoryForm({ subcategory }: SubcategoryFormProps) {
               label="Sort Order"
               name="sortOrder"
               type="number"
-              value={values.sortOrder}
+              value={isEditing ? values.sortOrder : nextSortOrder}
               onChange={(e) => setField("sortOrder", e.target.value)}
               placeholder="Auto-calculated"
+              disabled={!isEditing}
             />
 
             <div className="space-y-2">
@@ -164,7 +168,6 @@ export function SubcategoryForm({ subcategory }: SubcategoryFormProps) {
             </div>
           </div>
         </div>
-      )}
 
       <div className="flex flex-col gap-3">
         <PrimaryButton

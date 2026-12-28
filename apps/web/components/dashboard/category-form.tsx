@@ -15,7 +15,7 @@ import type { CategoryFormProps } from "@/types/components";
 export function CategoryForm({ category }: CategoryFormProps) {
   const isEditing = !!category;
 
-  const { create, put } = useCrud<Record<string, any>>({
+  const { create, put, getAll } = useCrud<Record<string, any>>({
     endpoint: API_ROUTES.CATEGORY,
     queryKey: "categories",
     isAuthenticated: true,
@@ -30,6 +30,10 @@ export function CategoryForm({ category }: CategoryFormProps) {
   });
 
   const isPending = isEditing ? put.isPending : create.isPending;
+  const { data: existingItems } = getAll(undefined, { enabled: !isEditing });
+  const nextSortOrder = Array.isArray(existingItems)
+    ? Math.max(0, ...existingItems.map((item: any) => Number(item?.sortOrder) || 0)) + 1
+    : "";
 
   const { onSuccess, onError } = useFormSubmit({
     entityName: "Category",
@@ -106,7 +110,6 @@ export function CategoryForm({ category }: CategoryFormProps) {
       </div>
 
       <aside className="space-y-6 lg:sticky lg:top-6">
-      {isEditing && (
         <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Settings</h3>
@@ -118,9 +121,10 @@ export function CategoryForm({ category }: CategoryFormProps) {
               label="Sort Order"
               name="sortOrder"
               type="number"
-              value={values.sortOrder}
+              value={isEditing ? values.sortOrder : nextSortOrder}
               onChange={(e) => setField("sortOrder", e.target.value)}
               placeholder="Auto-calculated"
+              disabled={!isEditing}
             />
 
             <div className="space-y-2">
@@ -137,7 +141,6 @@ export function CategoryForm({ category }: CategoryFormProps) {
             </div>
           </div>
         </div>
-      )}
 
       <div className="flex flex-col gap-3">
         <PrimaryButton

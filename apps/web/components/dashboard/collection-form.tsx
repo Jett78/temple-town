@@ -31,7 +31,7 @@ export default function CollectionForm({ collection }: { collection?: Collection
   const router = useRouter();
   const isEditing = !!collection;
 
-  const { create, put } = useCrud<Record<string, any>>({
+  const { create, put, getAll } = useCrud<Record<string, any>>({
     endpoint: API_ROUTES.COLLECTION,
     queryKey: "collections",
     isAuthenticated: true,
@@ -61,6 +61,10 @@ export default function CollectionForm({ collection }: { collection?: Collection
   const debouncedSearch = useDebounce(productSearch, 300);
 
   const isPending = isEditing ? put.isPending : create.isPending;
+  const { data: existingItems } = getAll(undefined, { enabled: !isEditing });
+  const nextSortOrder = Array.isArray(existingItems)
+    ? Math.max(0, ...existingItems.map((item: any) => Number(item?.sortOrder) || 0)) + 1
+    : "";
 
   const { onSuccess, onError } = useFormSubmit({
     entityName: "Collection",
@@ -349,20 +353,19 @@ export default function CollectionForm({ collection }: { collection?: Collection
               </button>
             </div>
 
-            {isEditing && (
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">Sort Order</label>
-                <input
-                  type="number"
-                  name="sortOrder"
-                  className={inputClass}
-                  value={values.sortOrder}
-                  onChange={handleChange}
-                  min={0}
-                />
-                <p className="text-xs text-slate-400">Lower numbers show first. Changing this swaps places with the collection currently at that position.</p>
-              </div>
-            )}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-slate-700">Sort Order</label>
+              <input
+                type="number"
+                name="sortOrder"
+                className={inputClass}
+                value={isEditing ? values.sortOrder : nextSortOrder}
+                onChange={handleChange}
+                min={0}
+                disabled={!isEditing}
+              />
+              <p className="text-xs text-slate-400">Lower numbers show first. Changing this swaps places with the collection currently at that position.</p>
+            </div>
           </div>
 
           <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">

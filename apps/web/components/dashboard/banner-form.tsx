@@ -17,7 +17,7 @@ export function BannerForm({ banner }: BannerFormProps) {
   const isEditing = !!banner;
   const [imageUrl, setImageUrl] = useState(banner?.imageUrl || "");
 
-  const { create, put } = useCrud<Record<string, any>>({
+  const { create, put, getAll } = useCrud<Record<string, any>>({
     endpoint: API_ROUTES.BANNER,
     queryKey: "banners",
     isAuthenticated: true,
@@ -34,6 +34,10 @@ export function BannerForm({ banner }: BannerFormProps) {
   });
 
   const isPending = isEditing ? put.isPending : create.isPending;
+  const { data: existingItems } = getAll(undefined, { enabled: !isEditing });
+  const nextSortOrder = Array.isArray(existingItems)
+    ? Math.max(0, ...existingItems.map((item: any) => Number(item?.sortOrder) || 0)) + 1
+    : "";
 
   const { onSuccess, onError } = useFormSubmit({
     entityName: "Banner",
@@ -167,7 +171,6 @@ export function BannerForm({ banner }: BannerFormProps) {
       </div>
 
       <aside className="space-y-6 lg:sticky lg:top-6">
-      {isEditing && (
         <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Settings</h3>
@@ -198,7 +201,6 @@ export function BannerForm({ banner }: BannerFormProps) {
             </div>
           </div>
         </div>
-      )}
 
       <div className="flex flex-col gap-3">
         <PrimaryButton
