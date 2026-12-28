@@ -706,7 +706,7 @@ export function ProductForm({ product }: ProductFormProps) {
             </p>
             <div className="grid gap-4 sm:grid-cols-3">
               <FormField
-                label="Price (Rs)*"
+                label="Price (NPR)*"
                 name="defaultPrice"
                 type="number"
                 value={variants[0]?.price || ""}
@@ -855,7 +855,7 @@ export function ProductForm({ product }: ProductFormProps) {
                 placeholder="PROD-001-BLU"
               />
               <FormField
-                label="Price (Rs) *"
+                label="Price (NPR) *"
                 name={`variant-price-${vi}`}
                 type="number"
                 value={variant.price}
@@ -986,7 +986,7 @@ export function ProductForm({ product }: ProductFormProps) {
             <div className="rounded-xl bg-slate-50 p-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <FormField
-                  label="Price (Rs) * — same for every variant"
+                  label="Price (NPR) * — same for every variant"
                   name="basePrice"
                   type="number"
                   value={basePrice}
@@ -995,7 +995,7 @@ export function ProductForm({ product }: ProductFormProps) {
                   hint="New variants start at this price. Edit a row only when that variant's price differs."
                 />
                 <FormField
-                  label="Compare At Price (Rs)"
+                  label="Compare At Price (NPR)"
                   name="baseCompareAt"
                   type="number"
                   value={baseCompareAt}
@@ -1003,13 +1003,13 @@ export function ProductForm({ product }: ProductFormProps) {
                   placeholder="3499"
                 />
                 <FormField
-                  label="Cost Price (Rs)"
+                  label="Cost Price (NPR)"
                   name="baseCostPrice"
                   type="number"
                   value={baseCostPrice}
                   onChange={(e) => handleBaseCostPrice(e.target.value)}
                   placeholder="1500"
-                  hint="Same cost for every variant. Change a row under More only when its cost differs."
+                  hint="Same cost for every variant. Change a row's Cost column when its cost differs."
                 />
               </div>
             </div>
@@ -1126,10 +1126,11 @@ export function ProductForm({ product }: ProductFormProps) {
 
                 <div className="overflow-x-auto">
                   <div className="min-w-[720px]">
-                    <div className="grid grid-cols-[minmax(130px,1fr)_100px_100px_76px_minmax(170px,1.15fr)_60px] gap-3 border-b border-slate-200 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    <div className="grid grid-cols-[minmax(130px,1fr)_100px_100px_100px_76px_minmax(170px,1.15fr)_60px] gap-3 border-b border-slate-200 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                       <span>Variant</span>
-                      <span className="text-right">Price (Rs)</span>
+                      <span className="text-right">Price (NPR)</span>
                       <span className="text-right">Compare at</span>
+                      <span className="text-right">Cost</span>
                       <span className="text-right">Stock</span>
                       <span>SKU</span>
                       <span></span>
@@ -1139,7 +1140,7 @@ export function ProductForm({ product }: ProductFormProps) {
                       const expanded = expandedCombo === key;
                       return (
                         <div key={key} className="border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/70">
-                          <div className="grid grid-cols-[minmax(130px,1fr)_100px_100px_76px_minmax(170px,1.15fr)_60px] items-center gap-3 px-4 py-2.5">
+                          <div className="grid grid-cols-[minmax(130px,1fr)_100px_100px_100px_76px_minmax(170px,1.15fr)_60px] items-center gap-3 px-4 py-2.5">
                             <span className="truncate text-sm text-slate-800" title={[color, size].filter(Boolean).join(" · ")}>
                               {color && <span className="font-medium">{color}</span>}
                               {color && size && <span className="text-slate-300"> · </span>}
@@ -1147,6 +1148,7 @@ export function ProductForm({ product }: ProductFormProps) {
                             </span>
                             <input type="number" value={row.price} onChange={(e) => updateGridRow(key, "price", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-right text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary" />
                             <input type="number" value={row.compareAtPrice} onChange={(e) => updateGridRow(key, "compareAtPrice", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-right text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary" />
+                            <input type="number" value={row.costPrice} onChange={(e) => updateGridRow(key, "costPrice", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-right text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary" />
                             <input type="number" value={row.stockQuantity} onChange={(e) => updateGridRow(key, "stockQuantity", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-right text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary" />
                             <input value={row.sku} onChange={(e) => updateGridRow(key, "sku", e.target.value)} className="h-9 w-full rounded-md border border-slate-200 px-2.5 text-[13px] text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary" />
                             <span className="flex items-center justify-end gap-0.5">
@@ -1158,7 +1160,6 @@ export function ProductForm({ product }: ProductFormProps) {
                           </div>
                           {expanded && (
                             <div className="grid gap-3 bg-slate-50/70 px-4 py-3 sm:grid-cols-4">
-                              <FormField label="Cost Price" name={`opt-cost-${key}`} type="number" value={row.costPrice} onChange={(e) => updateGridRow(key, "costPrice", e.target.value)} placeholder="1500" />
                               <FormField label="Weight (g)" name={`opt-weight-${key}`} type="number" value={row.weight} onChange={(e) => updateGridRow(key, "weight", e.target.value)} placeholder="200" />
                               <FormField label="Barcode" name={`opt-barcode-${key}`} value={row.barcode} onChange={(e) => updateGridRow(key, "barcode", e.target.value)} placeholder="123456789" />
                               <FormField label="Low Stock Threshold" name={`opt-threshold-${key}`} type="number" value={row.lowStockThreshold} onChange={(e) => updateGridRow(key, "lowStockThreshold", e.target.value)} placeholder="5" />
