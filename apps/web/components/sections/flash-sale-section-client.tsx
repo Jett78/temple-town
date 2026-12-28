@@ -15,7 +15,7 @@ interface FlashSaleSectionClientProps {
   products: ActiveFlashSaleProduct[];
 }
 
-// Same UI as the Best Sellers section (ProductSlider): light section,
+// Same UI as the Featured Products section (ProductSlider): light section,
 // centred display title, 4-across slider/grid — plus the countdown
 // under the title (Step 75, at Jeet's request).
 export default function FlashSaleSectionClient({
@@ -58,7 +58,7 @@ export default function FlashSaleSectionClient({
   return (
     <section className="py-12 sm:py-16">
       <div className="mx-auto max-w-screen px-4 sm:px-6 lg:px-12">
-        {/* Header — same as Best Sellers, with the countdown added */}
+        {/* Header — same as Featured Products, with the countdown added */}
         <div className="mb-12 text-center">
           <h2 className="text-2xl font-light uppercase tracking-[0.12em] text-gray-900 md:text-[28px]">
             {sale.name}

@@ -946,7 +946,7 @@ export class ProductService {
       const products = await this.productRepository.findBestSellers(limit);
       return products.map((p) => this.cleanProduct(p));
     } catch (error) {
-      this.logger.error(`Failed to fetch best sellers: ${error.message}`, error.stack);
+      this.logger.error(`Failed to fetch featured products: ${error.message}`, error.stack);
       throw error;
     }
   }

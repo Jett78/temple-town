@@ -39,7 +39,7 @@ export async function getBestSellers(limit: number = 10): Promise<Product[]> {
     );
     return response?.data || [];
   } catch (error) {
-    console.error("Error fetching best sellers:", error);
+    console.error("Error fetching featured products:", error);
     return [];
   }
 }

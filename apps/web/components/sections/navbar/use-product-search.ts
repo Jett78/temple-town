@@ -59,7 +59,7 @@ export function useProductSearch({
     fetchResults(debouncedQuery);
   }, [debouncedQuery, fetchResults]);
 
-  // Suggestions are real product names from the API — Best Sellers
+  // Suggestions are real product names from the API — Featured Products
   // first, topped up with the latest active products. Loaded once,
   // the first time the panel opens.
   React.useEffect(() => {

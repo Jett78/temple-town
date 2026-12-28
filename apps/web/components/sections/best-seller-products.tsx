@@ -9,7 +9,7 @@ export default async function BestSellers() {
   return (
     <ProductSlider
       products={products}
-      title="Best Sellers"
+      title="Featured Products"
       subtitle="Top Rated"
     />
   );
