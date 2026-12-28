@@ -1211,7 +1211,7 @@ export function ProductForm({ product }: ProductFormProps) {
         ) : (
           <div className="space-y-2">
             {tiers.map((tier, i) => (
-              <div key={i} className="flex flex-wrap items-center gap-2">
+              <div key={i} className="grid grid-cols-[auto_80px_1fr] items-center gap-2 sm:flex sm:flex-wrap">
                 <span className="text-xs text-slate-500">Buy</span>
                 <input
                   type="number"
@@ -1221,9 +1221,9 @@ export function ProductForm({ product }: ProductFormProps) {
                     setTiers((prev) => prev.map((t, ti) => (ti === i ? { ...t, minQty: e.target.value } : t)))
                   }
                   placeholder="10"
-                  className="w-24 rounded-md border border-slate-300 px-3 py-2 text-sm text-right focus:border-slate-500 focus:outline-none"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-right focus:border-slate-500 focus:outline-none sm:w-24"
                 />
-                <span className="text-xs text-slate-500">or more pcs → price per piece (NPR)</span>
+                <span className="text-xs text-slate-500">or more pcs → NPR/pc</span>
                 <input
                   type="number"
                   min={1}
@@ -1232,12 +1232,12 @@ export function ProductForm({ product }: ProductFormProps) {
                     setTiers((prev) => prev.map((t, ti) => (ti === i ? { ...t, price: e.target.value } : t)))
                   }
                   placeholder="1000"
-                  className="w-32 rounded-md border border-slate-300 px-3 py-2 text-sm text-right focus:border-slate-500 focus:outline-none"
+                  className="col-span-2 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-right focus:border-slate-500 focus:outline-none sm:col-span-1 sm:w-32"
                 />
                 <button
                   type="button"
                   onClick={() => setTiers((prev) => prev.filter((_, ti) => ti !== i))}
-                  className="text-xs font-medium text-red-500 hover:text-red-700 px-2"
+                  className="justify-self-end text-xs font-medium text-red-500 hover:text-red-700 px-2"
                 >
                   Remove
                 </button>
