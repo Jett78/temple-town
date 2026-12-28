@@ -17,7 +17,7 @@ export default async function EditOrderPage({
   if (!order) {
     return (
       <div className="mx-auto max-w-6xl space-y-6 pb-10">
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900">Edit order</h1>
+        <h1 className="text-lg font-semibold tracking-tight text-zinc-900">Edit order</h1>
         <NoData title="Order" />
       </div>
     );
@@ -26,7 +26,7 @@ export default async function EditOrderPage({
   if (order.status === "cancelled") {
     return (
       <div className="mx-auto max-w-6xl space-y-6 pb-10">
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
+        <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
           Edit order #{order.orderId}
         </h1>
         <div className="rounded-2xl border border-zinc-200 bg-white p-6">

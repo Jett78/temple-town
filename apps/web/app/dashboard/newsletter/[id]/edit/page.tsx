@@ -16,7 +16,7 @@ export default async function EditNewsletterPage({ params }: PageProps) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-xl font-bold text-slate-900">Edit Newsletter</h1>
+      <h1 className="text-lg font-bold text-slate-900">Edit Newsletter</h1>
       {campaign ? (
         <NewsletterForm campaign={campaign} />
       ) : (

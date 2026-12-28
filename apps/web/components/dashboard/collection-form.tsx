@@ -201,7 +201,7 @@ export default function CollectionForm({ collection }: { collection?: Collection
           <Layers className="h-5 w-5 text-amber-700" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-lg font-bold text-slate-900">
             {isEditing ? "Edit Collection" : "New Collection"}
           </h1>
           <p className="text-sm text-slate-500">

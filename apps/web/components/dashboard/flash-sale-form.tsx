@@ -193,7 +193,7 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
           <Zap className="h-5 w-5 text-red-600" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-lg font-bold text-slate-900">
             {isEditing ? "Edit Flash Sale" : "New Flash Sale"}
           </h1>
           <p className="text-sm text-slate-500">
