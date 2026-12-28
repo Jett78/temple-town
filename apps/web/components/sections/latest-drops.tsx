@@ -13,12 +13,12 @@ export default async function LatestDrops() {
   return (
     <section className="bg-white px-4 py-14 sm:px-8 lg:px-12">
       <div className="flex items-baseline justify-between">
-        <h2 className="md:text-base text-sm font-medium uppercase tracking-[0.25em] text-gray-900">
+        <h2 className="text-[13px] font-medium uppercase tracking-[0.25em] text-gray-900">
           Latest Drops
         </h2>
         <Link
           href="/products"
-          className="md:text-base text-xs font-medium uppercase tracking-[0.25em] text-gray-900 underline underline-offset-4 hover:opacity-60"
+          className="text-[13px] font-medium uppercase tracking-[0.25em] text-gray-900 underline underline-offset-4 hover:opacity-60"
         >
           View All
         </Link>
