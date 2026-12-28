@@ -29,7 +29,7 @@ export function CartIcon({ onClick, className = "" }: { onClick?: () => void; cl
     <button
       id="tt-cart-icon"
       onClick={onClick}
-      className={`relative inline-flex h-10 w-9 items-center justify-center rounded-lg text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900 ${className}`}
+      className={`relative inline-flex h-10 w-7 items-center sm:w-9 justify-center rounded-lg text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900 ${className}`}
       aria-label={hydrated ? `Shopping cart with ${itemCount} items` : "Shopping cart"}
     >
       <BagIcon />

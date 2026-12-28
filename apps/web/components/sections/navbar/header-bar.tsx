@@ -142,7 +142,7 @@ export function HeaderBar({
           <div className="flex items-center gap-0 justify-self-end">
             <button
               onClick={onToggleSearch}
-              className={cn("inline-flex h-10 w-9 items-center justify-center transition-colors", iconClass)}
+              className={cn("inline-flex h-10 w-7 items-center sm:w-9 justify-center transition-colors", iconClass)}
               aria-label="Search"
               aria-expanded={searchOpen}
             >
@@ -152,7 +152,7 @@ export function HeaderBar({
             <div className="relative" ref={profileRef}>
               <button
                 onClick={() => (user ? setProfileOpen((v) => !v) : onLogin())}
-                className={cn("inline-flex h-10 w-9 items-center justify-center transition-colors", iconClass)}
+                className={cn("inline-flex h-10 w-7 items-center sm:w-9 justify-center transition-colors", iconClass)}
                 aria-label={user ? "Account menu" : "Sign in"}
                 aria-expanded={user ? profileOpen : undefined}
               >
