@@ -381,67 +381,6 @@ export default function ProductInfo({ product, selectedVariant, onSelectVariant,
         </p>
       )}
 
-      {/* Description accordion */}
-      {!pageLayout && product.description && (
-        <div className="mt-10 border-y border-gray-200">
-          <button
-            onClick={() => setDescOpen((o) => !o)}
-            aria-expanded={descOpen}
-            className="flex w-full items-center justify-between py-6 text-left"
-          >
-            <span className="text-xs font-medium uppercase tracking-[0.2em] text-gray-900">
-              Description
-            </span>
-            <Plus
-              size={16}
-              className={cn("text-gray-500 transition-transform duration-300", descOpen && "rotate-45")}
-            />
-          </button>
-          {descOpen && (
-            <div
-              className="prose prose-sm max-w-none pb-7 text-sm leading-relaxed text-gray-600"
-              dangerouslySetInnerHTML={{ __html: product.description }}
-            />
-          )}
-        </div>
-      )}
-
-      {/* Size Chart accordion — below Description (Step 67). Shows the
-          chart image uploaded in Dashboard -> Products -> Size Guide,
-          or the built-in chart when none is uploaded. */}
-      {!pageLayout && sizeGroupKey && sizeGroup && (
-        <div
-          className={cn(
-            "border-b border-gray-200",
-            product.description ? "" : "mt-10 border-t"
-          )}
-        >
-          <button
-            onClick={() => setChartOpen((o) => !o)}
-            aria-expanded={chartOpen}
-            className="flex w-full items-center justify-between py-6 text-left"
-          >
-            <span className="text-xs font-medium uppercase tracking-[0.2em] text-gray-900">
-              Size Chart
-            </span>
-            <Plus
-              size={16}
-              className={cn("text-gray-500 transition-transform duration-300", chartOpen && "rotate-45")}
-            />
-          </button>
-          {chartOpen && (
-            <div className="pb-7">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={sizeGuideImageUrl || "/images/size-chart-guide.png"}
-                alt="Size chart"
-                className="w-full border border-gray-100"
-              />
-            </div>
-          )}
-        </div>
-      )}
-
       {/* Sticky add-to-cart bar — small screens, once the main button
           has scrolled out of view */}
       {showStickyBar && !atcInView && (
