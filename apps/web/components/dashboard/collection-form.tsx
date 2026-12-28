@@ -198,7 +198,7 @@ export default function CollectionForm({ collection }: { collection?: Collection
       )}
 
       <div className="mb-8 flex flex-wrap justify-between gap-x-8 gap-y-6">
-        <h2 className="text-base font-black tracking-tight text-primarymain">{isEditing ? "Edit Collection" : "New Collection"}</h2>
+        <h2 className="text-base font-black tracking-tight text-primarymain">{isEditing ? "Edit Collection" : "Create New Collection"}</h2>
         <BreadCrumbs path="collections" page={isEditing ? "Edit" : "Add"} />
       </div>
 

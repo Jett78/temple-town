@@ -190,7 +190,7 @@ export default function FlashSaleForm({ flashSale }: { flashSale?: FlashSale }) 
       )}
 
       <div className="mb-8 flex flex-wrap justify-between gap-x-8 gap-y-6">
-        <h2 className="text-base font-black tracking-tight text-primarymain">{isEditing ? "Edit Flash Sale" : "New Flash Sale"}</h2>
+        <h2 className="text-base font-black tracking-tight text-primarymain">{isEditing ? "Edit Flash Sale" : "Create New Flash Sale"}</h2>
         <BreadCrumbs path="flash-sales" page={isEditing ? "Edit" : "Add"} />
       </div>
 

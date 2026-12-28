@@ -291,7 +291,7 @@ export default function OrderForm() {
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <h2 className="text-base font-black tracking-tight text-primarymain">Create Order</h2>
+            <h2 className="text-base font-black tracking-tight text-primarymain">Create New Order</h2>
             <p className="text-sm text-zinc-500">
               For phone, walk-in or social-media customers
             </p>
