@@ -10,7 +10,7 @@ import { BannerOverlay } from "./banner-overlay";
 
 export function BrandBannerTile({ banner }: { banner: Banner }) {
   return (
-    <div className="relative h-[380px] w-full sm:h-[460px] lg:h-[560px]">
+    <div className="relative h-[70vh] w-full">
       <BannerMedia banner={banner} className="object-cover" />
       <BannerOverlay banner={banner} strongGradient titleClassName="font-display text-3xl font-medium uppercase leading-[0.95] tracking-[0.06em] text-white sm:text-4xl lg:text-5xl" />
     </div>

@@ -20,14 +20,13 @@ export default async function Home() {
     <>
       <Hero />
       <FeaturedProducts />
-      {/* <CategoryProducts /> */}
-      <FlashSaleSection />
-      <MidBanner />
-      {/* <BestSellers /> — retired: Best Sellers are now the dashboard-flagged products in the section below */}
-      {/* <WhyChooseUs /> */}
-      <BrandSection />
       <CollectionSection />
       <LatestDrops />
+      <MidBanner />
+      {/* Collab section: layout still to decide in Draft 1 */}
+      {/* <CategoryProducts /> */}
+      {/* <FlashSaleSection /> */}
+      {/* <BrandSection /> */}
       {/* <BlogSection posts={posts} />
       <TrustFeatures />
       <Testimonials />
