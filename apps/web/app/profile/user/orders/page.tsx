@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCrud } from "@/hooks/useCRUD";
 import { API_ROUTES } from "@/config/api-routes";
 import type { Order } from "@/types/order";
@@ -31,6 +32,7 @@ const paymentLabels: Record<string, string> = {
 };
 
 export default function ProfileOrdersPage() {
+  const router = useRouter();
   const [search, setSearch] = React.useState("");
 
   const crud = useCrud<Order>({
@@ -163,6 +165,7 @@ export default function ProfileOrdersPage() {
         columns={columns}
         data={filteredOrders}
         isLoading={isLoading}
+        onRowClick={(row) => router.push(`/profile/user/orders/${row.id}`)}
         className="shadow-2xl shadow-slate-200/40"
       />
     </div>
