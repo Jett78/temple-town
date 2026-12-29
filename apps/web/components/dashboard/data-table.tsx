@@ -79,11 +79,11 @@ export default function DataTable<T>({
               onClick={
                 onRowClick
                   ? (e) => {
-                      // Clicks on checkboxes, buttons and links inside the
-                      // row keep their own behaviour.
+                      // Clicks on checkboxes, buttons, links and menus/dialogs
+                      // (portals bubble through the React tree) keep their own behaviour.
                       if (
                         (e.target as HTMLElement).closest(
-                          'button, a, input, select, textarea, [role="checkbox"]'
+                          'button, a, input, select, textarea, [role="checkbox"], [role="menuitem"], [role="menu"], [role="dialog"], [role="alertdialog"]'
                         )
                       ) {
                         return;
